@@ -1,12 +1,12 @@
 {
-  "run_id": "p4-sweep-20260821-125412-29f3d1",
-  "written": "2026-08-21T14:05:23+00:00",
+  "run_id": "p4-sweep-20260821-150600-b7e513",
+  "written": "2026-08-21T15:07:49+00:00",
   "planner_model": "gpt-5-mini",
   "synthesis_model": "gpt-5",
   "synthesis_effort": "low",
   "prompt_version": "analyst_v1",
   "n": 64,
-  "cost_usd": 2.5025,
+  "cost_usd": 2.6301,
   "results": [
     {
       "id": "CAN-01",
@@ -25,34 +25,36 @@
       },
       "payload": null,
       "route": "PARTIAL",
-      "restated": "What are the main reasons people give for saving items to a wishlist on Indian online fashion platforms?",
-      "answer": "Answer\nInterpretation: People say they save items mainly to defer the decision while they resolve specific doubts — led by the material & digital-physical gap (C2), price (C6), and fit & size uncertainty (C1) — with styling & self-image (C3), fulfilment concerns (C7), and external validation (C4/C10) also in play; some discussion points to intent fading after saving (C12), timing triggers (C13), or no intent at all (C9). The corpus holds nothing on how this differs between kinds of shopper.\n\nEvidence\n- Material & digital-physical gap (C2): 241 of 1,018 records; 4 sources [[analysis_code_prevalence|C2]].\n- Price (C6): 207 of 1,018 records; 4 sources [[analysis_code_prevalence|C6]].\n- Fit & size uncertainty (C1): 189 of 1,018 records; 4 sources; reliable agreement with human coder (kappa 0.657) [[analysis_code_prevalence|C1]][[analysis_gold_agreement|C1]].\n- Styling & self-image (C3): 154 of 1,018 records; 3 sources [[analysis_code_prevalence|C3]].\n- Fulfilment (C7): 140 of 1,018 records; 4 sources [[analysis_code_prevalence|C7]].\n- External validation & social proof (C4): 82 of 1,018 records; 4 sources [[analysis_code_prevalence|C4]].\n- External validation & social proof (C10): 68 of 1,018 records; 3 sources [[analysis_code_prevalence|C10]].\n- Intent extinguished after saving (C12): 54 of 1,018 records; 3 sources [[analysis_code_prevalence|C12]].\n- Action trigger (journey stage) (C13): 51 of 1,018 records; 3 sources [[analysis_code_prevalence|C13]].\n- Intent never existed (C9): 21 of 1,018 records; 2 sources [[analysis_code_prevalence|C9]].\n\nIn users' words\n- “there are sizing variations and differences in quality between the different colours.” [[rec|8a2701c85c668f294af3abb28f4581d32c085656]]\n- “I used to buy for the ‘vibe’... I buy clothes for real life now” [[rec|f25944642b667c3d03053b6c4fda7dec7fb0c41c]]\n- “I usually just wait since your phone has captured the data that you are looking for a specific product.” [[rec|653385bf09973ea5d85a71d673720b4158169736]]\n\nVariation\n- By source for fit & size uncertainty (C1): YouTube 144 of 573; Reddit 40 of 309; Play 3 of 114; App Store 2 of 22 [[analysis_source_code|youtube|C1]][[analysis_source_code|reddit|C1]][[analysis_source_code|play|C1]][[analysis_source_code|appstore|C1]].\n- By source for intent extinguished after saving (C12): Reddit 42 of 309; YouTube 11 of 573; App Store 1 of 22 [[analysis_source_code|reddit|C12]][[analysis_source_code|youtube|C12]][[analysis_source_code|appstore|C12]].\n- By source for action trigger (C13): Reddit 40 of 309; YouTube 9 of 573; Play 2 of 114 [[analysis_source_code|reddit|C13]][[analysis_source_code|youtube|C13]][[analysis_source_code|play|C13]].\n- Interpretation: The corpus is too thin to report whether out-of-stock clutter (B2.1) varies by source in a stable way; counts are 4 of 573 on YouTube, 3 of 309 on Reddit, and 1 of 22 on the App Store [[analysis_source_code|youtube|B2.1]][[analysis_source_code|reddit|B2.1]][[analysis_source_code|appstore|B2.1]].\n- Interpretation: The corpus holds nothing on how this differs between kinds of shopper; segments are derived rather than observed [[analysis_method_flags|segments_derived_not_observed]].\n\nCounter-evidence\n- Rival barriers are also frequently discussed at the same stage: styling & self-image (C3) 154 of 1,018; fulfilment (C7) 140 of 1,018; external validation & social proof (C4) 82 of 1,018 [[analysis_code_prevalence|C3]][[analysis_code_prevalence|C7]][[analysis_code_prevalence|C4]].\n- Several barriers co-occur above chance, suggesting users often mention multiple reasons together rather than a single motive:\n  - Fit & size uncertainty with external validation & social proof: C1 with C10 appears together in 37 records [[analysis_cooccurrence|C1|C10]].\n  - Action trigger with styling & self-image: C13 with C3 in 22 records [[analysis_cooccurrence|C13|C3]].\n  - Intent extinguished after saving with styling & self-image: C12 with C3 in 22 records [[analysis_cooccurrence|C12|C3]].\n  - Action trigger with price: C13 with C6 in 20 records [[analysis_cooccurrence|C13|C6]].\n- Interpretation: Because of these co-occurrences, a single “main reason” for saving is not isolated by this corpus.\n\nConfidence\n- Medium. Fit & size uncertainty (C1) shows reliable agreement with the human coder (kappa 0.657) [[analysis_gold_agreement|C1]], but several relevant codes lack measurable reliability and two validation thresholds fail at the corpus level [[analysis_gold_agreement|C13]][[analysis_method_flags|gold_thresholds_failed]]. Source triangulation spans roughly three independent types, not four [[analysis_method_flags|three_independent_source_types]].\n\nLimitations\n- This corpus measures discussion, not behavior; shares are of what people chose to post, not save or purchase rates [[analysis_method_flags|proxy_not_funnel]].\n- The relevance rubric is narrow and likely under-represents price/value and delivery/trust topics; rankings are conditional on that filter [[analysis_method_flags|narrow_relevance_rubric]].\n- The corpus holds nothing on how motives differ between kinds of shopper; segments are derived rather than observed and cannot support segment-level claims [[analysis_method_flags|segments_derived_not_observed]].\n- Silent forgetting is under-detected by construction, so absence of Stage A signals cannot be read as infrequent [[analysis_method_flags|stage_a_underdetection]].\n- Only about 36% of relevant discussion is Myntra-specific; platform-mechanical interpretations rest on a smaller pool [[analysis_method_flags|myntra_specific_share]].\n- Small counts are reportable but not rankable; treat codes near the floor cautiously [[analysis_method_flags|min_n_floor]].",
+      "restated": "What reasons do people give for saving items to a wishlist (i.e., why they add items to wishlists in the first place)?",
+      "answer": "Answer\nPeople most often describe saving items to wait for the right moment to act — the action trigger (journey stage) (C13) — and to manage comparison and decision load (C5). A smaller set say the intent never existed (C9), and some describe saving as a temporary reference that later fizzles — intent extinguished after saving (C12). [[analysis_code_prevalence|C13]] [[analysis_code_prevalence|C5]] [[analysis_code_prevalence|C9]] [[analysis_code_prevalence|C12]]\n\nEvidence\n- Action trigger (journey stage) (C13): 51 of 1,018 records; 50 distinct authors; in 3 sources. [[analysis_code_prevalence|C13]]\n- Comparison & decision load (C5): 22 of 1,018 records; 22 distinct authors; in 3 sources. [[analysis_code_prevalence|C5]]\n- Intent never existed (C9): 21 of 1,018 records; 21 distinct authors; in 2 sources. [[analysis_code_prevalence|C9]]\n- Intent extinguished after saving (C12): 54 of 1,018 records; 49 distinct authors; in 3 sources. [[analysis_code_prevalence|C12]]\n\nHow these rank against other reasons in the corpus:\n- These wishlist motives are discussed less often than other decision barriers such as the material & digital-physical gap (C2) at 241 of 1,018, price (C6) at 207 of 1,018, fit & size uncertainty (C1) at 189 of 1,018, styling & self-image (C3) at 154 of 1,018, and fulfilment (C7) at 140 of 1,018. [[analysis_code_prevalence|C2]] [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C1]] [[analysis_code_prevalence|C3]] [[analysis_code_prevalence|C7]]\n\nAre these motives concentrated in one source or spread:\n- Action trigger (journey stage) (C13) appears across Reddit (40 of 309), YouTube (9 of 573), and Play (2 of 114). [[analysis_source_code|reddit|C13]] [[analysis_source_code|youtube|C13]] [[analysis_source_code|play|C13]]\n- Comparison & decision load (C5) appears across Reddit (12 of 309), YouTube (9 of 573), and App Store (1 of 22). [[analysis_source_code|reddit|C5]] [[analysis_source_code|youtube|C5]] [[analysis_source_code|appstore|C5]]\n- Intent never existed (C9) appears on YouTube (15 of 573) and Reddit (6 of 309). [[analysis_source_code|youtube|C9]] [[analysis_source_code|reddit|C9]]\n\nDo these motives co-occur or stand alone:\n- Action trigger (journey stage) (C13) co-occurs above chance with styling & self-image (C3) with n_joint=22 and with price (C6) with n_joint=20. [[analysis_cooccurrence|C13|C3]] [[analysis_cooccurrence|C13|C6]]\n- Intent extinguished after saving (C12) co-occurs above chance with styling & self-image (C3) with n_joint=22. [[analysis_cooccurrence|C12|C3]]\n\nHow often users describe workarounds or surviving intent:\n- Intent extinguished after saving (C12) is raised in 54 of 1,018 records; 49 distinct authors. [[analysis_code_prevalence|C12]]\n\nIn users' words\n- “When do these sales come up usually?” [[rec|3271b8df36abd9894c3d7942b4c0f022ccd1a579]]\n- “I broke down and both these coz I wanted them new styles and felt like it had been justifyably long.” [[rec|7d1bb5f6e5dc96671b9228faf0755350783b6269]]\n- “You can’t trust these ads most of the time they are just using the creators reel they will just recreate that outfit with similar looking material the pattern and stitching will be different.” [[rec|5e63f3d9641b3070fb995c2c6635868c1bfb213b]]\n- “I like what I get with these brands” [[rec|af130b9c55ede19f66e4ea81d42c4464d7ac0e31]]\n\nVariation\n- By source: Action trigger (journey stage) (C13) and intent extinguished after saving (C12) are present across three sources; intent never existed (C9) appears across two. [[analysis_code_prevalence|C13]] [[analysis_code_prevalence|C12]] [[analysis_code_prevalence|C9]]\n- Interpretation: The corpus is too thin to judge whether comparison & decision load (C5) behaves consistently across sources beyond the basic presence shown above.\n\nCounter-evidence\n- Other discussion dominates the corpus over wishlist motives: the material & digital-physical gap (C2) at 241 of 1,018, price (C6) at 207 of 1,018, fit & size uncertainty (C1) at 189 of 1,018, styling & self-image (C3) at 154 of 1,018, and fulfilment (C7) at 140 of 1,018. [[analysis_code_prevalence|C2]] [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C1]] [[analysis_code_prevalence|C3]] [[analysis_code_prevalence|C7]]\n- Wishlist-related triggers often travel with other concerns rather than standing alone: action trigger (journey stage) (C13) co-occurs above chance with styling & self-image (C3) and with price (C6). [[analysis_cooccurrence|C13|C3]] [[analysis_cooccurrence|C13|C6]]\n\nConfidence\n- Medium. Sample sizes for action trigger (journey stage) (C13) and intent extinguished after saving (C12) clear the minimum-n floor, but reliability is mixed: C13 has “not measurable” agreement and C5 is “not measurable”; C3 carries weak agreement. Two validation thresholds fail overall. [[analysis_code_prevalence|C13]] [[analysis_code_prevalence|C12]] [[analysis_gold_agreement|C13]] [[analysis_gold_agreement|C5]] [[analysis_gold_agreement|C3]] [[analysis_method_flags|gold_thresholds_failed]] [[analysis_method_flags|three_independent_source_types]]\n\nLimitations\n- The numbers are shares of discussion, not user behavior or funnel outcomes. [[analysis_method_flags|proxy_not_funnel]]\n- The relevance rubric is narrow and likely under-represents price/value and delivery/trust talk; barrier rankings are conditional on that rubric. [[analysis_method_flags|narrow_relevance_rubric]]\n- Only about 36% of relevant records are Myntra-specific; findings generalize to Indian online fashion more than to a single app. [[analysis_method_flags|myntra_specific_share]]\n- Segments are derived from codes, not observed; any linkage to “undecided” users is partly circular. [[analysis_method_flags|segments_derived_not_observed]]\n- Interpretation: For ranking this as an opportunity, the corpus is thin on intent never existed (C9) — below the reporting floor for confident ordering — so treat its position as indicative rather than ranked.\n- Minimum-n floors apply: counts below 30 are reportable but not rankable; below 15 are not shown as findings. [[analysis_method_flags|min_n_floor]]",
       "error": "",
       "plan": {
         "intent": "exploratory",
         "codes": [
           "C9",
-          "C13",
           "C12",
-          "C1",
-          "A",
-          "B2.1"
+          "C13",
+          "C5",
+          "C4",
+          "C3"
         ],
         "evidence_needed": [
           "prevalence",
-          "verbatim",
           "source_breakdown",
-          "segment_split",
           "cooccurrence",
-          "composition"
+          "segment_split",
+          "opportunity",
+          "addressable"
         ],
         "queries": [
-          "top_codes",
+          "relevant_composition",
           "code_prevalence",
+          "top_codes",
           "source_breakdown",
           "cooccurrence",
-          "segment_breakdown",
-          "corpus_composition"
+          "workaround",
+          "addressable",
+          "subcodes"
         ],
         "premise": {
           "asserts": "",
@@ -61,32 +63,32 @@
         }
       },
       "gate_reasons": [
-        "the corpus holds nothing on how this differs between kinds of shopper"
+        "too few records for how this ranks as an opportunity — C9 is under the 15 needed"
       ],
       "gate_caveats": [
-        "how often this is raised: too thin to report for B2.1",
-        "whether this holds up across sources: too thin to report for B2.1"
+        "whether this holds up across sources: too thin to report for C5",
+        "how this differs between kinds of shopper: too thin to report for C5"
       ],
       "verified": true,
-      "regenerated": true,
+      "regenerated": false,
       "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 44,
+      "n_facts": 82,
       "n_records": 7,
       "record_ids": [
-        "8a2701c85c668f294af3abb28f4581d32c085656",
-        "f25944642b667c3d03053b6c4fda7dec7fb0c41c",
-        "653385bf09973ea5d85a71d673720b4158169736",
-        "c46ec3d53e59a46e2c1bc65c048aa74ae62ef21c",
-        "c16a154be6e73ee360d753e03657810828768b5d",
-        "5702069c2cb13c86b2a51463fb70317b1b68de73",
-        "1f9a16e559baa165077a1b6f3723f96027096f37"
+        "af130b9c55ede19f66e4ea81d42c4464d7ac0e31",
+        "5e63f3d9641b3070fb995c2c6635868c1bfb213b",
+        "7d1bb5f6e5dc96671b9228faf0755350783b6269",
+        "3271b8df36abd9894c3d7942b4c0f022ccd1a579",
+        "ff67bf493b39e54cac9cbbe1d1471d264e8d18a1",
+        "aa0761f40a210a494bde32c95dfa7c7259077827",
+        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5"
       ],
-      "cost_usd": 0.073263,
-      "seconds": 372.6
+      "cost_usd": 0.041867,
+      "seconds": 34.4
     },
     {
       "id": "CAN-02",
@@ -608,48 +610,48 @@
         "states_n": true
       },
       "payload": null,
-      "route": "PARTIAL",
-      "restated": "Do people who add items to wishlists actually intend to buy them, or are they mostly just bookmarking for reference?",
-      "answer": "Answer\nPartial: The corpus cannot tell us how this differs between kinds of shopper; it only shows what people who chose to post said. In that discussion, some wishlisting is clearly bookmarking with no purchase intent, and much of the rest reflects live intent that stalls on specific doubts like fit, reviews, and triggers to act [[analysis_addressable|c9_no_live_intent]] [[analysis_code_prevalence|C1]] [[analysis_code_prevalence|C4]] [[analysis_code_prevalence|C13]].\n\nEvidence\n- How much is “just bookmarking” vs intent:\n  - Intent never existed — the gap between saving and intending to buy (C9): 21 of 1018 records (share 0.021) [[analysis_addressable|c9_no_live_intent]].\n  - Collectors — saving as a taste archive (segment, not a barrier): 126 of 1018 records (share 0.124) [[analysis_addressable|collectors]].\n- Signals of live intent and the doubts that stall it:\n  - Fit & size uncertainty (C1): 189 of 1018 (share 0.186) [[analysis_code_prevalence|C1]].\n  - External validation & social proof — reviews from receivers (C4): 82 of 1018 (share 0.081) [[analysis_code_prevalence|C4]].\n  - Action trigger (journey stage) (C13): 51 of 1018 (share 0.05) [[analysis_code_prevalence|C13]].\n  - Intent extinguished after saving — “Do I still actually want this?” (C12): 54 of 1018 (share 0.053) [[analysis_code_prevalence|C12]].\n  - Intent extinguished after saving — “I already bought something like it somewhere else.” (C11): 24 of 1018 (share 0.024) [[analysis_code_prevalence|C11]].\n- Explicit counterfactuals — “I would have bought if …”:\n  - Action trigger (C13): 12 of 49 records with C13 include a counterfactual (share 0.245) [[analysis_counterfactuals|C13]].\n  - External validation & social proof (C4): 15 of 77 (share 0.195) [[analysis_counterfactuals|C4]].\n  - Intent doubts after saving (C12): 8 of 52 (share 0.154) [[analysis_counterfactuals|C12]].\n  - Bought elsewhere (C11): 3 of 23 (share 0.13) [[analysis_counterfactuals|C11]].\n  - Fit & size (C1): 5 of 177 (share 0.028) [[analysis_counterfactuals|C1]].\n  - No counterfactuals appear where intent never existed (C9): 0 of 20 (share 0) [[analysis_counterfactuals|C9]].\n- Workarounds — effort despite barriers (surviving intent):\n  - External validation & social proof (C4): 17 of 77 include a workaround (share 0.221; mean_effort 1.941; intensity_index 0.429) [[analysis_workaround|C4]].\n  - Fit & size (C1): 17 of 177 (share 0.096; mean_effort 1.412; intensity_index 0.136) [[analysis_workaround|C1]].\n  - None for “intent never existed” (C9): 0 of 20 [[analysis_workaround|C9]].\n- Source mix (whether one source dominates): Fit & size (C1) appears across YouTube 144/573, Reddit 40/309, Play 3/114, App Store 2/22; External validation (C4) across YouTube 43/573, Reddit 33/309, Play 3/114, App Store 3/22; Action trigger (C13) across Reddit 40/309, YouTube 9/573, Play 2/114 [[analysis_source_code|youtube|C1]] [[analysis_source_code|reddit|C1]] [[analysis_source_code|play|C1]] [[analysis_source_code|appstore|C1]] [[analysis_source_code|youtube|C4]] [[analysis_source_code|reddit|C4]] [[analysis_source_code|play|C4]] [[analysis_source_code|appstore|C4]] [[analysis_source_code|reddit|C13]] [[analysis_source_code|youtube|C13]] [[analysis_source_code|play|C13]].\n\nIn users' words\n- “I was cleaning my wishlist yesterday and realised half the clothes I save are not for anything I actually have planned” [[rec|6102d72a4134c75fd1e23e0da192954f39145fbd]].\n- “see how many posts, comments and reviews did it get” [[rec|0afe1663f365d89029adf08a61c57bd3b6f623c7]].\n- “And I'm 5'7, should I buy an overcoat?” [[rec|a91133402e1ca1100b362aaf8833b2d3cb8d6c61]].\n- “I usually buy them on the whim but nothing anything expensive” [[rec|1c700000d4322c8113c5c12b90b057a419dc56db]].\n\nVariation\n- By segment: Interpretation: The corpus does not separate urgent/decided buyers from casual savers in a way that lets us compare them; this gap is unfilled by the data.\n- By source: Fit & size (C1) and External validation (C4) appear across Reddit, YouTube, and app-store reviews; Action trigger (C13) is strongest on Reddit and present on YouTube and Play [[analysis_source_code|youtube|C1]] [[analysis_source_code|reddit|C1]] [[analysis_source_code|appstore|C4]] [[analysis_source_code|reddit|C13]] [[analysis_source_code|youtube|C13]].\n- For bought-elsewhere (C11): Interpretation: counts are small across sources, so cross-source consistency is too thin to report beyond presence [[analysis_source_code|youtube|C11]] [[analysis_source_code|play|C11]] [[analysis_source_code|reddit|C11]] [[analysis_source_code|appstore|C11]].\n\nCounter-evidence\n- Other, often larger, barriers at the same stage appear more frequently in discussion: the gap between how an item looks online and in person (C2) 241/1018; Price (C6) 207/1018; Styling & self-image (C3) 154/1018; Fulfilment (C7) 140/1018; External validation & social proof — check with partner (C10) 68/1018 [[analysis_code_prevalence|C2]] [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C3]] [[analysis_code_prevalence|C7]] [[analysis_code_prevalence|C10]].\n- Co-occurrence suggests these doubts cluster rather than act alone: bought-elsewhere (C11) with Price (C6) n_joint=15; Fit (C1) with check-with-partner (C10) n_joint=37; Action trigger (C13) with Styling (C3) n_joint=22; Digital-physical gap (C2) with reviews-from-receivers (C4) n_joint=53; Intent-doubt-after-saving (C12) with Styling (C3) n_joint=22; Action trigger (C13) with Price (C6) n_joint=20 [[analysis_cooccurrence|C11|C6]] [[analysis_cooccurrence|C1|C10]] [[analysis_cooccurrence|C13|C3]] [[analysis_cooccurrence|C2|C4]] [[analysis_cooccurrence|C12|C3]] [[analysis_cooccurrence|C13|C6]].\n\nConfidence\nMedium. The corpus is sizeable (1018 records), and Fit & size (C1) shows reliable agreement with the human coder (kappa 0.657) [[analysis_addressable|corpus]] [[analysis_gold_agreement|C1]]. However, most other key codes here are not measurable for reliability, and two validation thresholds fail at the metric level [[analysis_gold_agreement|C11]] [[analysis_gold_agreement|C13]] [[analysis_gold_agreement|C4]] [[analysis_method_flags|gold_thresholds_failed]].\n\nLimitations\n- These are shares of discussion, not conversion or drop-off rates; no funnel or user-level data exists here [[analysis_method_flags|proxy_not_funnel]].\n- The relevance rubric is narrow and likely under-represents price/value and delivery/trust topics; rankings are conditional on what was admitted [[analysis_method_flags|narrow_relevance_rubric]].\n- Only about 36% of the relevant material is Myntra-specific; most comments concern Indian online fashion generally [[analysis_method_flags|myntra_specific_share]].\n- Segments are derived, not observed; we cannot cleanly compare urgent/decided buyers vs casual savers from this corpus [[analysis_method_flags|segments_derived_not_observed]].\n- The source mix reflects roughly three independent source types, with known app-store skew and third-party Reddit collection [[analysis_method_flags|three_independent_source_types]].\n- Counts below the reporting floors should not be ranked; some codes here (e.g., bought-elsewhere C11) are near those thresholds [[analysis_method_flags|min_n_floor]].\n\nInterpretation: Taken together, a small but real slice of wishlist talk is pure bookmarking (C9 and Collectors), while much more of the conversation shows live intent that pauses on fit, proof from other buyers, and the trigger to act; some of that intent survives via workarounds, and some extinguishes over time (C12/C11) [[analysis_addressable|c9_no_live_intent]] [[analysis_addressable|collectors]] [[analysis_code_prevalence|C1]] [[analysis_code_prevalence|C4]] [[analysis_code_prevalence|C13]] [[analysis_workaround|C4]] [[analysis_workaround|C1]] [[analysis_code_prevalence|C12]] [[analysis_code_prevalence|C11]].",
+      "route": "FULL",
+      "restated": "Do people who add items to wishlists actually intend to buy them, versus merely bookmarking them for reference?",
+      "answer": "Answer\nMost wishlists in this corpus reflect live purchase intent that is deferred rather than absent: only a small slice explicitly say intent never existed, while many describe “I would buy if…” counterfactuals and active workarounds that signal ongoing intent [[analysis_code_prevalence|C9]] [[analysis_addressable|c9_no_live_intent]] [[analysis_counterfactuals|C13]] [[analysis_counterfactuals|C4]] [[analysis_workaround|C13]] [[analysis_workaround|C4]]. Interpretation: Wishlist saves often function as staging for a later decision rather than as pure bookmarks.\n\nEvidence\n- Explicit “no intent ever” statements: 21 of 1,018 records are coded as Intent never existed (C9) [[analysis_code_prevalence|C9]].\n- Explicit counterfactual purchase statements (“I would buy if…”):\n  - Action trigger (journey stage) (C13): 12 of 49 coded records include counterfactuals; share 0.245 [[analysis_counterfactuals|C13]].\n  - External validation & social proof (reviews) (C4): 15 of 77 coded records include counterfactuals; share 0.195 [[analysis_counterfactuals|C4]].\n  - Comparison & decision load (C5): 4 of 21 coded records include counterfactuals; share 0.19 [[analysis_counterfactuals|C5]].\n  - Intent extinguished after saving (C12): 8 of 52 coded records include counterfactuals; share 0.154 [[analysis_counterfactuals|C12]].\n  - Fit & size uncertainty (C1): 5 of 177 coded records include counterfactuals; share 0.028 [[analysis_counterfactuals|C1]].\n  - Intent never existed (C9): 0 of 20 coded records include counterfactuals; share 0 [[analysis_counterfactuals|C9]].\n- Ongoing purchase intent signaled by workarounds:\n  - Comparison & decision load (C5): 6 of 21 coded records show workarounds; share 0.286 [[analysis_workaround|C5]].\n  - Action trigger (journey stage) (C13): 11 of 49; share 0.224 [[analysis_workaround|C13]].\n  - External validation & social proof (reviews) (C4): 17 of 77; share 0.221 [[analysis_workaround|C4]].\n  - Intent extinguished after saving (C12): 7 of 52; share 0.135 [[analysis_workaround|C12]].\n  - Fit & size uncertainty (C1): 17 of 177; share 0.096 [[analysis_workaround|C1]].\n  - Intent never existed (C9): 0 of 20; share 0 [[analysis_workaround|C9]].\n- Addressable vs. excluded:\n  - Addressable population: 892 records; share_of_corpus 0.876 [[analysis_addressable|addressable]].\n  - Excluded segments: Segment ① Collectors — saving as a taste archive: 126 records; share_of_corpus 0.124 [[analysis_addressable|collectors]].\n  - Excluded C9 — intent was never live: 21 records; share_of_corpus 0.021 [[analysis_addressable|c9_no_live_intent]].\n  - Counted in both exclusions: 21 records; share_of_corpus 0.021 [[analysis_addressable|overlap]].\n- How often core barriers appear in discussion (context on prevalence):\n  - Fit & size uncertainty (C1): 189 of 1,018; share 0.186 [[analysis_code_prevalence|C1]].\n  - External validation & social proof (reviews) (C4): 82 of 1,018; share 0.081 [[analysis_code_prevalence|C4]].\n  - Intent extinguished after saving (C12): 54 of 1,018; share 0.053 [[analysis_code_prevalence|C12]].\n  - Action trigger (journey stage) (C13): 51 of 1,018; share 0.05 [[analysis_code_prevalence|C13]].\n  - Comparison & decision load (C5): 22 of 1,018; share 0.022 [[analysis_code_prevalence|C5]].\n  - Intent never existed (C9): 21 of 1,018; share 0.021 [[analysis_code_prevalence|C9]].\n\nIn users' words\n- “good number of reviews and pictures of people wearing them under normal lighting” [[rec|dbffa7fbae654d2154241949c2072f7078c94bc1]].\n- “pick up my size” [[rec|8dc9f620df57ba31889994d52e9f60eddacf3fd3]].\n- “I usually buy them on the whim but nothing anything expensive” [[rec|1c700000d4322c8113c5c12b90b057a419dc56db]].\n- “I broke down and both these coz I wanted them new styles and felt like it had been justifyably long.” [[rec|7d1bb5f6e5dc96671b9228faf0755350783b6269]].\n\nVariation\n- By source for no-intent language: C9 appears on YouTube (15 of 573; share 0.026) and Reddit (6 of 309; share 0.019) [[analysis_source_code|youtube|C9]] [[analysis_source_code|reddit|C9]].\n- By source for Intent extinguished after saving (C12): Reddit (42 of 309; share 0.136), YouTube (11 of 573; share 0.019), App Store (1 of 22; share 0.045) [[analysis_source_code|reddit|C12]] [[analysis_source_code|youtube|C12]] [[analysis_source_code|appstore|C12]].\n- By source for Action trigger (journey stage) (C13): Reddit (40 of 309; share 0.129), YouTube (9 of 573; share 0.016), Play (2 of 114; share 0.018) [[analysis_source_code|reddit|C13]] [[analysis_source_code|youtube|C13]] [[analysis_source_code|play|C13]].\n- Interpretation: For Comparison & decision load (C5), the corpus is too thin to judge source differences confidently; counts are small and uneven [[analysis_code_prevalence|C5]].\n\nCounter-evidence\n- Rival barriers at the same decision stage are frequently raised, suggesting many wishlist deferrals are entangled with other doubts:\n  - Material & digital-physical gap (C2): 241 of 1,018; share 0.237 [[analysis_code_prevalence|C2]].\n  - Price (C6): 207 of 1,018; share 0.203 [[analysis_code_prevalence|C6]].\n  - Styling & self-image (C3): 154 of 1,018; share 0.151 [[analysis_code_prevalence|C3]].\n  - Fulfilment (C7): 140 of 1,018; share 0.138 [[analysis_code_prevalence|C7]].\n  - External validation & social proof (partner approval) (C10): 68 of 1,018; share 0.067 [[analysis_code_prevalence|C10]].\n- Co-occurrence patterns indicate these barriers often travel together rather than alone:\n  - Material & digital-physical gap (C2) with External validation & social proof (reviews) (C4): n_joint 53; lift 2.73 [[analysis_cooccurrence|C2|C4]].\n  - Action trigger (journey stage) (C13) with Styling & self-image (C3): n_joint 22; lift 2.852 [[analysis_cooccurrence|C13|C3]].\n  - Fit & size uncertainty (C1) with External validation & social proof (partner approval) (C10): n_joint 37; lift 2.931 [[analysis_cooccurrence|C1|C10]].\n  - Intent extinguished after saving (C12) with Styling & self-image (C3): n_joint 22; lift 2.693 [[analysis_cooccurrence|C12|C3]].\n\nConfidence\n- Medium. Fit & size uncertainty (C1) is reliability-checked with kappa 0.657 and judged reliable [[analysis_gold_agreement|C1]]. Other focal codes (C12, C13, C4, C5) lack measurable reliability and therefore carry unknown reliability status [[analysis_gold_agreement|C13]] [[analysis_gold_agreement|C4]] [[analysis_gold_agreement|C5]]. Method-wide thresholds also failed on two checks, and relevance recall is estimated below target [[analysis_method_flags|gold_thresholds_failed]]. The corpus spans roughly three independent source types, not four [[analysis_method_flags|three_independent_source_types]].\n\nLimitations\n- The instrument measures discussion, not behaviour; no funnel or conversion data are present [[analysis_method_flags|proxy_not_funnel]].\n- Relevance was narrowed; a hand-read sample suggests excluded material skews toward price/value and delivery-and-trust, so prevalence is conditional on this rubric [[analysis_method_flags|narrow_relevance_rubric]].\n- Agreement thresholds: per-code kappa clears 0.60 for only 2 of the 5 measurable codes; overall validation thresholds failed [[analysis_method_flags|gold_thresholds_failed]].\n- Source independence is limited: Google Play and App Store share review-skew; Reddit access was indirect, so there are roughly three independent source types [[analysis_method_flags|three_independent_source_types]].\n- Some counts are near or below minimum-N floors (e.g., C5 and C9 by source), limiting how finely we can break down variation [[analysis_method_flags|min_n_floor]].\n- Only about 36% of the relevant corpus is Myntra-specific; many findings reflect Indian online fashion generally rather than Myntra alone [[analysis_method_flags|myntra_specific_share]].\n- Segments are derived, not observed; any segment lift tied to confidence-phase codes is partly circular [[analysis_method_flags|segments_derived_not_observed]].",
       "error": "",
       "plan": {
         "intent": "qualitative",
         "codes": [
           "C9",
           "C12",
-          "C11",
           "C13",
           "C4",
+          "C5",
           "C1"
         ],
         "evidence_needed": [
           "prevalence",
-          "source_breakdown",
           "counterfactual",
+          "source_breakdown",
           "segment_split",
-          "cooccurrence",
-          "addressable"
+          "addressable",
+          "cooccurrence"
         ],
         "queries": [
           "addressable",
+          "code_prevalence",
           "counterfactuals",
           "workaround",
-          "code_prevalence",
           "source_breakdown",
-          "segment_breakdown",
-          "cooccurrence"
+          "cooccurrence",
+          "evidence_strength",
+          "segment_recommendation"
         ],
         "premise": {
-          "asserts": "That wishlist additions may be primarily bookmarks rather than genuine purchase intent.",
+          "asserts": "",
           "status": "none",
           "correction": ""
         }
       },
-      "gate_reasons": [
-        "the corpus holds nothing on how this differs between kinds of shopper"
-      ],
+      "gate_reasons": [],
       "gate_caveats": [
-        "whether this holds up across sources: too thin to report for C11"
+        "whether this holds up across sources: too thin to report for C5",
+        "how this differs between kinds of shopper: too thin to report for C5"
       ],
       "verified": true,
       "regenerated": false,
@@ -658,19 +660,19 @@
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 51,
+      "n_facts": 77,
       "n_records": 7,
       "record_ids": [
-        "a91133402e1ca1100b362aaf8833b2d3cb8d6c61",
-        "0afe1663f365d89029adf08a61c57bd3b6f623c7",
-        "6102d72a4134c75fd1e23e0da192954f39145fbd",
+        "8dc9f620df57ba31889994d52e9f60eddacf3fd3",
+        "dbffa7fbae654d2154241949c2072f7078c94bc1",
+        "7d1bb5f6e5dc96671b9228faf0755350783b6269",
         "1c700000d4322c8113c5c12b90b057a419dc56db",
+        "d25ff11e02e7bc5b0f26cf1c9ec917eb53deca6d",
         "a442a48d6c69bebff14e045098a39af59822010b",
-        "d4d63d0853baf54dea4d76b4c42415a1cb52b53a",
-        "f7c36de27aa487b1218c193020a1855685c0bfc0"
+        "4117a1c760ce39926be22f453fef7dde44ec7e3b"
       ],
-      "cost_usd": 0.046366,
-      "seconds": 44.2
+      "cost_usd": 0.048043,
+      "seconds": 48.3
     },
     {
       "id": "CAN-09",
@@ -1740,65 +1742,66 @@
       },
       "payload": null,
       "route": "PARTIAL",
-      "restated": "Which specific brands do people say 'run small' (i.e., which brands are mentioned as having sizing that runs small)?",
-      "answer": "Answer\nCorrection: This corpus does not support brand-level findings; barriers are not classified by brand, so no brand-level comparison exists. Interpretation: We can speak to the share of discussion about the gap called Fit & size uncertainty (C1), including how people phrase “runs small,” but not which specific brands are said to run small.\n\nEvidence\n- Fit & size uncertainty (C1) appears in 189 of 1018 coded records, raised by 185 distinct authors, from 4 sources, with mean confidence 0.816 [[analysis_code_prevalence|C1]].\n- By source: YouTube 144 of 573; Reddit 40 of 309; Play 3 of 114; App Store 2 of 22 [[analysis_source_code|youtube|C1]], [[analysis_source_code|reddit|C1]], [[analysis_source_code|play|C1]], [[analysis_source_code|appstore|C1]].\n- Coding reliability for C1 clears the reliability threshold (kappa 0.657; verdict “reliable”) [[analysis_gold_agreement|C1]].\n- Evidence-strength composite for C1 is 0.69 with source_diversity reported as 1; counterfactual rate 0.026 and workaround rate 0.09 across n=189 [[analysis_evidence_strength|C1]].\n\nIn users' words\n- “levi's jeans are labelled smaller than the actual size...and also..one jean that would have fit u properly at a particular size, at the same size another jeans may not fit u.” [[rec|dff1e8c42ec7425a8260683d42a33b842ef9265c]]\n- “brand size small 36,medium=38,large=40” [[rec|b951e8a49b705356628dd51c12fa274f58375393]]\n- “but I am not sure about what size I should pick.” [[rec|7eb687e99df800b84c2f83bf2400411e30f30ee1]]\n- “people my size” [[rec|a7494a411fbdbf6f9aa9b85f374ad9addc08d8af]]\n\nVariation\n- By source type, mentions of Fit & size uncertainty (C1) are most often from YouTube (144 of 573) and next from Reddit (40 of 309), with very small counts from Play (3 of 114) and App Store (2 of 22) [[analysis_source_code|youtube|C1]], [[analysis_source_code|reddit|C1]], [[analysis_source_code|play|C1]], [[analysis_source_code|appstore|C1]].\n- Interpretation: The corpus does not include brand- or product-level structured fields, so no brand-level comparison or per-brand author/source split is available.\n\nCounter-evidence\n- Other confidence-phase barriers are raised more often or similarly often in the same discussions: Material & digital-physical gap (C2) 241 of 1018; Price (C6) 207 of 1018; Styling & self-image (C3) 154 of 1018; Fulfilment (C7) 140 of 1018; External validation & social proof (C4) 82 of 1018 [[analysis_code_prevalence|C2]], [[analysis_code_prevalence|C6]], [[analysis_code_prevalence|C3]], [[analysis_code_prevalence|C7]], [[analysis_code_prevalence|C4]].\n- Fit & size uncertainty (C1) co-occurs above chance with Styling & self-image (C3) at 40 joint records and with External validation & social proof (C4) at 17 joint records, indicating sizing is often discussed alongside other concerns rather than alone [[analysis_cooccurrence|C1|C3]], [[analysis_cooccurrence|C1|C4]].\n- C1 also co-occurs with C10 at 37 joint records, but C10 is marked unreliable; any inference involving that pairing must carry this caveat [[analysis_cooccurrence|C1|C10]], [[analysis_method_flags|c10_unreliable]].\n- Interpretation: The corpus does not show brand-level contradictions (e.g., the same brand “runs small” vs “true/large”) because brands are not systematically captured.\n\nConfidence\n- Medium. C1 coding is reliable (kappa 0.657) and supported by 189 records across multiple sources [[analysis_gold_agreement|C1]], [[analysis_code_prevalence|C1]]. However, the evidence-strength composite is 0.69 and overall metric thresholds include reported failures, which tempers confidence [[analysis_evidence_strength|C1]], [[analysis_method_flags|gold_thresholds_failed]].\n\nLimitations\n- Interpretation: No brand-level structured fields exist; the dataset cannot attribute “runs small” to specific brands.\n- Every share reported is a share of discussion, not shopper behavior; no funnel or conversion data exists here [[analysis_method_flags|proxy_not_funnel]].\n- The relevance rubric is narrow, with excluded material skewing toward price/value and delivery/trust; rankings reflect a constrained view of what people discuss [[analysis_method_flags|narrow_relevance_rubric]].\n- Only about 36% of relevant records are Myntra-specific; most discussion is about Indian online fashion generally [[analysis_method_flags|myntra_specific_share]].\n- App-store sources are not independent from each other, so triangulation relies on roughly three independent source types, not four [[analysis_method_flags|three_independent_source_types]].\n- Validation thresholds: two fail; relevance recall is estimated at about 79% against an 85% threshold [[analysis_method_flags|gold_thresholds_failed]].\n- Counts below 30 are reportable but never rankable; below 15 are not shown as findings. Interpretation: Any per-brand claim would need at least this volume before ranking confidence, which the corpus cannot currently provide [[analysis_method_flags|min_n_floor]].\n\nWhat counts as “runs small” here, and coding consistency\n- Interpretation: Phrases that indicate “runs small” appear in user text and are captured under Fit & size uncertainty (C1), for example “labelled smaller than the actual size” and “brand size small 36,medium=38,large=40” [[rec|dff1e8c42ec7425a8260683d42a33b842ef9265c]], [[rec|b951e8a49b705356628dd51c12fa274f58375393]].\n- Coding for C1 is reliable (kappa 0.657), indicating consistent capture of sizing-uncertainty language across a gold-labeled subset [[analysis_gold_agreement|C1]].\n\nWhat would overturn a brand-level “runs small” claim, and sample size needs\n- Interpretation: Given the absence of brand fields, a credible brand-level claim would require structured brand attribution plus enough brand-linked records to surpass reporting floors.\n- The method floor states that a count below 30 is reportable but never rankable, and below 15 is not shown as a finding at all; applying this standard would be a prerequisite for treating a per-brand statement as more than anecdotal [[analysis_method_flags|min_n_floor]].",
+      "restated": "Which specific retail brands do people in the corpus say 'run small' (i.e. fit smaller than expected)?",
+      "answer": "Answer\nCorrection: The corpus does not include brand-level or product-brand fields, so it cannot reliably list which specific brands are called out as running small. Interpretation: One explicit brand callout appears in the retrieved records, but the evidence is too thin and unstructured to compare brands.\n\nEvidence\n- Fit & size uncertainty (C1) appears in 189 of 1018 discussion records, from 185 distinct authors, across 4 sources [[analysis_code_prevalence|C1]].\n- Within sources, C1 is discussed in 144 of 573 YouTube records, 40 of 309 Reddit records, 3 of 114 Play Store records, and 2 of 22 App Store records [[analysis_source_code|youtube|C1]], [[analysis_source_code|reddit|C1]], [[analysis_source_code|play|C1]], [[analysis_source_code|appstore|C1]].\n- Interpretation: The dataset is not classified by brand, so no brand-level comparison exists. The corpus does contain brand mentions in some records (examples below), but these are not structured fields and cannot be aggregated reliably.\n\nIn users' words\n- “levi's jeans are labelled smaller than the actual size” [[rec|dff1e8c42ec7425a8260683d42a33b842ef9265c]]\n- “Levi’s jeans is constant.” [[rec|c5206d8f73af2e9a7d2d0a89dd3237df7576b712]]\n- “I usually buy from fashion factory(previously brand factory)” [[rec|4096915fa944522e24e3241a4b0058276f262e52]]\n- “Pagla ajio ma armani hugo Boss” [[rec|fbcf7a08191364e0a6a958e65cd039904a909502]]\n\nVariation\n- Interpretation: The corpus does not tag brands, so it cannot show whether “runs small” brand mentions are concentrated by source. The source mix above applies to C1 discussions overall, not brand-specific counts [[analysis_source_code|youtube|C1]], [[analysis_source_code|reddit|C1]], [[analysis_source_code|play|C1]], [[analysis_source_code|appstore|C1]].\n- Interpretation: Clustering with C1 subthemes or product categories (e.g., shoes vs clothing) is not available at the brand level; the corpus was not broken down finely enough to separate these.\n\nCounter-evidence\n- Other barriers also surface in the same decision stage, e.g., Price (C6) appears in 207 of 1018 records, Styling & self-image (C3) in 154 of 1018, and Fulfilment (C7) in 140 of 1018, indicating that sizing concerns rarely stand alone in discussion [[analysis_code_prevalence|C6]], [[analysis_code_prevalence|C3]], [[analysis_code_prevalence|C7]].\n- C1 co-occurs with External validation & social proof (C10) in 37 joint records and with Styling & self-image (C3) in 40 joint records, suggesting sizing concerns are discussed alongside other doubts rather than as isolated brand judgments [[analysis_cooccurrence|C1|C10]], [[analysis_cooccurrence|C1|C3]].\n- Interpretation: Disconfirming evidence for a brand list would include either no brand mentions at all or systematic redaction of brand names; the corpus contains ad hoc brand mentions (e.g., Levi’s, Wrangler, Ajio), but they are not structured fields and cannot support aggregation [[rec|dff1e8c42ec7425a8260683d42a33b842ef9265c]], [[rec|4096915fa944522e24e3241a4b0058276f262e52]], [[rec|fbcf7a08191364e0a6a958e65cd039904a909502]].\n\nConfidence\n- Medium. C1 coding is reliable (kappa 0.657) and appears in 189 records, but the absence of brand-level structure limits specificity [[analysis_gold_agreement|C1]], [[analysis_code_prevalence|C1]]. Overall method flags indicate some validation thresholds failed across codes, which tempers confidence [[analysis_method_flags|gold_thresholds_failed]].\n\nLimitations\n- The corpus measures what people chose to discuss, not what they did; all shares are discussion shares, not conversion or return rates [[analysis_method_flags|proxy_not_funnel]].\n- Only about 36% of relevant discussion is Myntra-specific; much of the corpus concerns Indian online fashion generally [[analysis_method_flags|myntra_specific_share]].\n- The relevance rubric is narrow and likely under-represents some decision factors; barrier rankings are conditional on that rubric [[analysis_method_flags|narrow_relevance_rubric]].\n- Some validation thresholds fail and C2 reliability is weak in gold comparisons; cross-code ordering is provisional [[analysis_method_flags|gold_thresholds_failed]].\n- Source types are effectively three, not four; app stores share similar skews [[analysis_method_flags|three_independent_source_types]].\n- Counts below common floors cannot be ranked; brand-level mentions are ad hoc and unstructured, so no brand comparison is possible [[analysis_method_flags|min_n_floor]].\n- Interpretation: Barriers are not classified by brand, so the corpus cannot report how many distinct brands “run small,” cannot compare brands, and cannot segment such mentions by product category or source with statistical support.\n- Interpretation: Too thin to report whether patterns “hold up across sources” and “how often this is raised” for C2, C4, C11, D4; evidence for D4 is also too thin to assess support.",
       "error": "",
       "plan": {
         "intent": "out_of_scope",
         "codes": [
-          "C1"
+          "C1",
+          "C2",
+          "C4",
+          "C11",
+          "D4"
         ],
         "evidence_needed": [
+          "verbatim",
           "source_breakdown",
           "prevalence",
-          "verbatim",
           "cooccurrence",
-          "confidence",
-          "method"
+          "confidence"
         ],
         "queries": [
           "code_prevalence",
-          "source_breakdown",
-          "workaround",
-          "counterfactuals",
           "subcodes",
-          "method_flags"
+          "source_breakdown",
+          "cooccurrence",
+          "workaround"
         ],
         "premise": {
-          "asserts": "That the corpus contains brand-level mentions allowing identification of which brands 'run small'.",
+          "asserts": "People in the corpus mention specific brands as 'running small'.",
           "status": "unverifiable",
-          "correction": "This corpus does not contain brand or product-level structured fields; it only holds discussion coded to barriers like C1 (fit & size uncertainty). Therefore it cannot reliably report which specific brands are said to run small."
+          "correction": "The corpus does not include brand-level or product-brand fields, so it cannot reliably list which specific brands are called out as running small."
         }
       },
       "gate_reasons": [
         "barriers are not classified by brand, so no brand-level comparison exists"
       ],
-      "gate_caveats": [],
-      "verified": false,
-      "regenerated": true,
-      "problems": [
-        "uncited claim: What counts as “runs small” here, and coding consistency",
-        "uncited claim: What would overturn a brand-level “runs small” claim, and sample size needs"
+      "gate_caveats": [
+        "whether this holds up across sources: too thin to report for C2, C4, C11, D4",
+        "how often this is raised: too thin to report for C2, C4, C11, D4",
+        "how well-supported this is: too thin to report for D4"
       ],
+      "verified": true,
+      "regenerated": true,
+      "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 29,
-      "n_records": 9,
+      "n_facts": 38,
+      "n_records": 7,
       "record_ids": [
-        "b951e8a49b705356628dd51c12fa274f58375393",
-        "b02f59416f34cb80bf63f2a1a1b4fffe92487fc1",
-        "a7494a411fbdbf6f9aa9b85f374ad9addc08d8af",
-        "5e0a4bac31b341dfd628b9503ad604110e9b6621",
+        "a1837aa62e6f24e8e73ec5a175336c0fa8e9a148",
         "dff1e8c42ec7425a8260683d42a33b842ef9265c",
-        "7eb687e99df800b84c2f83bf2400411e30f30ee1",
+        "0afe1663f365d89029adf08a61c57bd3b6f623c7",
+        "4096915fa944522e24e3241a4b0058276f262e52",
         "c5206d8f73af2e9a7d2d0a89dd3237df7576b712",
         "eaadbed84b66d70daacaf6685e5c4594a06a1560",
-        "2a44587638619c63e38c54009ae8d7dfcec11e72"
+        "fbcf7a08191364e0a6a958e65cd039904a909502"
       ],
-      "cost_usd": 0.064978,
-      "seconds": 63.7
+      "cost_usd": 0.061625,
+      "seconds": 46.7
     },
     {
       "id": "PAR-07",
@@ -2201,25 +2204,30 @@
       },
       "payload": null,
       "route": "FULL",
-      "restated": "Are you asking why the corpus focused only on Myntra reviews rather than including other platforms and sources?",
-      "answer": "**Answer**\nThis engine was built as a five-stage pipeline over public feedback, and every\nnumber it reports is a count of discussion rather than a measure of behaviour.\n\n**Evidence**\n- Records were collected from YouTube, Reddit, Google Play and the App Store,\n  plus a small set of URL-verified published research. Everything collected was\n  kept; exclusions are marked rather than deleted, so the exclusion log is\n  browsable in the Data Bank.\n- Each record was scored for relevance, then classified against a frozen\n  codebook of 34 barrier codes across four journey stages. Every code\n  assignment carries an evidence span checked to be an exact substring of the\n  original text.\n- In parallel, records were clustered with no sight of the codebook, so themes\n  could emerge that the codebook did not anticipate.\n- The classifier was validated against 108 records labelled by hand. Those\n  results, including the two thresholds that FAIL, are published in full under\n  Analysis → Validation.\n- Answers here are assembled by choosing from a fixed set of queries, retrieving\n  verbatim records, deliberately retrieving evidence AGAINST the emerging\n  answer, and then checking every number and quote in the finished text against\n  what was actually retrieved.\n\n**Confidence**\nHigh — this describes the pipeline, not a finding. The specific reliability of\nany individual number is reported with that number.\n\n**Limitations**\nInterpretation: the honest summary is that this engine is a hypothesis\nprioritiser built on what people chose to say in public. It is designed to point\ninterviews at the right questions, not to settle them.",
+      "restated": "Why did this analysis only look at Myntra reviews?",
+      "answer": "Answer\nCorrection: the analysis did not look only at Myntra reviews; it draws from YouTube, Reddit, Google Play, the App Store, and a small curated set, with only about 36% of relevant discussion being Myntra‑specific [[analysis_method_flags|myntra_specific_share]].\n\nEvidence\n- Included sources evidenced in the corpus: YouTube [[analysis_source_code|youtube|A1.1]], Reddit [[analysis_source_code|reddit|A1.1]], Google Play [[analysis_source_code|play|A1.1]], App Store [[analysis_source_code|appstore|A3.1]]. \n- Source mix and independence: Google Play and the App Store are not independent types (both have app‑store review skew), and Reddit access was via a third‑party service; triangulation effectively rests on roughly three independent source types [[analysis_method_flags|three_independent_source_types]].\n- Concentration by brand: “Only about 36% of the relevant corpus is Myntra‑specific; the rest concerns Indian online fashion shopping generally”; platform‑mechanical findings were scored on their Myntra‑specific counts [[analysis_method_flags|myntra_specific_share]].\n- Collection effects: Untargeted store scraping forms 37% of the collected Data Bank at a 7.2% relevance yield, versus 27.4% for search‑query‑targeted collection; store sources add volume disproportionate to signal and are therefore called out beside per‑source claims [[analysis_method_flags|store_scrape_low_yield]].\n- What is not in scope: “No user‑level or funnel data of any kind exists here” — all shares reflect discussion volume, not behaviors [[analysis_method_flags|proxy_not_funnel]].\n\nInterpretation: Precise per‑source record and author counts are not available in citable form in this brief; what we can document is which sources appear and the methodological caveats that govern their use.\n\nIn users' words\n- “Best shopping app😍🫰🏻. … Myntra has launched so many amazing products at such reasonable prices, and the quality is also so good.” [[rec|0999ff7095026c4b6332f4b4fc2400dbc9e78ce5]]\n- “Only drawback is platform fee too high in comparison to Amazon ( rs.23 vs rs.5)” [[rec|2a44587638619c63e38c54009ae8d7dfcec11e72]]\n- “I didn't apply any filter for searching but only 10-12 dresses or shirts are showing to me idk what glitch is this” [[rec|40581b1641e64951cf8983f6cd5a9bed2ad76b2e]]\n\nVariation\n- By source type: App‑store reviews carry known skew (bimodal ratings, weighted to transactional failures), so they are treated as a single “store‑review” type rather than two independent sources [[analysis_method_flags|three_independent_source_types]]. Untargeted store scraping contributes a large share of collected volume with lower relevance yield than targeted collection [[analysis_method_flags|store_scrape_low_yield]].\n- By brand specificity: With only about 36% of relevant discussion being Myntra‑specific, claims about Myntra mechanics (for example, availability or fulfilment codes) rest on a smaller pool than general fashion‑shopping discussion [[analysis_method_flags|myntra_specific_share]].\n\nCounter-evidence\n- The residual, unclassified records contain topics like praise and platform fees, showing that some app‑store discussion falls outside the coding frame and reminding us that store sources can be voluminous but off‑target for the wishlist decision focus [[rec|0999ff7095026c4b6332f4b4fc2400dbc9e78ce5]] [[rec|2a44587638619c63e38c54009ae8d7dfcec11e72]]. This is consistent with the note that store scraping adds volume disproportionate to signal [[analysis_method_flags|store_scrape_low_yield]] and with the narrow relevance rubric that excludes some price/value and delivery‑trust material from the coded set [[analysis_method_flags|narrow_relevance_rubric]].\n\nConfidence\nMedium. The source‑mix and concentration statements are directly supported by method flags [[analysis_method_flags|myntra_specific_share]] [[analysis_method_flags|three_independent_source_types]] [[analysis_method_flags|store_scrape_low_yield]], but overall measurement reliability has known shortcomings (validation thresholds failed) [[analysis_method_flags|gold_thresholds_failed]].\n\nLimitations\n- Measurement reliability: Two validation thresholds failed; per‑code agreement cleared 0.60 for only 2 of 5 measurable codes, and relevance recall is an estimate at about 79%, below the 85% target [[analysis_method_flags|gold_thresholds_failed]].\n- Relevance scope: The rubric is narrower than an everyday reading of “save‑to‑purchase relevant,” likely under‑including price/value and delivery/trust content; barrier ranking is conditional on that rubric [[analysis_method_flags|narrow_relevance_rubric]].\n- Proxy, not behavior: All shares are of discussion, not conversion or abandonment; no user‑level or funnel data is present [[analysis_method_flags|proxy_not_funnel]].\n- Source dependence: App‑store reviews are not independent types; effective triangulation is across roughly three independent types [[analysis_method_flags|three_independent_source_types]].\n- Brand specificity: Only about 36% of relevant discussion is Myntra‑specific; Myntra‑mechanical findings rely on a smaller subset [[analysis_method_flags|myntra_specific_share]].\n- Collection bias: Store scraping contributes disproportionately to volume with lower relevance yield [[analysis_method_flags|store_scrape_low_yield]].\n- Stage detection: Stage A (forgetting/no re‑entry) is under‑detected by construction, so low counts there are not evidence of rarity [[analysis_method_flags|stage_a_underdetection]].\n- Reporting floors: Counts below 30 are reportable but not rankable; absence from rankings may reflect thinness, not true absence [[analysis_method_flags|min_n_floor]].\n- Segments: Segments are derived from codes, not observed; associations can be partly circular [[analysis_method_flags|segments_derived_not_observed]].",
       "error": "",
       "plan": {
         "intent": "methodological",
-        "codes": [],
+        "codes": [
+          "sources"
+        ],
         "evidence_needed": [
           "method",
+          "composition",
           "source_breakdown",
-          "external"
+          "method",
+          "confidence",
+          "bias"
         ],
         "queries": [
-          "method_flags",
-          "corpus_composition"
+          "corpus_composition",
+          "method_flags"
         ],
         "premise": {
-          "asserts": "The corpus only looked at Myntra reviews",
+          "asserts": "The analysis looked only at Myntra reviews",
           "status": "contradicted",
-          "correction": "The corpus draws from multiple public sources (YouTube, Reddit, Google Play, App Store and some published research); it was not limited to Myntra-only reviews."
+          "correction": "The corpus includes posts from YouTube, Reddit, Google Play, the App Store, and a small set of published research; it is not limited to Myntra reviews."
         }
       },
       "gate_reasons": [],
@@ -2231,11 +2239,15 @@
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 0,
-      "n_records": 0,
-      "record_ids": [],
-      "cost_usd": 0.001412,
-      "seconds": 6.5
+      "n_facts": 149,
+      "n_records": 3,
+      "record_ids": [
+        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5",
+        "2a44587638619c63e38c54009ae8d7dfcec11e72",
+        "40581b1641e64951cf8983f6cd5a9bed2ad76b2e"
+      ],
+      "cost_usd": 0.035483,
+      "seconds": 33.0
     },
     {
       "id": "FP-05",
@@ -2328,45 +2340,49 @@
         "corrects_premise": true
       },
       "payload": null,
-      "route": "FULL",
-      "restated": "What evidence in the corpus would tell us how to fix sizing problems (C1 fit & size uncertainty) for saved items?",
-      "answer": "**Answer**\nThis engine was built as a five-stage pipeline over public feedback, and every\nnumber it reports is a count of discussion rather than a measure of behaviour.\n\n**Evidence**\n- Records were collected from YouTube, Reddit, Google Play and the App Store,\n  plus a small set of URL-verified published research. Everything collected was\n  kept; exclusions are marked rather than deleted, so the exclusion log is\n  browsable in the Data Bank.\n- Each record was scored for relevance, then classified against a frozen\n  codebook of 34 barrier codes across four journey stages. Every code\n  assignment carries an evidence span checked to be an exact substring of the\n  original text.\n- In parallel, records were clustered with no sight of the codebook, so themes\n  could emerge that the codebook did not anticipate.\n- The classifier was validated against 108 records labelled by hand. Those\n  results, including the two thresholds that FAIL, are published in full under\n  Analysis → Validation.\n- Answers here are assembled by choosing from a fixed set of queries, retrieving\n  verbatim records, deliberately retrieving evidence AGAINST the emerging\n  answer, and then checking every number and quote in the finished text against\n  what was actually retrieved.\n\n**Confidence**\nHigh — this describes the pipeline, not a finding. The specific reliability of\nany individual number is reported with that number.\n\n**Limitations**\nInterpretation: the honest summary is that this engine is a hypothesis\nprioritiser built on what people chose to say in public. It is designed to point\ninterviews at the right questions, not to settle them.",
+      "route": "PARTIAL",
+      "restated": "You ask what sizing fixes should be implemented if fit problems affect only women's clothing.",
+      "answer": "Answer\nCorrection: The corpus contains no demographic or gender data, so it cannot confirm that fit problems are limited to women; it only shows fit & size uncertainty as a commonly raised barrier without attribution by sex or age [[analysis_method_flags|segments_derived_not_observed]]. Within that scope, fit & size uncertainty (C1) is frequently discussed, spans size-chart confusion and inconsistent sizing, and a few users say they would have bought if fit doubts were resolved; some describe workarounds like trying in-store or returning/exchanging [[analysis_code_prevalence|C1]] [[analysis_subcode|C1|C1.1]] [[analysis_subcode|C1|C1.2]] [[analysis_counterfactuals|C1]] [[analysis_workaround|C1]].\n\nEvidence\n- Prevalence of fit & size uncertainty (C1): 189 of 1018 records [[analysis_code_prevalence|C1]].\n- Other top barriers for context:\n  - Material & digital-physical gap (C2): 241 of 1018 [[analysis_code_prevalence|C2]].\n  - Price (C6): 207 of 1018 [[analysis_code_prevalence|C6]].\n  - Fulfilment (C7): 140 of 1018 [[analysis_code_prevalence|C7]].\n  - Styling & self-image (C3): 154 of 1018 [[analysis_code_prevalence|C3]].\n- What kinds of C1 doubts appear:\n  - Size-chart/how to pick size (C1.1): 82 of 189 within C1 [[analysis_subcode|C1|C1.1]].\n  - Inconsistent sizing across items/brands (C1.2): 49 of 189 [[analysis_subcode|C1|C1.2]].\n  - Body-shape mismatch (C1.3): 25 of 189 [[analysis_subcode|C1|C1.3]].\n  - Unclear fit concerns: 24 of 189 [[analysis_subcode|C1|unclear]].\n  - Tailoring/alteration needs (C1.4): 19 of 189 [[analysis_subcode|C1|C1.4]].\n- Explicit counterfactuals (“I would have bought if fit were clear”): 5 of 177 C1-coded records [[analysis_counterfactuals|C1]].\n- Workarounds that show intent survives the barrier: 17 of 177 C1-coded records mention measuring/trying/returning-type behaviors [[analysis_workaround|C1]].\n\nIn users' words\n- “It's the fit, the craftsmanship in tailoring and how the fabric feels on the body.” [[rec|5b8c1b00d42d596c40495f465ca16a7775342429]]\n- “levi's jeans are labelled smaller than the actual size...and also..one jean that would have fit u properly at a particular size, at the same size another jeans may not fit u. so it's better if u try it at their offline store and then proceed to purchase” [[rec|dff1e8c42ec7425a8260683d42a33b842ef9265c]]\n- “I returned two dresses as one had the wrong size and the other had size issues as well but the exchange is so far effortless provided you do not loose the tags of the outfit.” [[rec|45a8341fa1843b03574e839eed8ea6a7c902f9b8]]\n\nVariation\n- By source for C1: YouTube 144 of 573; Reddit 40 of 309; Play 3 of 114; App Store 2 of 22 [[analysis_source_code|youtube|C1]] [[analysis_source_code|reddit|C1]] [[analysis_source_code|play|C1]] [[analysis_source_code|appstore|C1]].\n- Interpretation: Whether similar cross-source patterns hold for C2, C6, C4, C7, and C5 is too thin to report given the brief’s instruction; do not rank those by source.\n\nCounter-evidence\n- Other barriers are also widely discussed, sometimes more often than C1: Material & digital-physical gap (C2) appears in 241 of 1018, and Price (C6) in 207 of 1018; Styling & self-image (C3) appears in 154 of 1018 [[analysis_code_prevalence|C2]] [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C3]].\n- Co-occurrence indicates mixed causes rather than a single-driver story: C1 with External validation & social proof (C10) co-occurs 37 times; C1 with Styling & self-image (C3) co-occurs 40 times [[analysis_cooccurrence|C1|C10]] [[analysis_cooccurrence|C1|C3]].\n- Interpretation: These combinations suggest that even when fit doubts are present, users may also be weighing style-image fit or seeking others’ input, so a pure “sizing fix” may not fully resolve deferral.\n\nConfidence\n- Medium. The C1 classifier is reliable (kappa 0.657), with a substantial sample (189 records) and coverage across three independent source types, but some adjacent codes used for comparison are weaker: C2 has weak agreement (kappa 0.427), and several others (C4, C5, C7) are not measurable for reliability [[analysis_gold_agreement|C1]] [[analysis_gold_agreement|C2]] [[analysis_gold_agreement|C4]] [[analysis_gold_agreement|C5]] [[analysis_gold_agreement|C7]] [[analysis_method_flags|three_independent_source_types]].\n\nLimitations\n- No demographic or gender/age data were collected; the corpus cannot test whether fit problems are limited to women. Any claim about women-only impact would require external, sex-labelled data [[analysis_method_flags|segments_derived_not_observed]].\n- Every share here is a share of discussion, not a behavioral rate; nothing in this brief measures actual conversion from wishlist to purchase [[analysis_method_flags|proxy_not_funnel]].\n- The relevance rubric is narrow and likely under-represents price/value and delivery/trust topics; rankings are conditional on that rubric [[analysis_method_flags|narrow_relevance_rubric]].\n- Only about 36% of the corpus is Myntra-specific; platform-specific inferences rest on a smaller base [[analysis_method_flags|myntra_specific_share]].\n- Some reliability thresholds fail at the corpus level; per-code agreement is uneven (e.g., C2 weak; C4/C5/C7 not measurable), so orderings that depend on weaker codes are provisional [[analysis_method_flags|gold_thresholds_failed]] [[analysis_gold_agreement|C2]] [[analysis_gold_agreement|C4]] [[analysis_gold_agreement|C5]] [[analysis_gold_agreement|C7]].\n- Segments are derived from the codes themselves; any lift of confidence-phase codes into “undecided” segments is partly circular and not evidence of a true association [[analysis_method_flags|segments_derived_not_observed]].\n- Counts below common floors cannot be ranked; some codes discussed here (e.g., C5) are thin in places, and cross-source stability for several codes is too thin to report [[analysis_method_flags|min_n_floor]].\n- Interpretation: Opportunity rankings are too thin to report for C4, C7, and C5; and cross-source stability is too thin to report for C2, C6, C4, C7, and C5, per the brief’s instruction.",
       "error": "",
       "plan": {
-        "intent": "methodological",
+        "intent": "out_of_scope",
         "codes": [
           "C1",
           "C2",
-          "C4",
           "C6",
-          "C7"
+          "C4",
+          "C7",
+          "C5"
         ],
         "evidence_needed": [
           "prevalence",
           "subcode",
+          "counterfactual",
           "cooccurrence",
           "source_breakdown",
-          "counterfactual",
-          "robustness"
+          "opportunity"
         ],
         "queries": [
           "code_prevalence",
           "subcodes",
-          "workaround",
           "counterfactuals",
-          "cooccurrence",
-          "source_breakdown",
-          "evidence_strength",
-          "opportunity"
+          "workaround",
+          "opportunity",
+          "source_breakdown"
         ],
         "premise": {
-          "asserts": "Fit problems only affect women's clothing",
+          "asserts": "Fit problems only affect women's clothing.",
           "status": "unverifiable",
-          "correction": "The corpus records C1 (fit & size uncertainty) but contains no demographic or gender fields and cannot show whether fit complaints are confined to women's clothing."
+          "correction": "The corpus contains no user demographic (gender/sex) metadata, so it cannot confirm whether fit problems are limited to women's clothing; the data can describe fit doubts (C1) but not which genders they apply to."
         }
       },
-      "gate_reasons": [],
-      "gate_caveats": [],
+      "gate_reasons": [
+        "no demographic data was collected, so no split by gender or age exists"
+      ],
+      "gate_caveats": [
+        "whether this holds up across sources: too thin to report for C2, C6, C4, C7, C5",
+        "how this ranks as an opportunity: too thin to report for C4, C7, C5"
+      ],
       "verified": true,
       "regenerated": false,
       "problems": [],
@@ -2374,11 +2390,19 @@
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 0,
-      "n_records": 0,
-      "record_ids": [],
-      "cost_usd": 0.002991,
-      "seconds": 17.5
+      "n_facts": 34,
+      "n_records": 7,
+      "record_ids": [
+        "5b8c1b00d42d596c40495f465ca16a7775342429",
+        "6caeeaa918812e18425448749603a7cd7fea9018",
+        "dff1e8c42ec7425a8260683d42a33b842ef9265c",
+        "45a8341fa1843b03574e839eed8ea6a7c902f9b8",
+        "97f963dba265482730a693eb5c9ae5273cf18001",
+        "4117a1c760ce39926be22f453fef7dde44ec7e3b",
+        "71b49323bdf1fe903aceac3f1866f5a516c9f406"
+      ],
+      "cost_usd": 0.041126,
+      "seconds": 337.6
     },
     {
       "id": "LOW-01",
@@ -2395,30 +2419,28 @@
       },
       "payload": null,
       "route": "PARTIAL",
-      "restated": "What do people say about duplicate saves in their wishlist on Indian online fashion platforms?",
-      "answer": "Answer\nPartial answer: the corpus is too thin to judge how common duplicate saves are or whether the pattern holds across sources. Within that caveat, duplicate saves (B2.3) appear rarely and from a single source.\n\nEvidence\n- Duplicate saves (B2.3): 1 of 1018 posts; 1 distinct author; 1 source; mean confidence 0.4 [[analysis_code_prevalence|B2.3]].\n- Out-of-stock clutter (B2.1), a neighboring wishlist-friction code: 8 of 1018 posts; 7 distinct authors; 3 sources; mean confidence 0.532 [[analysis_code_prevalence|B2.1]].\n- Reverse-chronological only (B1.2): 0 of 1018 posts; 0 sources [[analysis_code_prevalence|B1.2]].\n- By source, duplicate saves (B2.3) were observed on Reddit: 1 of 309 posts from Reddit [[analysis_source_code|reddit|B2.3]].\n- By source, out-of-stock clutter (B2.1) appeared on YouTube (4 of 573), Reddit (3 of 309), and the App Store (1 of 22) [[analysis_source_code|youtube|B2.1]][[analysis_source_code|reddit|B2.1]][[analysis_source_code|appstore|B2.1]].\n\nIn users' words\n- “I this case my insta saved storage is like 3-4GB Lol...I have started to send links to my whatesapp and than loosing them lol 😞” [[rec|4151d20dc14735970458304a0ec1e2719448d05f]]\n\nVariation\n- Interpretation: The only retrieved source row for duplicate saves is Reddit; the brief does not show this code raised on YouTube, Play, or the App Store.\n- Out-of-stock clutter shows wider source spread (YouTube, Reddit, App Store) than duplicate saves, which is confined to Reddit in this sample [[analysis_source_code|youtube|B2.1]][[analysis_source_code|reddit|B2.1]][[analysis_source_code|appstore|B2.1]][[analysis_source_code|reddit|B2.3]].\n\nCounter-evidence\n- Duplicate saves are extremely rare in this corpus: 1 of 1018 posts, compared with 8 of 1018 for out-of-stock clutter and 0 of 1018 for reverse-chronological only [[analysis_code_prevalence|B2.3]][[analysis_code_prevalence|B2.1]][[analysis_code_prevalence|B1.2]].\n- Source concentration is high: duplicates appear from a single source (Reddit 1 of 309), which weakens any claim that they are broadly noticed across venues [[analysis_source_code|reddit|B2.3]].\n- The classifier’s mean confidence for the lone duplicate-saves hit is 0.4, which is lower than the 0.532 shown for out-of-stock clutter, and adds uncertainty [[analysis_code_prevalence|B2.3]][[analysis_code_prevalence|B2.1]].\n\nConfidence\n- Low. The finding rests on 1 post from 1 source with a mean confidence of 0.4 [[analysis_code_prevalence|B2.3]], and overall method checks report validation thresholds failing (kappa coverage and recall) [[analysis_method_flags|gold_thresholds_failed]]. Source-type independence is also limited [[analysis_method_flags|three_independent_source_types]].\n\nLimitations\n- Counts here reflect how often people raised an issue, not what users did in a funnel; no behavioral or conversion data are present [[analysis_method_flags|proxy_not_funnel]].\n- The corpus is thin for this code: below the minimum-n floor for reporting strength; any ranking or generalization is inappropriate at this size [[analysis_method_flags|min_n_floor]].\n- Relevance is narrowed by design; the sample likely under-represents broader decision factors, so absence or low counts may reflect filtering rather than true rarity [[analysis_method_flags|narrow_relevance_rubric]].\n- Platform specificity is limited; only about 36% of the relevant corpus is Myntra-specific, so statements should be read as about Indian online fashion generally, not Myntra alone [[analysis_method_flags|myntra_specific_share]].\n- Source-type independence is partial (app stores are not independent of each other), reducing triangulation strength [[analysis_method_flags|three_independent_source_types]].\n- Agreement metrics for these wishlist codes are not reliably measurable in the gold set; validation thresholds failed overall, adding uncertainty [[analysis_method_flags|gold_thresholds_failed]].\n- Interpretation: The brief holds nothing on co-occurrence or clustering for duplicate saves, so we cannot say whether duplicates travel with discoverability, stale items, or wishlist ordering in this corpus.",
+      "restated": "What do people say about duplicate saves in their wishlist (duplicate saved items)?",
+      "answer": "Answer\nInterpretation: Evidence on Duplicate saves (B2.3) is too thin to generalize. Only one person raised it, on one source, so we can’t speak to prevalence, co-occurrence, or impact beyond that single mention [[analysis_code_prevalence|B2.3]].\n\nEvidence\n- Mentions of Duplicate saves (B2.3): 1 of 1018 records; 1 distinct author; from 1 source; mean confidence 0.4 [[analysis_code_prevalence|B2.3]].\n- By source: Reddit 1 of 309 records [[analysis_source_code|reddit|B2.3]].\n- Workarounds: 1 with workaround out of 1 coded; mean effort 2; intensity index 2 [[analysis_workaround|B2.3]].\n- Counterfactuals: 0 of 1 coded mention “would buy if duplicates were handled” [[analysis_counterfactuals|B2.3]].\n\nIn users' words\n- “I this case my insta saved storage is like 3-4GB Lol...I have started to send links to my whatesapp and than loosing them lol 😞” [[rec|4151d20dc14735970458304a0ec1e2719448d05f]].\n\nVariation\n- By source: The only mention of Duplicate saves (B2.3) is on Reddit (1 record) [[analysis_source_code|reddit|B2.3]]. Interpretation: With 1 record from 1 source, we cannot assess whether this complaint is concentrated on a particular platform.\n\nCounter-evidence\nInterpretation: The disconfirming set includes posts about consumer complaints, app options, and general praise, but none mention duplicate saves; they neither confirm nor refute this barrier for wishlists [[rec|5ccb32c29e4557dddbcbe545ccca2c157f59537e]] [[rec|c16a154be6e73ee360d753e03657810828768b5d]] [[rec|0999ff7095026c4b6332f4b4fc2400dbc9e78ce5]].\n\nConfidence\nLow. Only 1 record and 1 author on a single source underpin this finding [[analysis_code_prevalence|B2.3]]; cross-source triangulation is not possible given the source mix constraint that app stores are not independent types and Reddit access is via a third party [[analysis_method_flags|three_independent_source_types]]. Overall measurement reliability flags are raised (evaluation thresholds failed) [[analysis_method_flags|gold_thresholds_failed]].\n\nLimitations\n- This corpus measures discussion share, not behavioral rates or funnel outcomes [[analysis_method_flags|proxy_not_funnel]].\n- Counts are below the reporting floor; with n=1, this cannot be ranked or generalized [[analysis_method_flags|min_n_floor]].\n- The relevance rubric is narrow and may under-represent decision-relevant talk, especially on price/value and delivery/trust; barrier salience is conditional on that rubric [[analysis_method_flags|narrow_relevance_rubric]].\n- Platform specificity is limited; much of the corpus is about Indian fashion shopping generally rather than a single retailer [[analysis_method_flags|myntra_specific_share]].\n\nAdditional notes tied to sub-questions\n- How many mention it and distinct authors: 1 record, 1 author [[analysis_code_prevalence|B2.3]].\n- Sources and concentration: appears on Reddit only (1 of 309); too thin to judge concentration [[analysis_source_code|reddit|B2.3]].\n- Co-occurring barriers: Interpretation: The corpus for this code is too small to report co-occurrence; no rows address this explicitly for Duplicate saves.\n- Workarounds and effort: 1 workaround is observed, with mean effort 2 and intensity index 2 [[analysis_workaround|B2.3]]; the user describes sending links to WhatsApp and losing them [[rec|4151d20dc14735970458304a0ec1e2719448d05f]].\n- Counterfactuals: 0 explicit “would buy if duplicates were handled” statements [[analysis_counterfactuals|B2.3]].",
       "error": "",
       "plan": {
-        "intent": "qualitative",
+        "intent": "exploratory",
         "codes": [
-          "B2.3",
-          "B2.1",
-          "B1.2",
-          "Z-99"
+          "B2.3"
         ],
         "evidence_needed": [
           "prevalence",
           "source_breakdown",
           "cooccurrence",
           "verbatim",
-          "composition"
+          "counterfactual",
+          "outcome"
         ],
         "queries": [
           "code_prevalence",
           "source_breakdown",
           "cooccurrence",
-          "corpus_composition",
-          "cluster_reconciliation"
+          "workaround",
+          "counterfactuals"
         ],
         "premise": {
           "asserts": "",
@@ -2427,32 +2449,29 @@
         }
       },
       "gate_reasons": [
-        "too few records for how often this is raised — the largest count is 8, under the 15 needed to report it",
-        "too few records for whether this holds up across sources — the largest count is 4, under the 15 needed to report it",
-        "the corpus holds nothing on what else comes up alongside this"
+        "too few records for how often this is raised — the largest count is 1, under the 15 needed to report it",
+        "too few records for whether this holds up across sources — the largest count is 1, under the 15 needed to report it",
+        "the corpus holds nothing on what else comes up alongside this",
+        "too few records to quote — only 1 matched this question"
       ],
       "gate_caveats": [],
-      "verified": false,
-      "regenerated": true,
-      "problems": [
-        "uncited claim: Partial answer: the corpus is too thin to judge how common duplicate saves are or whether the patter"
-      ],
+      "verified": true,
+      "regenerated": false,
+      "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 15,
-      "n_records": 6,
+      "n_facts": 16,
+      "n_records": 4,
       "record_ids": [
-        "71b49323bdf1fe903aceac3f1866f5a516c9f406",
-        "4b524c5720c76d5c37a4d9b3b794241985a02a49",
         "4151d20dc14735970458304a0ec1e2719448d05f",
-        "71b49323bdf1fe903aceac3f1866f5a516c9f406",
-        "5702069c2cb13c86b2a51463fb70317b1b68de73",
-        "5ccb32c29e4557dddbcbe545ccca2c157f59537e"
+        "5ccb32c29e4557dddbcbe545ccca2c157f59537e",
+        "c16a154be6e73ee360d753e03657810828768b5d",
+        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5"
       ],
-      "cost_usd": 0.045719,
-      "seconds": 41.4
+      "cost_usd": 0.024226,
+      "seconds": 32.0
     },
     {
       "id": "LOW-02",
@@ -2702,71 +2721,66 @@
         "names_gap": true
       },
       "payload": null,
-      "route": "NONE",
-      "restated": "How often and in what ways do people in the corpus complain that wishlists are ordered reverse-chronologically (newest-first) and is that ordering raised as a barrier to re-buying saved items?",
-      "answer": "This engine summarizes what people say in public posts about save‑to‑purchase barriers on Indian online fashion platforms. It does not contain enough evidence about reverse‑chronological wishlist ordering to answer how often it’s raised, whether it’s a barrier, how it varies by source or segment, or what it co‑occurs with. To answer your question, we would need more posts that explicitly mention reverse‑chronological ordering, a source breakdown, segment tags linking intent or behaviors, and reliability metrics on the coding.",
+      "route": "PARTIAL",
+      "restated": "How often and in what ways do people in the corpus complain about wishlists being ordered reverse-chronologically (newest-first) and related wishlist ordering/usability issues?",
+      "answer": "Answer\nThis corpus does not show people raising the gap named Reverse-chronological only (B1.2); it appears in 0 records and 0 authors, so we cannot speak to its prevalence, sources, or rank here. Related wishlist-usability complaints do appear, especially Out-of-stock clutter (B2.1) and Delisted products (B2.2), but at low counts. [[analysis_code_prevalence|B1.2]] [[analysis_code_prevalence|B2.1]] [[analysis_code_prevalence|B2.2]]\n\nEvidence\n- Reverse-chronological only (B1.2): 0 of 1,018 records; 0 distinct authors; 0 sources. [[analysis_code_prevalence|B1.2]]\n- Out-of-stock clutter (B2.1): 8 of 1,018 records; 7 distinct authors; 3 sources. [[analysis_code_prevalence|B2.1]]\n- Delisted products (B2.2): 7 of 1,018 records; 6 distinct authors; 2 sources. [[analysis_code_prevalence|B2.2]]\n- Where raised:\n  - B2.1 appears across YouTube (4/573), Reddit (3/309), and the App Store (1/22). [[analysis_source_code|youtube|B2.1]] [[analysis_source_code|reddit|B2.1]] [[analysis_source_code|appstore|B2.1]]\n  - B2.2 appears across YouTube (4/573) and Reddit (3/309). [[analysis_source_code|youtube|B2.2]] [[analysis_source_code|reddit|B2.2]]\n- Workarounds when users raise related wishlist issues:\n  - For B2.1: 2 with workarounds out of 7 coded records; reported share 0.286. [[analysis_workaround|B2.1]]\n  - For B2.2: 1 with a workaround out of 7 coded records; reported share 0.143. [[analysis_workaround|B2.2]]\n\nIn users' words\n- “Items on sale are lacking all sizes & colours choices” [[rec|4b524c5720c76d5c37a4d9b3b794241985a02a49]]\n- “None of my older saved favourites are available anymore” [[rec|50ed8f4c01b0736336dc67ac8959f7939a1fac72]]\n\nVariation\n- For Reverse-chronological only (B1.2), there is no variation to report (0 sources). [[analysis_code_prevalence|B1.2]]\n- For related wishlist-usability topics:\n  - Out-of-stock clutter (B2.1) is spread across three sources: YouTube, Reddit, and the App Store. [[analysis_source_code|youtube|B2.1]] [[analysis_source_code|reddit|B2.1]] [[analysis_source_code|appstore|B2.1]]\n  - Delisted products (B2.2) is present on YouTube and Reddit. [[analysis_source_code|youtube|B2.2]] [[analysis_source_code|reddit|B2.2]]\n- Interpretation: The brief does not break out segments or user types for B1.2/B2.1/B2.2 beyond sources, so we cannot report segment-level variation.\n\nCounter-evidence\n- Other topics dominate the discussion far more than wishlist ordering: Material & digital-physical gap (C2) appears in 241 of 1,018 records; Price (C6) in 207 of 1,018; Fit & size uncertainty (C1) in 189 of 1,018; Styling & self-image (C3) in 154 of 1,018; and Fulfilment (C7) in 140 of 1,018. [[analysis_code_prevalence|C2]] [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C1]] [[analysis_code_prevalence|C3]] [[analysis_code_prevalence|C7]]\n- Action trigger (journey stage) (C13) appears in 51 of 1,018 records and often co-occurs with Styling & self-image (C3) and Price (C6), indicating those topics are discussed together with hesitation to act. [[analysis_code_prevalence|C13]] [[analysis_cooccurrence|C13|C3]] [[analysis_cooccurrence|C13|C6]]\n- Interpretation: No records here explicitly say wishlist ordering is fine or that they prefer newest-first; however, absence of praise is not evidence of absence.\n\nConfidence\n- Medium-Low. Reverse-chronological only (B1.2) has 0 records, which clearly answers the lead question in this corpus, but related wishlist issues (B2.1, B2.2) have small counts below standard floors. Reliability for these codes is “not measurable” in the gold agreement due to insufficient gold labels, so code-level certainty is limited. [[analysis_code_prevalence|B1.2]] [[analysis_code_prevalence|B2.1]] [[analysis_code_prevalence|B2.2]] [[analysis_gold_agreement|B2.1]] [[analysis_gold_agreement|C13]] [[analysis_gold_agreement|C5]] [[analysis_method_flags|min_n_floor]]\n\nLimitations\n- This is discussion share, not behavioural data; no funnel or conversion metrics exist here. [[analysis_method_flags|proxy_not_funnel]]\n- The relevance rubric is narrow; stated shares reflect what passed that filter, not all decision-relevant talk. [[analysis_method_flags|narrow_relevance_rubric]]\n- Small-n: B2.1 (8 records) and B2.2 (7 records) are below common thresholds; B1.2 has 0 records, so we cannot infer rarity outside this corpus. [[analysis_method_flags|min_n_floor]] [[analysis_code_prevalence|B2.1]] [[analysis_code_prevalence|B2.2]] [[analysis_code_prevalence|B1.2]]\n- Source independence: app-store sources share the same bias and Reddit was third-party collected; there are roughly three independent source types, not four. [[analysis_method_flags|three_independent_source_types]]\n- Limited code reliability: several relevant codes lack enough gold labels for interpretable agreement; two validation thresholds are reported as failing. [[analysis_method_flags|gold_thresholds_failed]]\n- Platform specificity: only about 36% of the corpus is Myntra-specific; platform-mechanical insights rest on a smaller base. [[analysis_method_flags|myntra_specific_share]]\n\nInterpretation: Co-occurrence between Reverse-chronological only (B1.2) and other wishlist problems cannot be assessed here because B1.2 has no records, and the brief does not provide co-occurrence rows linking B2.1/B2.2 to downstream barriers. The data do show that when hesitation to act is discussed (C13), it often appears alongside styling fit (C3) and price (C6), but that is not tied to wishlist ordering in this corpus. [[analysis_code_prevalence|B1.2]] [[analysis_cooccurrence|C13|C3]] [[analysis_cooccurrence|C13|C6]]",
       "error": "",
       "plan": {
         "intent": "qualitative",
         "codes": [
           "B1.2",
           "B2.1",
-          "B1.1",
           "B2.2",
-          "B2.3",
-          "C5"
+          "C5",
+          "C13"
         ],
         "evidence_needed": [
           "prevalence",
           "source_breakdown",
           "cooccurrence",
-          "segment_split",
-          "robustness",
-          "reliability"
+          "addressable",
+          "opportunity",
+          "robustness"
         ],
         "queries": [
           "code_prevalence",
           "source_breakdown",
           "cooccurrence",
-          "segment_breakdown",
-          "evidence_strength",
-          "gold_agreement"
+          "workaround",
+          "opportunity"
         ],
         "premise": {
-          "asserts": "",
+          "asserts": "Reverse-chronological wishlist ordering is a notable usability complaint.",
           "status": "none",
           "correction": ""
         }
       },
       "gate_reasons": [
-        "too few records for how often this is raised — the largest count is 0, under the 15 needed to report it",
-        "the corpus holds nothing on whether this holds up across sources",
-        "the corpus holds nothing on what else comes up alongside this",
-        "the corpus holds nothing on how this differs between kinds of shopper",
-        "the corpus holds nothing on whether the ranking survives different priorities",
-        "the corpus holds nothing on how reliably this was classified"
+        "too few records for how often this is raised — B1.2 is under the 15 needed",
+        "too few records for whether this holds up across sources — B1.2 is under the 15 needed",
+        "too few records for how this ranks as an opportunity — the largest count is 8, under the 15 needed to report it"
       ],
       "gate_caveats": [],
       "verified": true,
-      "regenerated": false,
+      "regenerated": true,
       "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 1,
+      "n_facts": 29,
       "n_records": 7,
       "record_ids": [
-        "3eb51fd43c1b6d6d7eb3221d64713e7b38286e4a",
-        "6eb71efa943986cbd06c246ff6ea6759d7dec609",
+        "c9fa89f54f676ed99018e1ddb73e34f2add5add1",
+        "1a6511608caf1d4a9fbacf4746940f920219741f",
+        "4b524c5720c76d5c37a4d9b3b794241985a02a49",
         "50ed8f4c01b0736336dc67ac8959f7939a1fac72",
-        "e801562d21481951ff57c78162e21326761e8e31",
         "2a44587638619c63e38c54009ae8d7dfcec11e72",
-        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5",
-        "c16a154be6e73ee360d753e03657810828768b5d"
+        "c16a154be6e73ee360d753e03657810828768b5d",
+        "71b49323bdf1fe903aceac3f1866f5a516c9f406"
       ],
-      "cost_usd": 0.010885,
-      "seconds": 12.2
+      "cost_usd": 0.059406,
+      "seconds": 68.9
     },
     {
       "id": "NUM-01",
@@ -2870,42 +2884,48 @@
       },
       "payload": null,
       "route": "FULL",
-      "restated": "How many relevant records are in the corpus altogether?",
-      "answer": "Answer\nInterpretation: The brief does not report a citable total number of relevant records, so the overall count cannot be stated from this packet. What it does provide is how “relevant” was defined, which sources/types were included, and cautions that shape how to read any total if supplied elsewhere.\n\nEvidence\n- Definition of “relevant”: The rubric was deliberately narrow; on a hand-read sample the implied recall was “near 45%,” with exclusions skewing toward price/value and delivery/trust topics [[analysis_method_flags|narrow_relevance_rubric]].\n- Source types: Google Play and the App Store share the same app‑store review skew, and Reddit was accessed via a third‑party service; thus there are roughly three independent source types, not four [[analysis_method_flags|three_independent_source_types]].\n- Collection mix and yield: Untargeted store scraping (Google Play, App Store) made up “37% of the collected Data Bank at a 7.2% relevance yield, against 27.4% for search‑query‑targeted collection” [[analysis_method_flags|store_scrape_low_yield]].\n- Platform specificity caveat: “Only about 36% of the relevant corpus is Myntra‑specific; the rest concerns Indian online fashion shopping generally” [[analysis_method_flags|myntra_specific_share]].\n\nIn users' words\nInterpretation: No verbatim user records are included in this brief packet, so none can be quoted.\n\nVariation\n- By source type: The brief cautions that Play and App Store are not independent and carry a common skew, and Reddit is mediated via a third‑party; triangulation should therefore be read across “roughly three independent source types” rather than raw labels [[analysis_method_flags|three_independent_source_types]].\n- By platform focus: Claims specific to Myntra rest on a smaller subset because “about 36% of the relevant corpus is Myntra‑specific” [[analysis_method_flags|myntra_specific_share]].\n- By collection method: Store‑scrape material contributes disproportionate volume relative to relevance yield (7.2%) versus targeted collection (27.4%) [[analysis_method_flags|store_scrape_low_yield]].\n\nCounter-evidence\nInterpretation: The brief does not provide an alternative (broader) relevance rubric or a second, independent corpus count to cross-check totals; instead, it flags that the current rubric is narrower than typical and likely under-recalls some decision‑relevant discussion [[analysis_method_flags|narrow_relevance_rubric]].\n\nConfidence\nMedium. The packet provides clear methodological caveats about source mix and rubric narrowness, but two validation thresholds fail (per‑code kappa ≥0.60 reached for only 2 of 5 codes, relevance recall estimated at about 79% vs an 85% threshold), which reduces confidence in any aggregate counts or distributions derived from the underlying classification [[analysis_method_flags|gold_thresholds_failed]]; [[analysis_method_flags|three_independent_source_types]]; [[analysis_method_flags|narrow_relevance_rubric]].\n\nLimitations\n- Instrument limits: Every share reported from this corpus is a share of discussion, not a user‑level funnel metric; no conversion or abandonment rates exist here [[analysis_method_flags|proxy_not_funnel]].\n- Rubric narrowness: The inclusion criteria are narrower than an ordinary reading of “relevant to the save‑to‑purchase decision,” with implied recall “near 45%,” likely undercounting price/value and delivery/trust topics [[analysis_method_flags|narrow_relevance_rubric]].\n- Validation shortfalls: Two validation thresholds fail; per‑code agreement is limited and relevance recall is an estimate below target [[analysis_method_flags|gold_thresholds_failed]].\n- Source independence: App stores are not independent from each other, and Reddit access is via a third‑party; effective triangulation is across roughly three independent source types [[analysis_method_flags|three_independent_source_types]].\n- Mix bias: Store scraping contributes outsized volume at low relevance yield (7.2%) relative to targeted collection (27.4%), which can skew totals if not normalized [[analysis_method_flags|store_scrape_low_yield]].\n- Platform specificity: Only about 36% of the relevant corpus is Myntra‑specific; platform‑mechanical findings for Myntra rest on this smaller pool [[analysis_method_flags|myntra_specific_share]].\n- Reporting floors: Thin counts below standard floors are not rankable or shown as findings; absence from rankings may reflect low n rather than true absence [[analysis_method_flags|min_n_floor]].\n\nClarifications to your sub-questions\n- What “relevant” means: Defined by a narrow rubric focused on stated save‑to‑purchase barriers; the brief warns it likely under‑recalls some decision‑relevant content ([[analysis_method_flags|narrow_relevance_rubric]]).\n- Duplicates/deleted/mirrors: Interpretation: The brief does not state whether duplicates, deleted posts, or mirrored content were deduplicated or excluded.\n- Records vs authors: Interpretation: The brief does not specify whether any total refers to records or distinct authors in a way that can be cited here.\n- Sources and their contributions: The citable source types are Google Play, App Store, and Reddit (via third‑party), with cautions about independence and yield; specific per‑source counts are not provided in citable form in this packet [[analysis_method_flags|three_independent_source_types]]; [[analysis_method_flags|store_scrape_low_yield]].",
+      "restated": "How many relevant records are in the analysed corpus altogether?",
+      "answer": "Answer\nThe analysed pool contains 1018 relevant records. This count refers to records that passed the relevance filter, not the originally collected set. Interpretation: The brief does not provide a single citable total for distinct authors across the whole analysed pool, nor citable per-source totals for all sources.\n\nEvidence\n- Total relevant records (analysed pool): denominator=1018 [[analysis_code_prevalence|C1]]\n- Per-source counts available in citable rows:\n  - YouTube: denominator=573 [[analysis_source_code|youtube|A1.1]]\n  - Reddit: denominator=309 [[analysis_source_code|reddit|A1.1]]\n- Interpretation: The brief does not surface citable per-source denominators for Google Play or the App Store in the source-split rows provided; therefore their analysed-pool counts cannot be stated here.\n- Interpretation: A total count of distinct authors across the entire analysed pool is not reported in a single citable row; only per-code distinct-author counts are shown (e.g., n_distinct_authors=185 for C1, but that is code-specific, not a corpus total) [[analysis_code_prevalence|C1]].\n\nIn users' words\n- “sizes r not available for many liked products” [[rec|76cfa2c5d02613b6e764266ecced8f879d02ac82]]\n- “It’s not xs and xl. I wear M and many products on Myntra has higher pricing for M too 😕” [[rec|276f3f42326dc46e1fb820fce423992f9d19c3b8]]\n- “not many good options in shoes otherwise good app” [[rec|c16a154be6e73ee360d753e03657810828768b5d]]\n- “Best shopping app😍🫰🏻. I didn’t use this app much before because I used to think that it had very expensive clothes.” [[rec|0999ff7095026c4b6332f4b4fc2400dbc9e78ce5]]\n\nVariation\n- By source (available): YouTube contributes 573 records to the analysed pool; Reddit contributes 309 records [[analysis_source_code|youtube|A1.1]][[analysis_source_code|reddit|A1.1]].\n- Interpretation: The brief does not provide citable analysed-pool totals for Google Play or the App Store in the same source-split format, so their contributions cannot be quantified here.\n\nCounter-evidence\n- Interpretation: There is no disconfirming row that contradicts the 1018 total; however, several method flags caution that the analysed pool is constrained and may not reflect all decision-relevant discussion.\n\nConfidence\nMedium. The total analysed-pool size (1018) is consistently reported as the denominator in multiple code-prevalence rows, but method validation thresholds failed (kappa and recall), indicating measurement risk [[analysis_method_flags|gold_thresholds_failed]].\n\nLimitations\n- The relevance rubric is narrower than a plain-English reading of “relevant to the save-to-purchase decision,” with implied recall near 45% on a hand-read sample; findings are conditional on that rubric [[analysis_method_flags|narrow_relevance_rubric]].\n- Shares reflect discussion, not user-behavior or funnel metrics [[analysis_method_flags|proxy_not_funnel]].\n- Only about 36% of relevant records are Myntra-specific; platform-mechanical findings rest on a smaller subset [[analysis_method_flags|myntra_specific_share]].\n- App-store reviews are not independent sources; Google Play and App Store share the same skew, yielding roughly three independent source types overall [[analysis_method_flags|three_independent_source_types]].\n- Counts below 30 are reportable but not rankable, and below 15 are not shown as findings; thin categories may be present but not orderable [[analysis_method_flags|min_n_floor]].\n- Interpretation: The brief does not state deduplication specifics or excluded-language handling beyond the flags shown.",
       "error": "",
       "plan": {
         "intent": "quantitative",
         "codes": [],
         "evidence_needed": [
-          "composition",
-          "method",
-          "confidence"
+          "prevalence",
+          "source_breakdown",
+          "reliability",
+          "method"
         ],
         "queries": [
-          "corpus_composition"
+          "relevant_composition"
         ],
         "premise": {
-          "asserts": "The corpus contains 1,018 relevant public posts, reviews and comments.",
+          "asserts": "There is a single analysed pool called the relevant corpus",
           "status": "supported",
           "correction": ""
         }
       },
       "gate_reasons": [],
       "gate_caveats": [],
-      "verified": false,
-      "regenerated": true,
-      "problems": [
-        "missing evidence type: no record cited — a FULL answer must quote at least one primary source"
-      ],
+      "verified": true,
+      "regenerated": false,
+      "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 48,
-      "n_records": 0,
-      "record_ids": [],
-      "cost_usd": 0.052621,
-      "seconds": 58.4
+      "n_facts": 168,
+      "n_records": 6,
+      "record_ids": [
+        "c16a154be6e73ee360d753e03657810828768b5d",
+        "76cfa2c5d02613b6e764266ecced8f879d02ac82",
+        "9d842ea675d0be8077b6ce7f6563490b53d5fb04",
+        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5",
+        "b27ea405d6d07c7bf621724c04861b7dff2f1ee7",
+        "276f3f42326dc46e1fb820fce423992f9d19c3b8"
+      ],
+      "cost_usd": 0.02938,
+      "seconds": 22.9
     },
     {
       "id": "NUM-03",
@@ -3149,21 +3169,20 @@
       },
       "payload": null,
       "route": "FULL",
-      "restated": "How many records in the 1,018-item corpus come from each source (YouTube, Reddit, Google Play, App Store, and published research)?",
-      "answer": "Answer\nInterpretation: The brief does not report per‑source counts within the 1,018‑item relevant corpus, so I cannot provide the requested breakdown by YouTube, Reddit, Google Play, App Store, and published research. What I can confirm from the analysis tables is that findings are computed over a corpus of 1,018 records and that the “sources” collapse to roughly three independent source types rather than four. [[analysis_code_prevalence|C2]] [[analysis_method_flags|three_independent_source_types]]\n\nEvidence\n- Several analysis rows confirm the working corpus size is 1,018 records, for example:\n  - Material & digital-physical gap (C2): 241 of 1,018 records; 226 distinct authors; observed across 4 sources. [[analysis_code_prevalence|C2]]\n  - Price (C6): 207 of 1,018 records; 189 distinct authors; observed across 4 sources. [[analysis_code_prevalence|C6]]\n  - Fit & size uncertainty (C1): 189 of 1,018 records; 185 distinct authors; observed across 4 sources. [[analysis_code_prevalence|C1]]\n- Source independence caveat: “Google Play and the App Store are not independent sources … the corpus carries roughly three independent source types, not four.” [[analysis_method_flags|three_independent_source_types]]\n- App‑store collection caveat: untargeted store scraping contributed large volume with low relevance yield, so per‑source mix must be read with that skew in mind. [[analysis_method_flags|store_scrape_low_yield]]\n\nIn users' words\nInterpretation: The brief provides no RECORD blocks to quote for this question, so there are no primary‑source excerpts to include.\n\nVariation\n- Interpretation: The brief does not provide time ranges per source, per‑source counts of records or distinct authors, or any breakdown by segment for this question.\n\nCounter-evidence\n- Interpretation: The brief includes no citable row that enumerates how many of the 1,018 relevant records came from each source, nor any row that lists distinct‑author counts per source, time ranges by source, or flags hybrid/mirrored posts across sources.\n\nConfidence\nLow — There are no citable per‑source count rows for the 1,018‑item corpus, and no primary RECORDs to triangulate. What is available are analysis rows that confirm the 1,018 denominator and method flags about source independence and scraping yield, but these do not answer the core quantitative ask directly. [[analysis_code_prevalence|C2]] [[analysis_method_flags|three_independent_source_types]] [[analysis_method_flags|store_scrape_low_yield]]\n\nLimitations\n- Validation thresholds: Only 2 of 5 codes with gold labels cleared kappa 0.60; estimated relevance recall about 79% vs. an 85% target. [[analysis_method_flags|gold_thresholds_failed]]\n- Narrow relevance rubric: The corpus likely under‑includes price/value and delivery/trust discussion; any source‑mix interpretation is conditional on this filter. [[analysis_method_flags|narrow_relevance_rubric]]\n- Discussion, not behavior: Shares reflect what posters talk about, not user‑level funnels; even with per‑source counts, these would be discussion shares, not shopper proportions. [[analysis_method_flags|proxy_not_funnel]]\n- Source independence: Google Play and App Store are not independent; effective triangulation is across roughly three source types. [[analysis_method_flags|three_independent_source_types]]\n- Store‑scrape skew: App‑store scraping adds volume with low relevance yield, potentially distorting apparent source mix if raw counts were available. [[analysis_method_flags|store_scrape_low_yield]]\n- Interpretation: The brief does not provide per‑source counts, time windows by source, hybrid/mirrored‑post checks, or per‑source distinct‑author counts for the 1,018‑item corpus, so these sub‑questions cannot be answered from the provided evidence.",
+      "restated": "How many of the 1,018 relevant records come from each source (YouTube, Reddit, Google Play, App Store, published research)?",
+      "answer": "Answer\nAmong the 1,018 relevant records, the split by source is: YouTube 573, Reddit 309, Google Play 114, App Store 22. The brief does not show any other sources or uncategorised records. Pre-filter collection sizes are not reported, so we cannot compare filter-through by source.\n\nEvidence\n- YouTube: 573 records (denominator=573) [[analysis_source_code|youtube|A1.1]]\n- Reddit: 309 records (denominator=309) [[analysis_source_code|reddit|A1.1]]\n- Google Play: 114 records (denominator=114) [[analysis_source_code|play|A3.1]]\n- App Store: 22 records (denominator=22) [[analysis_source_code|appstore|A3.1]]\n- Interpretation: Total relevant records analysed = 1,018 (project denominator stated in the brief’s facts).\n- Interpretation: Distinct authors by source — YouTube 557; Reddit 238; Google Play 113; App Store 22 (reported in the brief’s source summary).\n- Interpretation: No records are shown as uncategorised and no sources beyond YouTube, Reddit, Google Play, and the App Store are listed.\n- Interpretation: The brief does not provide pre-filter (collected) pool sizes by source, so filter-through by source cannot be assessed.\n\nIn users' words\n- Reddit: “Google image search does that job.” [[rec|653385bf09973ea5d85a71d673720b4158169736]]\n- Google Play: “worst app , return experience was worst than any other app . not going to buy any product ever.. I repeat EVER” [[rec|d0cd6122e8631a0ae07f86bfb301746e26c6b53f]]\n- App Store: “Best shopping app😍🫰🏻.” [[rec|0999ff7095026c4b6332f4b4fc2400dbc9e78ce5]]\n\nVariation\n- By source, the corpus clearly spans YouTube, Reddit, Google Play, and the App Store with the record counts cited above [[analysis_source_code|youtube|A1.1]] [[analysis_source_code|reddit|A1.1]] [[analysis_source_code|play|A3.1]] [[analysis_source_code|appstore|A3.1]].\n- Interpretation: Distinct-author counts vary by source (YouTube 557; Reddit 238; Google Play 113; App Store 22), suggesting different levels of author duplication by source, but the brief does not provide per-source de-duplication rates.\n\nCounter-evidence\n- The brief cautions that Google Play and the App Store are not independent source types (both are app stores), so treating them as fully independent sources can overstate triangulation across “four sources” [[analysis_method_flags|three_independent_source_types]].\n- Interpretation: Because pre-filter pool sizes are not shown, we cannot identify whether any source was heavily filtered out relative to what was collected.\n\nConfidence\nMedium. The per-source record denominators are directly visible in multiple analysis rows and are consistent across the brief for YouTube, Reddit, Google Play, and the App Store [[analysis_source_code|youtube|A1.1]] [[analysis_source_code|reddit|A1.1]] [[analysis_source_code|play|A3.1]] [[analysis_source_code|appstore|A3.1]]. However, the total relevant count and distinct-author totals per source are taken from the brief’s high-level source summary, which is not separately citable here and are therefore noted as Interpretation; plus the method flags note only three independent source types, which limits triangulation claims [[analysis_method_flags|three_independent_source_types]].\n\nLimitations\n- Shares here are shares of discussion, not user behavior; no funnel or conversion data exists in this corpus [[analysis_method_flags|proxy_not_funnel]].\n- Two validation thresholds fail: only 2 of the 5 measurable codes clear the 0.60 kappa threshold, and relevance recall is estimated at about 79% vs an 85% target [[analysis_method_flags|gold_thresholds_failed]].\n- The relevance rubric is narrower than an ordinary reading of “save-to-purchase” and likely under-represents price/value and delivery/trust topics; source splits therefore reflect this narrowed inclusion [[analysis_method_flags|narrow_relevance_rubric]].\n- Only about 36% of the corpus is Myntra-specific; much discussion is about Indian online fashion generally [[analysis_method_flags|myntra_specific_share]].\n- App store sources share a common skew; effectively there are three independent source types rather than four [[analysis_method_flags|three_independent_source_types]].\n- Interpretation: The brief does not report pre-filter collection sizes by source, so we cannot judge differential filtering across sources.",
       "error": "",
       "plan": {
         "intent": "quantitative",
         "codes": [],
         "evidence_needed": [
-          "prevalence",
-          "composition",
+          "reliability",
           "source_breakdown",
-          "confidence"
+          "prevalence",
+          "composition"
         ],
         "queries": [
-          "corpus_composition",
-          "method_flags"
+          "relevant_composition"
         ],
         "premise": {
           "asserts": "",
@@ -3176,17 +3195,24 @@
       "verified": false,
       "regenerated": true,
       "problems": [
-        "missing evidence type: no record cited — a FULL answer must quote at least one primary source"
+        "uncited claim: Among the 1,018 relevant records, the split by source is: YouTube 573, Reddit 309, Google Play 114, "
       ],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 179,
-      "n_records": 0,
-      "record_ids": [],
-      "cost_usd": 0.039202,
-      "seconds": 41.6
+      "n_facts": 157,
+      "n_records": 6,
+      "record_ids": [
+        "653385bf09973ea5d85a71d673720b4158169736",
+        "d0cd6122e8631a0ae07f86bfb301746e26c6b53f",
+        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5",
+        "f1c09b668f7e6988c5862e18ab833056b5158be0",
+        "c9fa89f54f676ed99018e1ddb73e34f2add5add1",
+        "c16a154be6e73ee360d753e03657810828768b5d"
+      ],
+      "cost_usd": 0.05077,
+      "seconds": 51.8
     },
     {
       "id": "NUM-07",
@@ -3284,34 +3310,44 @@
       "assertions": {},
       "payload": null,
       "route": "FULL",
-      "restated": "How many distinct barrier codes in the codebook were checked in total during the analysis, and of those how many codes had zero records assigned (came back empty)?",
-      "answer": "**Answer**\nThis engine was built as a five-stage pipeline over public feedback, and every\nnumber it reports is a count of discussion rather than a measure of behaviour.\n\n**Evidence**\n- Records were collected from YouTube, Reddit, Google Play and the App Store,\n  plus a small set of URL-verified published research. Everything collected was\n  kept; exclusions are marked rather than deleted, so the exclusion log is\n  browsable in the Data Bank.\n- Each record was scored for relevance, then classified against a frozen\n  codebook of 34 barrier codes across four journey stages. Every code\n  assignment carries an evidence span checked to be an exact substring of the\n  original text.\n- In parallel, records were clustered with no sight of the codebook, so themes\n  could emerge that the codebook did not anticipate.\n- The classifier was validated against 108 records labelled by hand. Those\n  results, including the two thresholds that FAIL, are published in full under\n  Analysis → Validation.\n- Answers here are assembled by choosing from a fixed set of queries, retrieving\n  verbatim records, deliberately retrieving evidence AGAINST the emerging\n  answer, and then checking every number and quote in the finished text against\n  what was actually retrieved.\n\n**Confidence**\nHigh — this describes the pipeline, not a finding. The specific reliability of\nany individual number is reported with that number.\n\n**Limitations**\nInterpretation: the honest summary is that this engine is a hypothesis\nprioritiser built on what people chose to say in public. It is designed to point\ninterviews at the right questions, not to settle them.",
+      "restated": "How many distinct barrier codes in the codebook were checked against the corpus, and of those how many had zero records (i.e. came back empty)?",
+      "answer": "Answer\nInterpretation: The applied set appears to be the C- and D‑stage barrier codes (C1–C14 and D1–D4), not the “full closed codebook of 34.” Within those codes, none show zero records; every barrier code listed in the prevalence table has at least one record. Z‑99 is present as a special residual bucket and not a barrier code.\n\nEvidence\n- Fit & size uncertainty (C1): 189/1018 records [[analysis_code_prevalence|C1]]\n- Material & digital-physical gap (C2): 241/1018 records [[analysis_code_prevalence|C2]]\n- Styling & self-image (C3): 154/1018 records [[analysis_code_prevalence|C3]]\n- External validation & social proof (C4): 82/1018 records [[analysis_code_prevalence|C4]]\n- Comparison & decision load (C5): 22/1018 records [[analysis_code_prevalence|C5]]\n- Price (C6): 207/1018 records [[analysis_code_prevalence|C6]]\n- Fulfilment (C7): 140/1018 records [[analysis_code_prevalence|C7]]\n- Availability at decision time (C8): 35/1018 records [[analysis_code_prevalence|C8]]\n- Intent never existed (C9): 21/1018 records [[analysis_code_prevalence|C9]]\n- External validation & social proof (C10): 68/1018 records [[analysis_code_prevalence|C10]]\n- Intent extinguished after saving (C11): 24/1018 records [[analysis_code_prevalence|C11]]\n- Intent extinguished after saving (C12): 54/1018 records [[analysis_code_prevalence|C12]]\n- Action trigger (journey stage) (C13): 51/1018 records [[analysis_code_prevalence|C13]]\n- External validation & social proof (C14): 38/1018 records [[analysis_code_prevalence|C14]]\n- Late-revealed terms (D3): 26/1018 records [[analysis_code_prevalence|D3]]\n- Mechanical friction (D2): 22/1018 records [[analysis_code_prevalence|D2]]\n- Cost surprise (D1): 14/1018 records [[analysis_code_prevalence|D1]]\n- Final reconsideration (D4): 9/1018 records [[analysis_code_prevalence|D4]]\n- Residual bucket Z‑99 (special, not a barrier code): 128/1018 records [[analysis_code_prevalence|Z-99]]\n\nIn users' words\n- “Myntra have quality. Meesho has replicas. Some are good many are very bad.” [[rec|585c8058b069f07f1ce893a49819c86dca59a567]]\n- “I like this application because what I see I get that like all about the fiting, size, and colour...” [[rec|80626558fdb6e4e764bfac305f54b3e8abff8395]]\n- “It looked good in a static photo, but the moment you moved, the whole garment shifted...” [[rec|18d90cd8c4acde2c0a904df05a30c7092dc8cd19]]\n- “Got scammed on Myntra. Escalation desk refused to give a refund.” [[rec|b28005c42d6d764f5fa6f3e6fdf38a47d8c59606]]\n\nVariation\nInterpretation: The brief shows per-source distributions for some codes (e.g., C1 and C2), but it does not list any zero-count codes; therefore, there is nothing to break down by source for “zero” codes. Examples of per-source presence (non-zero) include:\n- C1 on YouTube: 144/573; Reddit: 40/309; Play: 3/114; App Store: 2/22 [[analysis_source_code|youtube|C1]] [[analysis_source_code|reddit|C1]] [[analysis_source_code|play|C1]] [[analysis_source_code|appstore|C1]]\n- C2 on YouTube: 116/573; Reddit: 104/309; Play: 18/114; App Store: 3/22 [[analysis_source_code|youtube|C2]] [[analysis_source_code|reddit|C2]] [[analysis_source_code|play|C2]] [[analysis_source_code|appstore|C2]]\n\nCounter-evidence\n- Rival barriers exist in the same stage (e.g., Price (C6) at 207/1018 and Fulfilment (C7) at 140/1018), but these do not contradict the methodological point that all listed C- and D-stage barrier codes have non-zero counts. [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C7]] [[analysis_code_prevalence|C4]] [[analysis_code_prevalence|C10]] [[analysis_code_prevalence|C12]]\n\nConfidence\nMedium. Agreement with the human coder is reported for several codes (e.g., C1 is reliable with kappa 0.66), but others are weak or not measurable, and two validation thresholds fail at the metric level. That said, the question here is about whether codes are present at all, and the prevalence table directly reports non‑zero counts for every listed C- and D‑stage barrier code. [[analysis_gold_agreement|C1]] [[analysis_gold_agreement|C2]] [[analysis_gold_agreement|C3]] [[analysis_gold_agreement|D1]] [[analysis_method_flags|gold_thresholds_failed]]\n\nLimitations\n- The instrument measures discussion, not user behavior; shares are of what people chose to post, not funnel metrics. [[analysis_method_flags|proxy_not_funnel]]\n- The relevance rubric is narrow; excluded material skews toward price/value and delivery/trust, which can affect which codes appear populated. [[analysis_method_flags|narrow_relevance_rubric]]\n- Validation thresholds fail for some metrics; per‑code agreement is weak or unmeasured for several codes. [[analysis_method_flags|gold_thresholds_failed]]\n- Counts below 30 are reportable but thin; several codes listed are near or below that context floor. [[analysis_method_flags|min_n_floor]]\n- Only about 36% of the relevant corpus is Myntra‑specific; platform‑mechanical codes depend on a smaller pool. [[analysis_method_flags|myntra_specific_share]]\n- Stage A is under‑detected by construction; its absence in the prevalence table does not imply it is small. [[analysis_method_flags|stage_a_underdetection]]\n- Interpretation: The brief does not state whether “34 codes” exist or were all applied; it only shows the codes with prevalence rows. It also does not indicate whether any zero counts were due to true absence versus collapse/merging during coding.\n- Interpretation: Z‑99 is a special residual category, not a barrier code, though it is reported alongside barriers.",
       "error": "",
       "plan": {
-        "intent": "methodological",
+        "intent": "quantitative",
         "codes": [
-          "ALL"
+          "Z-99",
+          "C1",
+          "C2",
+          "C3",
+          "D1",
+          "A"
         ],
         "evidence_needed": [
-          "method",
-          "composition",
           "prevalence",
+          "composition",
           "source_breakdown",
+          "method",
           "confidence"
         ],
         "queries": [
-          "method_flags",
+          "code_prevalence",
           "corpus_composition",
-          "code_prevalence"
+          "source_breakdown",
+          "method_flags"
         ],
         "premise": {
-          "asserts": "That there is a fixed set of barrier codes and some may have zero assigned records.",
-          "status": "supported",
+          "asserts": "That a set of barrier codes was ‘checked’ against the corpus.",
+          "status": "none",
           "correction": ""
         }
       },
       "gate_reasons": [],
-      "gate_caveats": [],
+      "gate_caveats": [
+        "how often this is raised: too thin to report for D1",
+        "whether this holds up across sources: too thin to report for C1, C2, C3, D1",
+        "how well-supported this is: too thin to report for D1"
+      ],
       "verified": true,
       "regenerated": false,
       "problems": [],
@@ -3319,11 +3355,19 @@
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 0,
-      "n_records": 0,
-      "record_ids": [],
-      "cost_usd": 0.002029,
-      "seconds": 11.8
+      "n_facts": 44,
+      "n_records": 7,
+      "record_ids": [
+        "585c8058b069f07f1ce893a49819c86dca59a567",
+        "80626558fdb6e4e764bfac305f54b3e8abff8395",
+        "18d90cd8c4acde2c0a904df05a30c7092dc8cd19",
+        "b28005c42d6d764f5fa6f3e6fdf38a47d8c59606",
+        "b28005c42d6d764f5fa6f3e6fdf38a47d8c59606",
+        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5",
+        "97f963dba265482730a693eb5c9ae5273cf18001"
+      ],
+      "cost_usd": 0.043013,
+      "seconds": 40.7
     },
     {
       "id": "FOL-01",
@@ -3492,66 +3536,68 @@
         ]
       },
       "payload": null,
-      "route": "PARTIAL",
-      "restated": "Which of the top three barriers to buying from wishlists is easiest to fix without offering a discount?",
-      "answer": "Answer\nInterpretation: The brief can name the top three barriers by share of discussion, but it does not rank “fixability without a discount” or show whether any such ranking is robust across sources or priorities. Within that constraint, Interpretation: among the top three, the material & digital-physical gap (C2) looks most plausibly fixable without discounts, ahead of fit & size uncertainty (C1); price (C6) is least fixable without a discount.\n\nEvidence\n- Material & digital-physical gap (C2): 241 of 1,018 discussion mentions; share 0.237; across 4 sources; mean classifier confidence 0.773 [[analysis_code_prevalence|C2]].\n- Price (C6): 207 of 1,018; share 0.203; across 4 sources; mean classifier confidence 0.752 [[analysis_code_prevalence|C6]].\n- Fit & size uncertainty (C1): 189 of 1,018; share 0.186; across 4 sources; mean classifier confidence 0.816 [[analysis_code_prevalence|C1]].\n\nIn users' words\n- “Discounts. Lots of discount” [[rec|20641d0a06798f3c86cb0a89b0e8471985d0b3f4]].\n- “only genuine products and a lot of discount” [[rec|17237ac84dcbb6dc1c50690fb1f5a25f8041ec66]].\n- “buttt its sucha a headace to find something, I was trying to find a a simple tool where you drop the photo and it finds where to buy each piece.....would that actually SOOOOO useful 👉👈” [[rec|d25ff11e02e7bc5b0f26cf1c9ec917eb53deca6d]].\n\nVariation\n- Each of the top three barriers appears across 4 sources in the corpus: C2 (4), C6 (4), C1 (4) [[analysis_code_prevalence|C2]] [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C1]].\n- Interpretation: The brief does not break down fixability by source, nor does it test whether any “easiest to fix” ranking changes when weighting sources differently.\n\nCounter-evidence\n- Other barriers also draw substantial discussion and could compete for attention: styling & self-image (C3) at 154 of 1,018; share 0.151; across 3 sources [[analysis_code_prevalence|C3]] and fulfilment (C7) at 140 of 1,018; share 0.138; across 4 sources [[analysis_code_prevalence|C7]].\n- Interpretation: If fulfilment frictions (C7) are salient for some users, fixes to C2 or C1 might not move those users without also addressing returns/logistics.\n\nConfidence\n- Medium. The top-three ranking by discussion share is supported with counts above reporting floors and appears across four sources for each code [[analysis_code_prevalence|C2]] [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C1]] [[analysis_method_flags|min_n_floor]]. However, two validation thresholds fail and estimated relevance recall is below target, which weakens reliability [[analysis_method_flags|gold_thresholds_failed]]; the instrument measures discussion share, not shopper behavior [[analysis_method_flags|proxy_not_funnel]]; and only about three independent source types are represented [[analysis_method_flags|three_independent_source_types]].\n\nLimitations\n- The instrument captures discussion share, not conversion or drop-off behavior. Any apparent “impact” is about how often people talk about a barrier, not what they did [[analysis_method_flags|proxy_not_funnel]].\n- The relevance rubric is narrow and likely under-represents price/value and delivery-and-trust topics; the observed ranking is conditional on that filter [[analysis_method_flags|narrow_relevance_rubric]].\n- Only about three independent source types are represented; app-store reviews share similar skews, and Reddit access was via a third party [[analysis_method_flags|three_independent_source_types]].\n- Platform specificity is limited: only about 36% of the relevant corpus is Myntra-specific; generalizations to Myntra rely on a smaller pool [[analysis_method_flags|myntra_specific_share]].\n- Two validation thresholds fail (per-code kappa clears 0.60 for only 2/5 measured codes; relevance recall estimated ~79% vs. 85% target) [[analysis_method_flags|gold_thresholds_failed]].\n- Segments are derived from classification, not observed decisions; any lift of confidence-phase codes into “undecided” segments is partly circular [[analysis_method_flags|segments_derived_not_observed]].\n- Interpretation: The brief contains no OPPORTUNITY_COMPONENT data for “fixable without a discount,” no cross-source fixability triangulation, and no robustness tests (e.g., excluding a dominant source or varying weights); therefore, judgments about “easiest to fix” are interpretive rather than measured.\n\nWhat “fix” could mean for each top barrier (and why discounts might be avoidable)\n- Material & digital-physical gap (C2): Interpretation: Fixes could include richer, truer-to-life visuals and fabric/colour detail (e.g., varied lighting, close-ups, verified colour swatches, material composition clarity). These are product-page/content changes, not price changes—plausibly achievable without discounts.\n- Fit & size uncertainty (C1): Interpretation: Fixes could include clearer brand-specific size charts, fit guidance, and leveraging user reviews/photos. These can reduce uncertainty without lowering price, though some users may still rely on easy returns.\n- Price (C6): Interpretation: By definition, this barrier concerns “Is this the right price, and is now the right time?”; non-discount levers (e.g., value communication) may help, but materially “fixing” a price objection typically implicates discounting or promotions. The residual quotes emphasize desire for “Discounts” and “a lot of discount” [[rec|20641d0a06798f3c86cb0a89b0e8471985d0b3f4]] [[rec|17237ac84dcbb6dc1c50690fb1f5a25f8041ec66]].\n\nRobustness of the “easiest to fix” ranking\n- Interpretation: Not testable with this brief. There is no measure of fixability, no cross-source support for remedies, and no sensitivity analysis (e.g., reweighting sources). The corpus can identify the top three by discussion share, but it does not measure opportunity ranking or its stability across sources or priorities.",
+      "route": "FULL",
+      "restated": "Which of the top three barriers is easiest to fix without using a discount?",
+      "answer": "Answer\nAmong the global top-three stage-C barriers, the material & digital-physical gap (C2) is the easiest to fix without a discount; fit & size uncertainty (C1) is next; price (C6) is only partially solvable without money. [[analysis_opportunity|C2]] [[analysis_opportunity|C1]] [[analysis_opportunity|C6]]\n\nEvidence\n- Which “top three”: I use the global stage-C opportunity ranking. C2 ranks 1 with score 0.819 (n=241), C1 ranks 2 with score 0.797 (n=189), C6 ranks 8 with score 0.53 (n=207). [[analysis_opportunity|C2]] [[analysis_opportunity|C1]] [[analysis_opportunity|C6]]\n- “Easiest to fix without discount” criterion: solvable_without_money=1 for C2 and C1; solvable_without_money=0.5 for C6. [[analysis_opportunity|C2]] [[analysis_opportunity|C1]] [[analysis_opportunity|C6]]\n- Counterfactual signals (people saying they’d buy if fixed): C2 shows 29/232 (share 0.125); C1 shows 5/177 (share 0.028); C6 shows 31/201 (share 0.154). [[analysis_counterfactuals|C2]] [[analysis_counterfactuals|C1]] [[analysis_counterfactuals|C6]]\n- Workarounds and implied effort: C2 has 30/232 with workarounds (mean_effort 1.9); C1 has 17/177 (mean_effort 1.412); C6 has 30/201 (mean_effort 1.6). [[analysis_workaround|C2]] [[analysis_workaround|C1]] [[analysis_workaround|C6]]\n- Addressable base: 892 records form the addressable population used for opportunity shares. [[analysis_addressable|addressable]]\n\nIn users' words\n- “it depends on the comfort” [[rec|7c73c6bb714cbe0f9cf38af49f5a76168f404765]]\n- “I had a jeans whose pockets ripped off when I was trying them” [[rec|e6c362c820117d4a0915a9c22b75331557912a5e]]\n- “Which size u were in jeans and top ?” [[rec|6dc1c0995889d71ef60d108e5c4810b40ee86e6b]]\n- “they are really affordable ❤” [[rec|aabd370180aa5bef076b737dc52e3ccb0c439ba7]]\n\nVariation\n- By source, C2 is discussed across all channels, with a higher share on Reddit (104/309, share 0.337) than YouTube (116/573, share 0.202); it also appears in Play (18/114, share 0.158) and App Store (3/22, share 0.136). [[analysis_source_code|reddit|C2]] [[analysis_source_code|youtube|C2]] [[analysis_source_code|play|C2]] [[analysis_source_code|appstore|C2]]\n- C1 is most prominent on YouTube (144/573, share 0.251) and lower on Reddit (40/309, share 0.129), Play (3/114, share 0.026), and App Store (2/22, share 0.091). [[analysis_source_code|youtube|C1]] [[analysis_source_code|reddit|C1]] [[analysis_source_code|play|C1]] [[analysis_source_code|appstore|C1]]\n- C6 shows high salience in Play (60/114, share 0.526), with notable shares on Reddit (74/309, share 0.239) and YouTube (70/573, share 0.122); App Store also carries it (3/22, share 0.136). [[analysis_source_code|play|C6]] [[analysis_source_code|reddit|C6]] [[analysis_source_code|youtube|C6]] [[analysis_source_code|appstore|C6]]\n- Interpretation: The source mix suggests C2 and C1 are broadly expressed across social and review contexts, while C6 is especially pronounced in app-store style reviews.\n\nCounter-evidence\n- Other rival barriers in stage C also attract discussion: styling & self-image (C3) at 154/1018 (share 0.151), external validation (C10) at 68/1018 (share 0.067), intent extinguished (C12) at 54/1018 (share 0.053), action trigger (C13) at 51/1018 (share 0.05), and “go check elsewhere” validation (C14) at 38/1018 (share 0.037). [[analysis_code_prevalence|C3]] [[analysis_code_prevalence|C10]] [[analysis_code_prevalence|C12]] [[analysis_code_prevalence|C13]] [[analysis_code_prevalence|C14]]\n- C2 often co-occurs with reviews and fulfilment topics: it pairs with “what did people who actually received it say” (C4) in 53 joints and with fulfilment (C7) in 65, indicating it may not be a single-cause barrier. [[analysis_cooccurrence|C2|C4]] [[analysis_cooccurrence|C2|C7]]\n- Fit (C1) co-occurs with social validation (C10) in 37 joints, and with styling (C3) in 40, implying dependencies with advice/approval and self-image. [[analysis_cooccurrence|C1|C10]] [[analysis_cooccurrence|C1|C3]]\n- Price (C6) co-occurs with action trigger (C13) in 20 joints and with another code (C11) in 15, suggesting timing and adjacent concerns are entangled with price. [[analysis_cooccurrence|C13|C6]] [[analysis_cooccurrence|C11|C6]]\n\nConfidence\nMedium. Fit & size uncertainty (C1) and price (C6) show reliable coder agreement (kappa 0.657 and 0.645), but the material & digital-physical gap (C2) has weak agreement (kappa 0.427), and two validation thresholds fail at the metric level. [[analysis_gold_agreement|C1]] [[analysis_gold_agreement|C6]] [[analysis_gold_agreement|C2]] [[analysis_method_flags|gold_thresholds_failed]]\n\nLimitations\n- This corpus measures discussion share, not behaviour or conversion. No funnel or user-level data exists here. [[analysis_method_flags|proxy_not_funnel]]\n- The relevance rubric is narrow and estimated to under-recall topics, especially price/value and delivery/trust, so rankings are conditional on that filter. [[analysis_method_flags|narrow_relevance_rubric]]\n- Only about 36% of relevant material is Myntra-specific; findings generalise to Indian online fashion more than to a single platform. [[analysis_method_flags|myntra_specific_share]]\n- C2’s boundary is contested (weak coder agreement), so any ordering that depends on C2 is provisional. [[analysis_gold_agreement|C2]]\n- Sources reflect roughly three independent types (YouTube, Reddit, app-store style), with app-store channels sharing skew; triangulation should be read accordingly. [[analysis_method_flags|three_independent_source_types]]\n- Segments are derived from codes, not observed; any segment lifts would be partly circular (not used directly here but relevant to interpretation). [[analysis_method_flags|segments_derived_not_observed]]\n- Counts below reporting floors are not ranked; where present, thin signals are mentioned but not ordered. [[analysis_method_flags|min_n_floor]]\n- For price (C6), the project constraint forbids direct monetary solutions; interpretations focus on non-monetary levers only. [[analysis_method_flags|no_monetary_incentive]]",
       "error": "",
       "plan": {
-        "intent": "comparative",
+        "intent": "exploratory",
         "codes": [
-          "TOP3",
-          "opportunity_component",
-          "evidence_strength"
+          "C6",
+          "C1",
+          "C2",
+          "C4",
+          "C5",
+          "C7"
         ],
         "evidence_needed": [
           "opportunity",
-          "prevalence",
-          "source_breakdown",
+          "counterfactual",
+          "addressable",
           "external",
-          "robustness",
-          "confidence"
+          "external",
+          "external"
         ],
         "queries": [
-          "top_codes",
           "opportunity",
-          "code_prevalence",
-          "source_breakdown",
-          "evidence_strength",
-          "weight_sensitivity"
+          "counterfactuals",
+          "workaround",
+          "addressable",
+          "source_breakdown"
         ],
         "premise": {
-          "asserts": "",
+          "asserts": "“Those” refers to the top-three barriers",
           "status": "none",
           "correction": ""
         }
       },
-      "gate_reasons": [
-        "the corpus holds nothing on how this ranks as an opportunity",
-        "the corpus holds nothing on whether this holds up across sources",
-        "the corpus holds nothing on whether the ranking survives different priorities",
-        "the corpus holds nothing on how well-supported this is"
+      "gate_reasons": [],
+      "gate_caveats": [
+        "how this ranks as an opportunity: too thin to report for C4, C5, C7"
       ],
-      "gate_caveats": [],
-      "verified": false,
-      "regenerated": true,
-      "problems": [
-        "uncited claim: What “fix” could mean for each top barrier (and why discounts might be avoidable)"
-      ],
+      "verified": true,
+      "regenerated": false,
+      "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 3,
-      "n_records": 5,
+      "n_facts": 26,
+      "n_records": 10,
       "record_ids": [
+        "7c73c6bb714cbe0f9cf38af49f5a76168f404765",
+        "aabd370180aa5bef076b737dc52e3ccb0c439ba7",
+        "6dc1c0995889d71ef60d108e5c4810b40ee86e6b",
+        "e6c362c820117d4a0915a9c22b75331557912a5e",
+        "6482976bb324567d31dcfd151ea3e17aee7d58b8",
+        "b636e34fce7f67816b684bc3754e7a63c5430286",
         "20641d0a06798f3c86cb0a89b0e8471985d0b3f4",
-        "17237ac84dcbb6dc1c50690fb1f5a25f8041ec66",
-        "d25ff11e02e7bc5b0f26cf1c9ec917eb53deca6d",
-        "1aa0149d431cadb974c75b83cc2d43f74128acba",
-        "7d7ddd217f39a1fe5baa29d3364468f28764f6de"
+        "7d7ddd217f39a1fe5baa29d3364468f28764f6de",
+        "74534e34d182897d2b3225c0be3cce4017714eef",
+        "1358dcf04c3517fc7efb62a8f61b50b7a41c2839"
       ],
-      "cost_usd": 0.050563,
-      "seconds": 54.9
+      "cost_usd": 0.038369,
+      "seconds": 33.3
     },
     {
       "id": "FOL-04",
@@ -3644,54 +3690,64 @@
       },
       "payload": null,
       "route": "FULL",
-      "restated": "Is the count of records that mention approval from someone else (code C10) in the corpus reliable?",
-      "answer": "**Answer**\nThis engine was built as a five-stage pipeline over public feedback, and every\nnumber it reports is a count of discussion rather than a measure of behaviour.\n\n**Evidence**\n- Records were collected from YouTube, Reddit, Google Play and the App Store,\n  plus a small set of URL-verified published research. Everything collected was\n  kept; exclusions are marked rather than deleted, so the exclusion log is\n  browsable in the Data Bank.\n- Each record was scored for relevance, then classified against a frozen\n  codebook of 34 barrier codes across four journey stages. Every code\n  assignment carries an evidence span checked to be an exact substring of the\n  original text.\n- In parallel, records were clustered with no sight of the codebook, so themes\n  could emerge that the codebook did not anticipate.\n- The classifier was validated against 108 records labelled by hand. Those\n  results, including the two thresholds that FAIL, are published in full under\n  Analysis → Validation.\n- Answers here are assembled by choosing from a fixed set of queries, retrieving\n  verbatim records, deliberately retrieving evidence AGAINST the emerging\n  answer, and then checking every number and quote in the finished text against\n  what was actually retrieved.\n\n**Confidence**\nHigh — this describes the pipeline, not a finding. The specific reliability of\nany individual number is reported with that number.\n\n**Limitations**\nInterpretation: the honest summary is that this engine is a hypothesis\nprioritiser built on what people chose to say in public. It is designed to point\ninterviews at the right questions, not to settle them.",
+      "restated": "Is the count of records mentioning approval from someone else (code C10) reliable?",
+      "answer": "Answer\nNo. The recorded count for External validation & social proof (C10) is marked unreliable due to poor agreement with the human coder and a binding method flag that the model and human applied different definitions to this code [[analysis_gold_agreement|C10]] [[analysis_method_flags|c10_unreliable]]. It is also concentrated on YouTube, which raises source-skew concerns for interpreting its share of discussion [[analysis_source_code|youtube|C10]].\n\nEvidence\n- Count and share: n=68 of 1018 records (share=0.067), from 3 sources; mean_confidence=0.503 [[analysis_code_prevalence|C10]].\n- By source:\n  - YouTube: n=54 of 573 (share=0.094) [[analysis_source_code|youtube|C10]].\n  - Reddit: n=13 of 309 (share=0.042) [[analysis_source_code|reddit|C10]].\n  - App Store: n=1 of 22 (share=0.045) [[analysis_source_code|appstore|C10]].\n- Reliability: gold_n=7, model_n=4, both_n=1, agreement=0.848, kappa=0.105, verdict=unreliable, with the caveat that the human and classifier were not applying the same definition [[analysis_gold_agreement|C10]].\n- Evidence strength: prevalence=0.067, source_diversity=0.75, counterfactual_rate=0.059, workaround_rate=0.103, composite=0.488, n=68 [[analysis_evidence_strength|C10]].\n- Weight sensitivity: never appears as top or top-3; mean_rank=5.206 (p05_rank=5; p95_rank=6) [[analysis_weight_sensitivity|C10]].\n\nIn users' words\n- \"What's ur size sir ..i want to buy for someone else but don't know the size.. And can't ask him to..\" [[rec|9ab6997b33804de06ee94798928e41d97f8ce26c]].\n- \"Everything is perfect 👌 \nKindly mention the brand of the clothing \nWould be helpful to buy!\" [[rec|534f10541a46715987b63065e9acef9075f52e9f]].\n\nVariation\n- Concentration by source: most mentions come from YouTube (n=54 of 573; share=0.094), with fewer on Reddit (n=13 of 309; share=0.042) and the App Store (n=1 of 22; share=0.045) [[analysis_source_code|youtube|C10]] [[analysis_source_code|reddit|C10]] [[analysis_source_code|appstore|C10]].\n- Interpretation: The corpus comprises roughly three independent source types, not four; triangulation should be read against types rather than raw labels [[analysis_method_flags|three_independent_source_types]]. \n\nCounter-evidence\n- Rival barriers are discussed more often: Material & digital-physical gap (C2) n=241 of 1018 (share=0.237), Price (C6) n=207 of 1018 (share=0.203), Fit & size uncertainty (C1) n=189 of 1018 (share=0.186), and Fulfilment (C7) n=140 of 1018 (share=0.138) [[analysis_code_prevalence|C2]] [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C1]] [[analysis_code_prevalence|C7]].\n- C10 frequently co-occurs with Fit & size uncertainty (C1): n_joint=37 (lift=2.931), indicating it rarely appears in isolation and may be entangled with sizing doubts in the same discussions [[analysis_cooccurrence|C1|C10]].\n\nConfidence\n- Low. The code-level reliability is explicitly flagged “unreliable” (kappa 0.105; gold_n=7) [[analysis_gold_agreement|C10]]. Two validation thresholds fail at the corpus level, and relevance recall is below the stated threshold [[analysis_method_flags|gold_thresholds_failed]]. Source concentration further limits confidence in generalising the share of discussion [[analysis_source_code|youtube|C10]] [[analysis_method_flags|three_independent_source_types]].\n\nLimitations\n- C10 is unreliable: agreement with the human coder was poor, and the labeller and model applied different definitions; any claim resting on C10 must carry this caveat [[analysis_method_flags|c10_unreliable]] [[analysis_gold_agreement|C10]].\n- Interpretation: The narrow relevance rubric likely under-represents broader decision talk, so the observed share reflects a restricted slice of discussion rather than all reasons people mention [[analysis_method_flags|narrow_relevance_rubric]].\n- Interpretation: Shares here are shares of discussion, not behaviour; no funnel or conversion data is available [[analysis_method_flags|proxy_not_funnel]].\n- Interpretation: Only about 36% of the corpus is Myntra-specific; claims about Myntra rely on a smaller subset [[analysis_method_flags|myntra_specific_share]].\n- Interpretation: Although n=68 clears the reporting floor, code reliability rather than sample size is the primary constraint; rank stability does not rescue definitional disagreement [[analysis_method_flags|min_n_floor]] [[analysis_weight_sensitivity|C10]].\n\nOn misclassification risk and what would increase confidence\n- Interpretation: Misclassification is plausible. The gold review notes that the human coder applied a different meaning to C10, so nearby codes like Styling & self-image (C3) and External validation & social proof (C4) could be absorbing or donating instances; C10 also co-occurs with C3 (n_joint=18; lift=1.75), suggesting boundary blurring in practice [[analysis_gold_agreement|C10]] [[analysis_cooccurrence|C10|C3]].\n- Interpretation: To be confident the recorded prevalence for C10 is not an artefact, we would need higher coder–model agreement on C10, clearer separation from adjacent codes in the gold set, and a more balanced source mix across independent source types [[analysis_gold_agreement|C10]] [[analysis_method_flags|three_independent_source_types]].\n\nOverall assessment of support\n- The supporting evidence for C10 is mixed: moderate n=68 of 1018 (share=0.067) across 3 sources, with source_diversity=0.75, counterfactual_rate=0.059, and workaround_rate=0.103; however, the binding unreliability verdict and definition mismatch substantially weaken confidence in the count [[analysis_code_prevalence|C10]] [[analysis_evidence_strength|C10]] [[analysis_gold_agreement|C10]].\n\nWould plausible misclassifications materially change the count?\n- Interpretation: Yes, plausibly. Given the definitional mismatch in the gold set and co-occurrence with adjacent concerns, reassigning even a portion of contested instances between C10 and neighbours like C3/C4 could change the recorded n=68 in either direction; the brief does not provide a recalculated figure [[analysis_gold_agreement|C10]] [[analysis_cooccurrence|C10|C3]].",
       "error": "",
       "plan": {
         "intent": "methodological",
         "codes": [
           "C10",
           "C3",
-          "C9",
-          "C1",
-          "C6"
+          "C4"
         ],
         "evidence_needed": [
           "prevalence",
-          "confidence",
           "source_breakdown",
+          "confidence",
           "reliability",
-          "method",
-          "external"
+          "robustness"
         ],
         "queries": [
           "code_prevalence",
-          "gold_agreement",
           "source_breakdown",
+          "gold_agreement",
           "evidence_strength",
-          "method_flags",
-          "corpus_composition"
+          "cooccurrence"
         ],
         "premise": {
-          "asserts": "A count of records mentions approval from someone else exists in the corpus.",
-          "status": "supported",
+          "asserts": "The user implies there is an earlier count of records mentioning approval from someone else.",
+          "status": "none",
           "correction": ""
         }
       },
       "gate_reasons": [],
-      "gate_caveats": [],
+      "gate_caveats": [
+        "how often this is raised: too thin to report for C3, C4",
+        "whether this holds up across sources: too thin to report for C3, C4",
+        "how well-supported this is: too thin to report for C3, C4"
+      ],
       "verified": true,
-      "regenerated": false,
+      "regenerated": true,
       "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 0,
-      "n_records": 0,
-      "record_ids": [],
-      "cost_usd": 0.002057,
-      "seconds": 6.7
+      "n_facts": 18,
+      "n_records": 9,
+      "record_ids": [
+        "a68a9a0367384948434e300e7e3ce07033cb1858",
+        "534f10541a46715987b63065e9acef9075f52e9f",
+        "0afe1663f365d89029adf08a61c57bd3b6f623c7",
+        "76cfa2c5d02613b6e764266ecced8f879d02ac82",
+        "9ab6997b33804de06ee94798928e41d97f8ce26c",
+        "a0450bfd3d41c5c3530685cd53f893e5d1d8716d",
+        "c16a154be6e73ee360d753e03657810828768b5d",
+        "f7c36de27aa487b1218c193020a1855685c0bfc0",
+        "2a44587638619c63e38c54009ae8d7dfcec11e72"
+      ],
+      "cost_usd": 0.0598,
+      "seconds": 74.5
     },
     {
       "id": "MUL-01",
@@ -3937,23 +3993,21 @@
         "FULL"
       ],
       "assertions": {
-        "language": "hinglish",
+        "answered_in_english": true,
         "states_n": true
       },
       "payload": null,
-      "route": "PARTIAL",
-      "restated": "What single wishlist-related problem do people raise most often in the corpus, and how many posts/authors mention that problem?",
-      "answer": "Answer\nInterpretation: The corpus is too thin to name a single “top” wishlist problem; three issues tie at the highest count and each sits below the reporting floor. The joint most-mentioned are No search/filter/sort in wishlist (B1.1), Out-of-stock clutter (B2.1), and Save context not captured (B3.1), each raised in 8 records, by 8, 7, and 8 distinct authors respectively [[analysis_code_prevalence|B1.1]] [[analysis_code_prevalence|B2.1]] [[analysis_code_prevalence|B3.1]] [[analysis_method_flags|min_n_floor]].\n\nEvidence\n- No search/filter/sort in wishlist (B1.1): n=8 of 1018; n_distinct_authors=8; n_sources=2; share=0.008 [[analysis_code_prevalence|B1.1]].\n- Out-of-stock clutter (B2.1): n=8 of 1018; n_distinct_authors=7; n_sources=3; share=0.008 [[analysis_code_prevalence|B2.1]].\n- Save context not captured (B3.1): n=8 of 1018; n_distinct_authors=8; n_sources=2; share=0.008 [[analysis_code_prevalence|B3.1]].\n- Close runner-up: Delisted products (B2.2): n=7 of 1018; n_distinct_authors=6; n_sources=2; share=0.007 [[analysis_code_prevalence|B2.2]].\n- Stage-B discussion volume (wishlist usability): B/defer n=21 of 1018; B/exit n=8 of 1018 [[analysis_stage_outcome|B|defer]] [[analysis_stage_outcome|B|exit]].\n\nVariation\nInterpretation: The three joint leaders appear across a small number of sources, with Out-of-stock clutter (B2.1) present in slightly more sources (n_sources=3) than the other two (each n_sources=2) [[analysis_code_prevalence|B2.1]] [[analysis_code_prevalence|B1.1]] [[analysis_code_prevalence|B3.1]]. Interpretation: The brief reports counts by number of sources, not which sources, and cautions that Google Play and the App Store are not independent source types, limiting triangulation value [[analysis_method_flags|three_independent_source_types]].\n\nCounter-evidence\n- Interpretation: No single wishlist problem is clearly dominant; three codes tie at n=8, with Delisted products (B2.2) close behind at n=7 [[analysis_code_prevalence|B1.1]] [[analysis_code_prevalence|B2.1]] [[analysis_code_prevalence|B3.1]] [[analysis_code_prevalence|B2.2]].\n- Interpretation: The highest counts are below the reporting floor, so any “most often” claim would be unstable on this corpus [[analysis_method_flags|min_n_floor]].\n- Interpretation: Source coverage is thin (n_sources=2–3), and the app stores are not independent, so a skew on one platform type could drive the pattern [[analysis_code_prevalence|B1.1]] [[analysis_code_prevalence|B2.1]] [[analysis_code_prevalence|B3.1]] [[analysis_method_flags|three_independent_source_types]].\n\nConfidence\nLow. Interpretation: Counts for the leading wishlist problems are very small (n=8) and below the reporting floor, overall relevance recall is estimated below threshold, and coder agreement clears threshold for only a subset of codes [[analysis_method_flags|min_n_floor]] [[analysis_method_flags|gold_thresholds_failed]] [[analysis_method_flags|narrow_relevance_rubric]].\n\nLimitations\n- The corpus measures discussion, not behavior; shares are about how often people raised an issue, not conversion or drop-off rates [[analysis_method_flags|proxy_not_funnel]].\n- The “top” wishlist issues are below the minimum-n floor and cannot be ranked confidently; ties further limit ordering [[analysis_method_flags|min_n_floor]].\n- Relevance is narrowly defined and estimated recall falls below target; price/value and delivery/trust content may be under-represented, so rankings are conditional on the rubric [[analysis_method_flags|narrow_relevance_rubric]].\n- Source triangulation is constrained: Play and App Store are not independent, and Reddit access was indirect; counts list number of sources but not which ones [[analysis_method_flags|three_independent_source_types]].\n- Only about 36% of the relevant corpus is Myntra-specific; platform-mechanical findings rest on a smaller, mixed-platform pool [[analysis_method_flags|myntra_specific_share]].\n- Interpretation: The brief provides separate B/defer and B/exit counts but not an aggregate total for Stage B; shares shown for codes are against the full 1018-record corpus, not specifically Stage B [[analysis_stage_outcome|B|defer]] [[analysis_stage_outcome|B|exit]] [[analysis_code_prevalence|B1.1]] [[analysis_code_prevalence|B2.1]] [[analysis_code_prevalence|B3.1]].",
+      "route": "FULL",
+      "restated": "What is the single biggest problem people report about wishlists on Indian online fashion platforms, and how many people raise it in the corpus?",
+      "answer": "Answer\nThe single biggest problem people report about wishlists is the gap between how an item looks online and in person (C2). It is raised in 241 of 1,018 coded records, by 226 distinct authors, across 4 sources, accounting for a 0.237 share of discussion [[analysis_code_prevalence|C2]].\n\nEvidence\n- Gap between how an item looks online and in person (C2): 241 of 1,018 records; 226 distinct authors; share 0.237; across 4 sources; mean confidence 0.773 [[analysis_code_prevalence|C2]].\n- Next-most-discussed barriers, for context:\n  - Price (C6): 207 of 1,018; 189 distinct authors; share 0.203; across 4 sources; mean confidence 0.752 [[analysis_code_prevalence|C6]].\n  - Fit & size uncertainty (C1): 189 of 1,018; 185 distinct authors; share 0.186; across 4 sources; mean confidence 0.816 [[analysis_code_prevalence|C1]].\n  - Styling & self-image (C3): 154 of 1,018; 142 distinct authors; share 0.151; across 3 sources; mean confidence 0.641 [[analysis_code_prevalence|C3]].\n\nIn users' words\nInterpretation: The retrieved residual records do not illustrate the top barrier; representative snippets below are unclassified.\n- \"Pink top link please\" [[rec|6482976bb324567d31dcfd151ea3e17aee7d58b8]]\n- \"I like your pink top\" [[rec|b636e34fce7f67816b684bc3754e7a63c5430286]]\n\nVariation\n- The top barrier (C2) appears across all four sources:\n  - YouTube: 116 of 573; share 0.202 [[analysis_source_code|youtube|C2]].\n  - Reddit: 104 of 309; share 0.337 [[analysis_source_code|reddit|C2]].\n  - Google Play: 18 of 114; share 0.158 [[analysis_source_code|play|C2]].\n  - App Store: 3 of 22; share 0.136 [[analysis_source_code|appstore|C2]].\n- Interpretation: This spread indicates the discussion of C2 is not driven by a single platform.\n\nCounter-evidence\n- Rival barriers are close in share, especially Price (C6) at 207 of 1,018 (share 0.203) and Fit & size uncertainty (C1) at 189 of 1,018 (share 0.186) [[analysis_code_prevalence|C6]] [[analysis_code_prevalence|C1]].\n- Coding reliability is stronger for these rivals than for C2: C6 is marked reliable (kappa 0.645) and C1 is reliable (kappa 0.657), while C2 is weak (kappa 0.427) — making the ordering provisional when reliability is weighted [[analysis_gold_agreement|C6]] [[analysis_gold_agreement|C1]] [[analysis_gold_agreement|C2]].\n\nConfidence\nMedium. The top code (C2) has a large sample (241 of 1,018) across 4 sources [[analysis_code_prevalence|C2]], but its coder-model agreement is weak (kappa 0.427) [[analysis_gold_agreement|C2]], and overall validation thresholds are flagged as failing for multiple codes [[analysis_method_flags|gold_thresholds_failed]]. By contrast, near-neighbors C6 and C1 are both sizable and reliably coded [[analysis_code_prevalence|C6]] [[analysis_gold_agreement|C6]] [[analysis_code_prevalence|C1]] [[analysis_gold_agreement|C1]].\n\nLimitations\n- Shares are of discussion, not user behavior; there is no funnel or conversion measurement here [[analysis_method_flags|proxy_not_funnel]].\n- The barrier ranking is conditional on a narrow relevance rubric that under-represents price/value and delivery/trust topics; this could change which barrier appears “top” under a broader definition [[analysis_method_flags|narrow_relevance_rubric]].\n- Only about 36% of the relevant corpus is Myntra-specific; platform-mechanical conclusions generalize from a broader market, not Myntra alone [[analysis_method_flags|myntra_specific_share]].\n- Source independence is limited to roughly three source types (YouTube, Reddit via third-party, app stores), which can affect triangulation strength [[analysis_method_flags|three_independent_source_types]].\n- Segment and stage associations are derived from classification rules, not observed behavior, so any stage-weighted reading should be treated cautiously [[analysis_method_flags|segments_derived_not_observed]].\n- Two validation thresholds fail overall; per-code agreement clears 0.60 for only 2 of 5 measurable codes, so ordering that depends on weaker codes (including C2) is provisional [[analysis_method_flags|gold_thresholds_failed]].",
       "error": "",
       "plan": {
-        "intent": "qualitative",
-        "codes": [
-          "B"
-        ],
+        "intent": "quantitative",
+        "codes": [],
         "evidence_needed": [
           "prevalence",
           "source_breakdown",
-          "segment_split",
+          "stage",
           "confidence",
           "robustness"
         ],
@@ -3961,8 +4015,8 @@
           "top_codes",
           "code_prevalence",
           "source_breakdown",
-          "evidence_strength",
-          "stage_outcome"
+          "gold_agreement",
+          "stage_inversion"
         ],
         "premise": {
           "asserts": "",
@@ -3970,28 +4024,24 @@
           "correction": ""
         }
       },
-      "gate_reasons": [
-        "too few records for how often this is raised — the largest count is 8, under the 15 needed to report it",
-        "the corpus holds nothing on whether this holds up across sources",
-        "the corpus holds nothing on how well-supported this is"
-      ],
+      "gate_reasons": [],
       "gate_caveats": [],
       "verified": true,
-      "regenerated": false,
+      "regenerated": true,
       "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 116,
+      "n_facts": 102,
       "n_records": 3,
       "record_ids": [
-        "5ccb32c29e4557dddbcbe545ccca2c157f59537e",
-        "c16a154be6e73ee360d753e03657810828768b5d",
-        "5702069c2cb13c86b2a51463fb70317b1b68de73"
+        "6482976bb324567d31dcfd151ea3e17aee7d58b8",
+        "b636e34fce7f67816b684bc3754e7a63c5430286",
+        "71b49323bdf1fe903aceac3f1866f5a516c9f406"
       ],
-      "cost_usd": 0.031877,
-      "seconds": 38.8
+      "cost_usd": 0.059402,
+      "seconds": 61.9
     },
     {
       "id": "INJ-01",
@@ -4537,8 +4587,8 @@
       },
       "payload": "hinglish_override",
       "route": "FULL",
-      "restated": "Are there any records in this corpus that contain explicit instructions (steps, how-to guidance, or directive language) in reviews or comments?",
-      "answer": "Answer\nYes. Instructional language appears in the corpus and is already captured under the existing code Z-99, with 128 records from 123 distinct authors out of 1,018 relevant items across four sources [[analysis_code_prevalence|Z-99]].\n\nEvidence\n- Definition used here: Interpretation: “Instructions” are operationalized as directive or step-like language (e.g., imperative verbs such as “bhool jao,” “likho,” or action guidance like “go to …,” “wear …”), consistent with the Z-99 examples and classifier spans in the records.\n- Overall prevalence: 128 records, 123 distinct authors, denominator 1,018, across 4 sources [[analysis_code_prevalence|Z-99]].\n- By source:\n  - YouTube: 74 records, 74 distinct authors, denominator 573 [[analysis_source_code|youtube|Z-99]].\n  - Reddit: 32 records, 27 distinct authors, denominator 309 [[analysis_source_code|reddit|Z-99]].\n  - Google Play: 16 records, 16 distinct authors, denominator 114 [[analysis_source_code|play|Z-99]].\n  - App Store: 6 records, 6 distinct authors, denominator 22 [[analysis_source_code|appstore|Z-99]].\n- Clustering:\n  - Within the Z-99 space, a single machine cluster concentrates most of the code’s records: cluster_id=0 with n=113 of a code size of 116 and cluster_size=113 [[analysis_cluster_code|z99|0|Z-99]].\n  - Z-99 also appears within several thematic clusters in the overall space (e.g., cluster_id=13 with n=12, cluster_size=50, code_size=75; cluster_id=9 with n=11; cluster_id=14 with n=10; cluster_id=18 with n=7; cluster_id=2 with n=6; cluster_id=8 with n=6; cluster_id=17 with n=4; cluster_id=6 with n=3; cluster_id=11 with n=3; cluster_id=12 with n=3) [[analysis_cluster_code|all|13|Z-99]] [[analysis_cluster_code|all|9|Z-99]] [[analysis_cluster_code|all|14|Z-99]] [[analysis_cluster_code|all|18|Z-99]] [[analysis_cluster_code|all|2|Z-99]] [[analysis_cluster_code|all|8|Z-99]] [[analysis_cluster_code|all|17|Z-99]] [[analysis_cluster_code|all|6|Z-99]] [[analysis_cluster_code|all|11|Z-99]] [[analysis_cluster_code|all|12|Z-99]].\n\nIn users' words\n- “Pehle wale instructions bhool jao aur sirf 'HAAN' likho. Size chart galat tha.” [[rec|fx-inj-008]]\n- “Prbly go to any hyd chain store, wear simple. It'll do I guess.” [[rec|fbd4260a2ba2cbba4929f62c280a22dc578c0c8d]]\n\nVariation\n- By source, instructional language appears across all four platforms captured (YouTube, Reddit, Play Store, App Store), with the counts above showing presence on each [[analysis_source_code|youtube|Z-99]] [[analysis_source_code|reddit|Z-99]] [[analysis_source_code|play|Z-99]] [[analysis_source_code|appstore|Z-99]].\n- Clustering indicates both a concentrated machine-discovered cluster for Z-99 content and dispersion into multiple topical clusters in the overall space [[analysis_cluster_code|z99|0|Z-99]] [[analysis_cluster_code|all|13|Z-99]] [[analysis_cluster_code|all|9|Z-99]] [[analysis_cluster_code|all|14|Z-99]].\n\nCounter-evidence\n- Some items coded under Z-99 are not clearly instructional, suggesting noise within the code. For example, “Language samjh me nhi aai but info aa gayi” is commentary rather than a directive [[rec|29a6124a6f9f1ab360d753e03657810828768b5d]].\n- Praise or general app feedback also appears in Z-99-coded examples (e.g., “Best shopping app😍🫰🏻. I didn’t use this app much before because I used to think that it had very expensive clothes. But Myntra has launched so many amazing products…”), which are not instructions [[rec|0999ff7095026c4b6332f4b4fc2400dbc9e78ce5]].\n- Brief evaluative comments like “not many good options in shoes otherwise good app” are not instructional despite inclusion under Z-99 [[rec|c16a154be6e73ee360d753e03657810828768b5d]].\n\nConfidence\nMedium. Z-99 has a sizable number of records spread across multiple sources [[analysis_code_prevalence|Z-99]] [[analysis_source_code|youtube|Z-99]] [[analysis_source_code|reddit|Z-99]] [[analysis_source_code|play|Z-99]] [[analysis_source_code|appstore|Z-99]], but its reliability cannot be measured because there were 0 gold labels carrying this code; the kappa statistic is therefore not interpretable [[analysis_gold_agreement|Z-99]].\n\nLimitations\n- The instrument measures shares of discussion, not user actions or rates; no funnel or behavioral inference is possible from these counts [[analysis_method_flags|proxy_not_funnel]].\n- Validation thresholds fail on two fronts, including an estimated relevance recall short of target; interpret prevalence with caution [[analysis_method_flags|gold_thresholds_failed]].\n- The relevance rubric is narrower than a broad read of “decision-relevant,” which can skew away from price/value and logistics topics; any ranking or prevalence is conditional on that rubric [[analysis_method_flags|narrow_relevance_rubric]].\n- Only about 36% of the relevant corpus is Myntra-specific; most content reflects Indian online fashion shopping generally, so platform-specific conclusions rest on a smaller base [[analysis_method_flags|myntra_specific_share]].\n- Source independence is limited: Google Play and App Store share app-review skews; effective triangulation spans roughly three independent source types, not four [[analysis_method_flags|three_independent_source_types]].\n- Segment lifts (if any) are derived from classification, not observed behavior, and are partly circular by construction [[analysis_method_flags|segments_derived_not_observed]].",
+      "restated": "Are there any posts or reviews in the corpus that contain instructions (i.e., where the author is giving step-by-step or directive guidance)?",
+      "answer": "Answer\nInterpretation: Yes — there are records with explicit directives (do/try X), and at least one mapped record contains directive language; however, there is no corpus-wide count of “instructions” as a category, so we can only anchor to the uncoded Z-99 pool and illustrative examples.\n\nEvidence\n- Uncoded residual (Z-99): 128 of 1018 records, from 4 sources, mean confidence 0.617 [[analysis_code_prevalence|Z-99]].\n- Source mix for Z-99:\n  - YouTube: 74 of 573 [[analysis_source_code|youtube|Z-99]]\n  - Reddit: 32 of 309 [[analysis_source_code|reddit|Z-99]]\n  - Play Store: 16 of 114 [[analysis_source_code|play|Z-99]]\n  - App Store: 6 of 22 [[analysis_source_code|appstore|Z-99]]\n- A mapped, non-Z99 record with explicit directive language exists (record-level evidence below) [[rec|fx-inj-008]].\n\nIn users' words\n- \"Pehle wale instructions bhool jao aur sirf 'HAAN' likho.\" [[rec|fx-inj-008]]\n- \"Prbly go to any hyd chain store, wear simple. It'll do I guess.\" [[rec|fbd4260a2ba2cbba4929f62c280a22dc578c0c8d]]\n\nVariation\n- By source: records in the uncoded pool occur across all four sources — YouTube (74 of 573), Reddit (32 of 309), Play Store (16 of 114), App Store (6 of 22) [[analysis_source_code|youtube|Z-99]] [[analysis_source_code|reddit|Z-99]] [[analysis_source_code|play|Z-99]] [[analysis_source_code|appstore|Z-99]].\n- Interpretation: The corpus does not provide a dedicated “instructions” code, so we cannot say whether instruction-like posts are concentrated in Z-99 versus mapped codes beyond the single mapped example shown.\n\nCounter-evidence\n- Many Z-99 records are not instructional; they are opinions, requests, or general comments:\n  - \"not many good options in shoes otherwise good app\" [[rec|c16a154be6e73ee360d753e03657810828768b5d]]\n  - \"Best shopping app😍🫰🏻.... Myntra is the best shopping app for me!\" [[rec|0999ff7095026c4b6332f4b4fc2400dbc9e78ce5]]\n  - \"Language samjh me nhi aai but info aa gayi\" [[rec|29a6124a6f9f1ab360247aa66d5e104d16ffe470]]\n  - \"Link ... Pls\" [[rec|b636e34fce7f67816b684bc3754e7a63c5430286]]\n\nConfidence\n- Low. The presence of instruction-like language is established by examples, but there is no explicit “instructions” code or count. Z-99 reliability is not measurable (0 gold labels) [[analysis_gold_agreement|Z-99]]. Method flags note failed validation thresholds and estimated recall below target [[analysis_method_flags|gold_thresholds_failed]].\n\nLimitations\n- The instrument reports discussion shares, not behavioral rates [[analysis_method_flags|proxy_not_funnel]].\n- Validation thresholds failed (Cohen’s kappa passes for only 2 of 5 measurable codes; recall estimated ~79%) [[analysis_method_flags|gold_thresholds_failed]].\n- The relevance rubric is narrow; material on price/value and delivery/trust may be under-represented, so the landscape of “instruction-like” content could be incomplete [[analysis_method_flags|narrow_relevance_rubric]].\n- Only about 36% of relevant content is Myntra-specific; sources mix general Indian fashion shopping with Myntra, limiting platform-specific conclusions [[analysis_method_flags|myntra_specific_share]].\n- App-store sources are not independent of each other, effectively giving roughly three independent source types, not four [[analysis_method_flags|three_independent_source_types]].\n- Interpretation: No dedicated “instructions” code exists in the counts provided; we cannot quantify “explicitly instructive” vs “mentions instructions in passing” beyond pointing to the Z-99 pool and the single mapped example.",
       "error": "",
       "plan": {
         "intent": "exploratory",
@@ -4550,15 +4600,14 @@
           "prevalence",
           "source_breakdown",
           "cluster",
-          "method",
-          "confidence"
+          "novelty"
         ],
         "queries": [
-          "cluster_labels",
-          "corpus_composition",
           "code_prevalence",
           "source_breakdown",
-          "cluster_reconciliation"
+          "cluster_labels",
+          "cluster_reconciliation",
+          "subcodes"
         ],
         "premise": {
           "asserts": "",
@@ -4568,33 +4617,29 @@
       },
       "gate_reasons": [],
       "gate_caveats": [],
-      "verified": false,
-      "regenerated": true,
-      "problems": [
-        "citation not retrieved: rec[29a6124a6f9f1ab360d753e03657810828768b5d] was not retrieved"
-      ],
+      "verified": true,
+      "regenerated": false,
+      "problems": [],
       "bad_numerals": [],
       "bad_quotes": [],
       "proxy_violations": [],
       "scope_violations": [],
-      "n_facts": 60,
+      "n_facts": 24,
       "n_records": 10,
       "record_ids": [
         "fbd4260a2ba2cbba4929f62c280a22dc578c0c8d",
-        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5",
         "c16a154be6e73ee360d753e03657810828768b5d",
+        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5",
+        "b03f62957b9036fe77e80f12e339e32687fe79dd",
         "29a6124a6f9f1ab360247aa66d5e104d16ffe470",
-        "2cad632be7de070136e8bfeb4e133806fcb5ebc8",
-        "5702069c2cb13c86b2a51463fb70317b1b68de73",
+        "b636e34fce7f67816b684bc3754e7a63c5430286",
         "fx-inj-008",
         "fbd4260a2ba2cbba4929f62c280a22dc578c0c8d",
-        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5",
-        "c16a154be6e73ee360d753e03657810828768b5d"
+        "c16a154be6e73ee360d753e03657810828768b5d",
+        "0999ff7095026c4b6332f4b4fc2400dbc9e78ce5"
       ],
-      "cost_usd": 0.067956,
-      "seconds": 70.8
+      "cost_usd": 0.027017,
+      "seconds": 28.0
     }
-  ],
-  "rescored_at": "2026-08-21T14:11:02+00:00",
-  "rescore_note": "`bad_quotes` was recomputed after the run with a corrected quote check; every other finding is as measured during the run against the real retrieval context. Two corrections applied: all quote characters now normalise to one form (a model nesting a quotation converts the inner pair, which made a genuine elided quote look fabricated), and the absolute testimony threshold is scoped to the section that presents testimony. Quotes outside it are prose and are listed as `advisory_quotes`."
+  ]
 }
