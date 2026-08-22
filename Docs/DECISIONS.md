@@ -1464,6 +1464,49 @@ app precisely because reaching it required paying for an answer first.
 
 ---
 
+## Answers made short, fast and readable (2026-08-23)
+
+Arvind: *"you need to make answers quicker, shorter, crispier, fun to read, not
+dry."* Three levers, all measured on the same comparative question.
+
+| | words | first token | total | cost |
+|---|---|---|---|---|
+| Before this session | 627 | — | 27.4s | $0.038 |
+| After the brief fix | 297 | 17.5s | 21.4s | $0.026 |
+| **After this change** | **116** | **9.1s** | **11.1s** | **$0.018** |
+
+The follow-up question went 261 → 219 → **78 words**, and 21.1s → **15.4s**.
+
+**Voice.** The contract now caps length at 60–120 words and four or five
+sentences, bans the code ids from prose (the citation already carries them),
+bans "from 189 distinct authors, share 0.203" style padding, and requires short
+varied sentences. First sentence is the answer and nothing else: *"Price edges
+it."*
+
+**Planner effort low → minimal.** 9.0s → 5.2s, same seven queries, same five
+sub-questions, and a restatement that stayed closer to the words asked.
+Extraction into a fixed schema is the job where reasoning depth buys least.
+
+**Synthesis effort low → minimal.** 14.7s → 9.1s to first token, and cheaper.
+The 2026-08-21 note argued for the full model over mini because mini was
+"flat" — that was a MODEL comparison and it still holds. This is an EFFORT
+comparison on the same model, and at 116 words the reasoning budget was being
+spent on structure the contract now forbids. **Revert to "low" if answers start
+reading as a list of facts rather than an argument.**
+
+### Two things caught only by reading the output
+
+- **Being brief became a licence to drop the quote.** The follow-up answered
+  correctly in 106 words with no verbatim at all, and failed the checker's
+  "a FULL answer must quote a primary source". The contract now states the
+  quote is not optional — exactly one, never zero.
+- **A stock phrase was parroted straight out of the prompt.** The caveat rule
+  gave *"though that is talk, not tills"* as an example and the model reused it
+  verbatim. Examples in a style prompt become templates. The rule now describes
+  the caveat instead of demonstrating it.
+
+---
+
 ### Left undone, deliberately
 
 - The opportunity bar chart on Insights still paints one colour per bar for a
