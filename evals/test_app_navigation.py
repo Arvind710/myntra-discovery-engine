@@ -158,3 +158,45 @@ def test_gate_reports_are_published_in_the_app(at_repo_root):
     assert 'glob("gate_P*.md")' in src, (
         "the app does not read the gate reports — a reader cannot see what the "
         "gate found without cloning the repo")
+
+
+def test_no_markdown_emphasis_inside_html_helpers(at_repo_root):
+    """Markdown passed to `st.html` prints its own asterisks.
+
+    This defect shipped four times before it was worth a test: the Insights
+    price callout, the Data Bank authors caption, a Home blurb, and the Data
+    Bank step-2 subtitle. Each was found by eye on a rendered page, which is
+    the wrong way to find a mechanical mistake.
+
+    The views render their furniture through helpers that wrap `st.html`, so a
+    `*word*` or `**word**` in one of their arguments is always a bug — the fix
+    is `<i>` / `<b>`. Asserted over the AST rather than by regexing the file,
+    so a string that merely mentions an asterisk elsewhere cannot trip it.
+    """
+    import ast
+    import re
+
+    html_helpers = {"section", "note", "verdict", "heading"}
+    emphasis = re.compile(r"(?<!\w)\*\*?[^*\n]+\*\*?(?!\w)")
+
+    offenders = []
+    for path in sorted((ROOT / "app" / "views").glob("*.py")):
+        tree = ast.parse(path.read_text())
+        for node in ast.walk(tree):
+            if not (isinstance(node, ast.Call)
+                    and isinstance(node.func, ast.Name)
+                    and node.func.id in html_helpers):
+                continue
+            for arg in node.args + [kw.value for kw in node.keywords]:
+                try:
+                    value = ast.literal_eval(arg)
+                except (ValueError, TypeError, SyntaxError):
+                    continue
+                if isinstance(value, str) and emphasis.search(value):
+                    offenders.append(
+                        f"{path.name}:{node.lineno} {node.func.id}() "
+                        f"{emphasis.findall(value)}")
+
+    assert not offenders, (
+        "Markdown emphasis passed to an st.html helper — it will render as "
+        "literal asterisks. Use <b>/<i>:\n  " + "\n  ".join(offenders))

@@ -199,8 +199,12 @@ st.info(
 
 # ============================================================== STEP 2
 section(2, f"Only {analysed:,} of the {collected:,} bear on the question",
-        "The first question about public conversation is not *what does it say* but "
-        "*how much of it is about saving and buying at all.* Each drop below is a "
+        # <i>, not *italics*: section() renders through st.html, which does not
+        # process Markdown and prints the asterisks. Guarded by
+        # test_no_markdown_emphasis_inside_html_helpers.
+        "The first question about public conversation is not <i>what does it say</i> "
+        "but <i>how much of it is about saving and buying at all.</i> Each drop below "
+        "is a "
         "stated rule applied in order — and each bar is counted directly, so the "
         "arithmetic has to close.", "#E69F00", slug="how-much-counts")
 
