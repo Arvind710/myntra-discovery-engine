@@ -31,7 +31,7 @@ SECTIONS = [
     ("views/data_bank.py", "Data Bank"),
     ("views/analysis.py", "Analysis"),
     ("views/insights.py", "Insights"),
-    ("views/ask.py", "Ask"),
+    ("views/ask.py", "Ask AI"),
 ]
 
 
@@ -200,3 +200,55 @@ def test_no_markdown_emphasis_inside_html_helpers(at_repo_root):
     assert not offenders, (
         "Markdown emphasis passed to an st.html helper — it will render as "
         "literal asterisks. Use <b>/<i>:\n  " + "\n  ".join(offenders))
+
+
+def test_a_stored_chat_turn_renders_without_a_paid_call(at_repo_root):
+    """The Ask AI transcript path, exercised with no OpenAI call at all.
+
+    Every element a finished turn produces — the numbered answer, the
+    references expander, the verification warning, the cost footer, and the
+    thread in the sidebar — is rendered from `st.session_state`, so it can be
+    driven by seeding that state directly. Worth a test precisely because the
+    alternative way to reach this code is to pay for an answer, which meant it
+    was the least-exercised path in the app: a bug here would only ever have
+    been found by a user who had already waited twenty seconds for it.
+
+    It also pins the rerun fix. The sidebar is drawn before a new turn is
+    stored, so the thread list only ever shows what a PREVIOUS run committed —
+    if the assistant message is not in session_state by the time the sidebar
+    renders, the chat never appears in the list.
+    """
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(ROOT / ENTRYPOINT), default_timeout=180)
+    at.switch_page("views/ask.py")
+    at.session_state["threads"] = {"t1": {
+        "id": "t1", "title": "Do people mean to buy?",
+        "messages": [
+            {"role": "user", "content": "Do savers mean to buy?"},
+            {"role": "assistant",
+             "content": "Mostly yes.<sup>[1]</sup>",
+             "restated": "Do savers intend to purchase?",
+             "refs": [
+                 {"n": 1, "kind": "analysis_addressable", "label": "who is winnable",
+                  "detail": "addressable", "row": "n 892 · share 0.876"},
+                 {"n": 2, "kind": "record", "label": "what someone said",
+                  "source": "reddit", "url": "https://example.com/x",
+                  "codes": "Collector", "quote": "i just save stuff i like"},
+             ],
+             "problems": ["missing section: a stated limitation"],
+             "foot": "21s · $0.028 · 88 analysis rows and 7 records read"},
+        ]}}
+    at.session_state["order"] = ["t1"]
+    at.session_state["active"] = "t1"
+    at.run()
+
+    assert not at.exception, f"stored transcript raised: {at.exception[0].value}"
+    labels = [b.label for b in at.button]
+    assert any("New chat" in x for x in labels), labels
+    assert any("Do people mean to buy?" in x for x in labels), (
+        f"the thread never reached the sidebar chat list: {labels}")
+    assert at.expander, "the references expander did not render"
+    assert at.warning, "the verification flag did not render"
+    assert any("$0.028" in c.value for c in at.caption), \
+        "the per-answer cost footer did not render"

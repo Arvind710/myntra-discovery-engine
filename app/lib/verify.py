@@ -609,8 +609,30 @@ def check(answer: str, route: str, retrieved_rows: list[dict],
             rep.scope_violations += [f"states {s} with no evidence behind it"
                                      for s in stray]
     else:
-        rep.missing_sections = [s for s in REQUIRED_SECTIONS
-                                if s.lower() not in text.lower()]
+        # WHY THIS IS NOT A CHECK FOR TWO HEADINGS ANY MORE
+        # ------------------------------------------------
+        # It asserted that the words "Confidence" and "Limitations" appear
+        # somewhere in the text. That is a FORMAT check wearing a content
+        # check's clothes: an answer could print "Confidence: High" on no basis
+        # at all and pass, while an answer that stated its limits in a sentence
+        # failed. When the answer contract became conversational the mismatch
+        # became visible — every well-formed answer failed on "missing section:
+        # Confidence".
+        #
+        # What it was reaching for is real and worth keeping: an answer that
+        # makes a counted claim owes the reader the caveat that goes with it.
+        # So the requirement is now that such an answer CITES a registered
+        # method flag — a retrieved row, checked like any other citation —
+        # or still carries the old words. Broader in what it accepts, and
+        # stronger in what it demands, because a citation cannot be faked.
+        counted = any(c["table"].startswith("analysis_") for c in citations(text))
+        flagged = any(c["table"] == "analysis_method_flags"
+                      for c in citations(text))
+        worded = all(s.lower() in text.lower() for s in REQUIRED_SECTIONS)
+        rep.missing_sections = (
+            [] if (not counted) or flagged or worded
+            else ["a stated limitation — cite a registered method flag, or say "
+                  "in a sentence what this evidence cannot establish"])
         rep.uncited = check_uncited(text)
         if route == "FULL":
             cited = citations(text)

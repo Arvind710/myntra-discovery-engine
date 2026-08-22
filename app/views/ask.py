@@ -1,59 +1,66 @@
-"""Ask — the research analyst.
+"""Ask AI — a conversation with the corpus.
 
-WHAT THIS PAGE HAS TO MAKE VISIBLE
-----------------------------------
-Three things, none of which are the answer text:
+WHAT CHANGED, AND WHY
+---------------------
+Arvind, on the page this replaces: *"too cluttered ... has information that it
+shouldn't have like 5-step process, answered/partly answered etc ... it takes
+like 40sec ... doesn't have the context of the chat either. It can't have
+conversations about the data. It seems very rigid."*
 
-1. **What the question was understood to be.** A misread question answered
-   confidently is the worst failure this engine can produce, because nothing
-   about the output looks wrong. The restatement is printed ABOVE the answer,
-   where it can still be caught (AR-6).
+Every one of those was a real defect, and they had a common cause: the page was
+built to SHOW OFF the engine rather than to be used. The five-step pipeline, the
+route badges and the answer contract are all things the engine genuinely does —
+and all of them are the engine's business, not the reader's. A reader wants to
+ask a question and get an answer they can read.
 
-2. **Whether the engine answered, half-answered, or declined** — and that this
-   was decided by code before any writing happened, not by the model's mood.
-   The three routes are the distinguishing feature (FR-4.3); hiding them would
-   throw away the thing worth showing.
+So this page is now a chat window and nothing else: threads on the left, sample
+questions when a thread is empty, an input at the bottom. What was removed from
+the SCREEN was not removed from the SYSTEM — retrieval, the deterministic gate
+and post-hoc verification all still run, and the answer still cites every claim.
+The refusal is still there too; it just arrives as a sentence saying the corpus
+cannot answer that, rather than as a badge above the answer.
 
-3. **Where every claim came from.** Citations are rendered as numbered
-   references rather than left inline: `[[analysis_code_prevalence|C1]]` in the
-   middle of a sentence is machinery, and a reader who has to step over it
-   stops reading. Numbered markers keep the prose readable and put the row and
-   the source link one click away (AC-2).
+THREE FIXES BEHIND THE GLASS
+----------------------------
+1. **It streams.** First words in a few seconds instead of a forty-second blank.
+   The 40s was never one slow call — it was two calls plus a silent regeneration
+   with nothing on screen throughout.
+2. **It remembers.** Earlier turns now carry what was ANSWERED, not just what
+   was asked, so a follow-up can be a follow-up. See `_history_block` in
+   `lib/analyst.py` for why that distinction is the whole difference.
+3. **It is allowed to be short.** The answer contract used to mandate seven
+   headings on every reply, which is why a one-line question produced a page.
 
-The verification banner is shown only when verification did NOT fully pass.
-A green tick on every answer trains a reader to ignore it; a banner that
-appears rarely means something when it does.
+WHAT IS DELIBERATELY KEPT
+-------------------------
+The restatement line. AR-6 exists because a misread question answered
+confidently is the worst failure this system can produce — nothing about the
+output looks wrong. It is one muted line above the answer rather than a heading,
+but it is still the first thing on screen.
 """
 
 import html
 import re
+import time
+import uuid
 
 import streamlit as st
 
 from lib import analyst as A
-from lib import db, nav, retrieval as R, story as S, verify as V
+from lib import db, nav, story as S, verify as V
+
+MUTED = "#8a8a8a"
+HAIR = "rgba(128,128,128,.28)"
 
 # The canonical ten (FR-4.4), in the reader's words rather than the codebook's.
 SUGGESTED = [
     "What stops people from buying the things they have saved?",
-    "Why do people save items to a wishlist in the first place?",
     "How much does fit and size uncertainty matter compared with price?",
-    "What do people go looking for outside the app before they buy?",
     "Are people who wishlist actually intending to buy, or just bookmarking?",
+    "What do people go looking for outside the app before they buy?",
     "Do different kinds of shoppers get stuck in different ways?",
+    "What should we build first, and what would prove it wrong?",
 ]
-
-ROUTE_LABEL = {
-    "FULL":    ("✅ Answered from the corpus",
-                "Everything this question needed was found in the analysed data."),
-    "PARTIAL": ("⚠️ Partly answerable",
-                "Some of what this question needs is in the corpus and some is not. "
-                "The answer says which is which."),
-    "NONE":    ("⛔ Outside this corpus",
-                "This question needs data this engine does not hold. It declines "
-                "rather than assembling a plausible-looking answer from adjacent "
-                "records."),
-}
 
 # Human names for the tables a citation can point at, so a reference reads as
 # evidence rather than as a schema.
@@ -81,13 +88,16 @@ TABLE_LABEL = {
     "record": "what someone actually said",
 }
 
+# A citation that is still arriving looks like `[[analysis_code_pre` mid-stream.
+# Hiding the tail keeps the machinery off the screen while the text lands.
+_PARTIAL_CITE = re.compile(r"\[\[[^\]]*$")
+
 
 def number_citations(text: str) -> tuple[str, list[dict]]:
     """Replace `[[table|key]]` with `[n]`, returning the reference list.
 
     Numbering follows first appearance, the way a paper does, so a reader
-    scanning down the references meets them in the order the argument used
-    them.
+    scanning down the references meets them in the order the argument used them.
     """
     refs: list[dict] = []
     index: dict[tuple[str, str], int] = {}
@@ -124,137 +134,72 @@ def _describe_key(table: str, key: str) -> str:
     return " · ".join(named)
 
 
-def render_references(refs: list[dict], answer: "A.Answer") -> None:
+def resolve_references(refs: list[dict], answer) -> list[dict]:
+    """Turn citations into plain, self-contained dicts.
+
+    Resolved once, at answer time, rather than on every rerun: a Streamlit
+    script re-executes top to bottom on every interaction, and a thread list
+    that had to keep whole `Retrieved` objects alive to redraw an old answer
+    would grow its memory with the conversation. These are strings.
+    """
     if not refs:
-        return
+        return []
     by_record = {r.get("record_id"): r for r in answer.records}
     rows = {(r["_cite"]["table"], str(r["_cite"]["key"])): r
             for r in answer.rows if r.get("_cite")}
 
-    st.markdown("##### Where this came from")
-    st.caption("Every numbered claim above, traced to the row or the record it "
-               "rests on. Record links open the original public post.")
+    out = []
     for ref in refs:
-        label = TABLE_LABEL.get(ref["table"], ref["table"])
+        item = {"n": ref["n"],
+                "label": TABLE_LABEL.get(ref["table"], ref["table"]),
+                "kind": ref["table"]}
         if ref["table"] == "record":
             rec = by_record.get(ref["key"])
             if rec is None:
-                st.markdown(f"**[{ref['n']}]** {label} — record not in this answer's evidence")
-                continue
-            src = rec.get("source", "")
-            url = rec.get("source_url") or ""
-            span = rec.get("_span") or ""
-            codes = ", ".join(S.name(c) for c in (rec.get("_codes") or []) if c)
-            head = f"**[{ref['n']}]** {src}"
-            if codes:
-                head += f" · coded as {codes}"
-            st.markdown(head + (f" · [open the original]({url})" if url else ""))
-            body = span or (rec.get("text_raw") or "")[:300]
-            st.markdown(f"> {html.escape(body)[:400]}")
+                item["detail"] = "record not in this answer's evidence"
+            else:
+                item["source"] = rec.get("source", "")
+                item["url"] = rec.get("source_url") or ""
+                item["codes"] = ", ".join(
+                    S.name(c) for c in (rec.get("_codes") or []) if c)
+                body = rec.get("_span") or (rec.get("text_raw") or "")[:300]
+                item["quote"] = html.escape(str(body))[:400]
         else:
-            st.markdown(f"**[{ref['n']}]** {label} — {_describe_key(ref['table'], ref['key'])}")
-            row = rows.get((ref["table"], ref["key"]))
+            item["detail"] = _describe_key(ref["table"], ref["key"])
+            row = rows.get((ref["table"], str(ref["key"])))
             if row:
                 shown = {k: v for k, v in row.items()
-                         if not str(k).startswith("_") and k != "run_id" and v is not None}
-                st.caption(" · ".join(f"{k} {v}" for k, v in list(shown.items())[:9]))
+                         if not str(k).startswith("_") and k != "run_id"
+                         and v is not None}
+                item["row"] = " · ".join(f"{k} {v}"
+                                         for k, v in list(shown.items())[:9])
+        out.append(item)
+    return out
 
 
-# ---------------------------------------------------------------------------
-
-MUTED = "#8a8a8a"
-HAIR = "rgba(128,128,128,.28)"
-OK_C, WARN_C, BAD_C = "#009E73", "#E69F00", "#D55E00"
-
-st.title("Ask the analyst")
-st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .4rem;"
-        f"max-width:74ch;line-height:1.55'>Ask anything about why people do not buy "
-        f"what they save. Answers come only from the analysed corpus — with counts, "
-        f"quotes, the evidence against, and a plain statement of what the data cannot "
-        f"show.</div>")
-
-# ------------------------------------------------------------ how it answers
-# This was five numbered sentences inside a collapsed expander, which is where
-# the rest of the app stopped putting its method. The split that matters -- two
-# steps use a model, three are ordinary code -- is what makes the guarantees
-# guarantees rather than instructions, and it is drawn rather than asserted.
-st.html(nav.anchor("how-it-answers"))
-PIPELINE = [
-    ("Read the question", "and decide what evidence would settle it, including the "
-     "questions you did not ask", "model"),
-    ("Retrieve", "counted results, verbatim records, evidence <b>against</b> the "
-     "emerging answer, the method's known biases, published research", "code"),
-    ("Check it is enough", "two lists compared — so refusing is a mechanical outcome, "
-     "not a judgement call", "code"),
-    ("Write", "under a fixed contract: counts with denominators, quotes, "
-     "counter-evidence, confidence, limitations", "model"),
-    ("Verify", "every number matched to a retrieved row and every quote to a record, "
-     "<b>after</b> writing. Untraceable numbers are rejected and it rewrites", "code"),
-]
-TONE = {"model": ("#CC79A7", "language model"), "code": ("#0072B2", "ordinary code")}
-cards = []
-for i, (title, line, kind) in enumerate(PIPELINE, 1):
-    colour, kindlabel = TONE[kind]
-    cards.append(
-        f"<div style='flex:1;min-width:158px;border-top:4px solid {colour};"
-        f"padding:.55rem .5rem .1rem 0'>"
-        f"<div style='font-size:.62rem;letter-spacing:.1em;color:{colour};"
-        f"font-weight:700'>{i} · {kindlabel.upper()}</div>"
-        f"<div style='font-weight:700;font-size:.95rem;margin:.15rem 0 .25rem'>{title}</div>"
-        f"<div style='font-size:.78rem;color:{MUTED};line-height:1.4'>{line}</div></div>")
-arrow = (f"<div style='align-self:center;color:{MUTED};font-size:1.3rem;"
-         f"padding:0 .25rem'>&rsaquo;</div>")
-st.html("<div style='display:flex;flex-wrap:wrap;gap:.25rem;margin:.9rem 0 .3rem'>"
-        + arrow.join(cards) + "</div>")
-st.html(f"<div style='color:{MUTED};font-size:.82rem;line-height:1.5;max-width:80ch'>"
-        f"Three of the five are ordinary code. That is the point: whether an answer is "
-        f"given at all, and whether its numbers survive checking, is decided by "
-        f"program logic rather than by the model's willingness to oblige.</div>")
-
-# The three routes, stated before any answer arrives rather than discovered
-# when one does. Declining is the feature most worth advertising.
-st.html("<div style='display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 .2rem'>"
-        + "".join(
-            f"<div style='flex:1;min-width:210px;border:1px solid {HAIR};"
-            f"border-left:4px solid {c};border-radius:7px;padding:.6rem .8rem'>"
-            f"<div style='font-weight:700;font-size:.88rem'>{t}</div>"
-            f"<div style='font-size:.79rem;color:{MUTED};line-height:1.4;"
-            f"margin-top:.2rem'>{d}</div></div>"
-            for c, t, d in (
-                (OK_C, "✅ Answered",
-                 "everything the question needed was in the analysed data"),
-                (WARN_C, "⚠️ Partly answerable",
-                 "some of it is in the corpus and some is not — the answer says which"),
-                (BAD_C, "⛔ Outside this corpus",
-                 "it declines rather than assembling something plausible from adjacent "
-                 "records")))
-        + "</div>")
-st.html(f"<div style='color:{MUTED};font-size:.82rem;line-height:1.5;max-width:80ch;"
-        f"margin-top:.35rem'>Which route a question takes is decided <b>before</b> any "
-        f"writing happens. Shares here are shares of <b>discussion</b> — never drop-off "
-        f"or conversion rates, because the engine has no user-level data at all.</div>")
-
-status, detail = db.db_status()
-if status != "ok":
-    (st.error if status in ("missing", "unreadable") else st.info)(detail)
-    st.stop()
-
-# EC-OPS-4 / S4-OPS-4: a missing key degrades to a message, never a stack trace.
-# The rest of the app is read-only and must stay fully usable without one.
-#
-# WHY THIS IS TOLERANT AND WHY IT DIAGNOSES ITSELF
-# ------------------------------------------------
-# The first attempt read exactly one spelling, `OPENAI_API_KEY` at the top
-# level, and said only "not set here" when it missed. The key WAS added to the
-# deployment and the page still said that, which left nothing to act on: a
-# reader cannot tell a key entered under a section from a key not entered at
-# all from a container that has not restarted. Those have different fixes.
-#
-# So it accepts the spellings a person actually types — mirroring the alias
-# handling `pipeline/common/env.py` already does for `.env` — and when it still
-# finds nothing it reports WHAT IT CAN SEE. Names only, never values: enough to
-# tell the three cases apart, and nothing that would matter if read by a
-# stranger on a public URL.
+def render_references(resolved: list[dict]) -> None:
+    if not resolved:
+        return
+    with st.expander(f"Where this came from — {len(resolved)} references"):
+        st.caption("Every numbered claim above, traced to the row or the record "
+                   "it rests on. Record links open the original public post.")
+        for item in resolved:
+            if item["kind"] == "record":
+                head = f"**[{item['n']}]** {item.get('source', '')}"
+                if item.get("codes"):
+                    head += f" · coded as {item['codes']}"
+                if item.get("url"):
+                    head += f" · [open the original]({item['url']})"
+                st.markdown(head)
+                if item.get("quote"):
+                    st.markdown(f"> {item['quote']}")
+                elif item.get("detail"):
+                    st.caption(item["detail"])
+            else:
+                st.markdown(f"**[{item['n']}]** {item['label']} — "
+                            f"{item.get('detail', '')}")
+                if item.get("row"):
+                    st.caption(item["row"])
 def _find_api_key() -> tuple[str, str]:
     """(key, where-it-came-from)."""
     import os
@@ -315,6 +260,67 @@ def _secrets_seen() -> str:
                f"heading like `[openai]`, move it to the top level."))
 
 
+
+# ---------------------------------------------------------------------------
+# Threads
+# ---------------------------------------------------------------------------
+# Held in `st.session_state`, which means they last as long as the browser tab
+# and no longer. That is the honest scope for this app: the URL is public and
+# shared, so persisting conversations server-side would put one visitor's
+# questions in front of the next one. The sidebar says so rather than implying
+# a history that will survive a refresh.
+
+def _threads() -> dict:
+    st.session_state.setdefault("threads", {})
+    st.session_state.setdefault("order", [])
+    return st.session_state["threads"]
+
+
+def _new_thread() -> str:
+    tid = uuid.uuid4().hex[:8]
+    _threads()[tid] = {"id": tid, "title": "New chat", "messages": []}
+    st.session_state["order"].insert(0, tid)
+    st.session_state["active"] = tid
+    return tid
+
+
+def _active() -> dict:
+    threads = _threads()
+    tid = st.session_state.get("active")
+    if tid not in threads:
+        tid = _new_thread()
+    return threads[tid]
+
+
+def _title_from(question: str) -> str:
+    q = " ".join(str(question).split())
+    return q[:38] + ("…" if len(q) > 38 else "")
+
+
+# ---------------------------------------------------------------------------
+# Page
+# ---------------------------------------------------------------------------
+
+st.title("Ask AI")
+st.html(f"<div style='color:{MUTED};font-size:1rem;margin:-.5rem 0 .2rem;"
+        f"max-width:70ch;line-height:1.55'>A conversation with this project's "
+        f"corpus. It answers from the 1,018 analysed records and cites every "
+        f"claim — and says so plainly when the data cannot answer.</div>")
+
+# The one caveat that binds every number this page can produce. It used to sit
+# inside the method expander; removing that expander removed the caveat with
+# it, leaving the page relying on the model to remember it every time.
+st.html(f"<div style='color:{MUTED};font-size:.8rem;margin:.5rem 0 .2rem;"
+        f"max-width:70ch;line-height:1.5;border-left:2px solid {HAIR};"
+        f"padding-left:.6rem'>Everything here counts what people <i>said</i> in "
+        f"public, not what shoppers <i>did</i>. Shares are shares of discussion — "
+        f"never drop-off or conversion rates.</div>")
+
+status, detail = db.db_status()
+if status != "ok":
+    (st.error if status in ("missing", "unreadable") else st.info)(detail)
+    st.stop()
+
 api_key, key_source = _find_api_key()
 if not api_key:
     st.warning(
@@ -330,94 +336,161 @@ if not api_key:
         "the usual cause when the secret looks right.")
     st.stop()
 
-st.html(nav.anchor("ask-it"))
-st.html(f"<div style='margin:2rem 0 .3rem'><div style='height:1px;background:{HAIR}'>"
-        f"</div><div style='font-size:1.3rem;font-weight:750;margin-top:1rem'>"
-        f"Ask it something</div></div>")
+thread = _active()
 
-session_n, day_n = A.quota_state()
-st.html(f"<div style='color:{MUTED};font-size:.82rem;line-height:1.5'>"
-        f"{A.SESSION_QUESTION_CAP - session_n} questions left this session — a public "
-        f"URL on a personal API budget, so the engine is rate-limited.</div>")
+# ------------------------------------------------------------- the sidebar
+with st.sidebar:
+    st.html(f"<div style='margin-top:.4rem;padding-top:.7rem;border-top:1px solid "
+            f"{HAIR}'></div>")
+    if st.button("✚  New chat", width="stretch", key="newchat"):
+        _new_thread()
+        st.rerun()
 
-if "chat" not in st.session_state:
-    st.session_state["chat"] = []
+    order = [t for t in st.session_state["order"] if t in _threads()]
+    started = [t for t in order if _threads()[t]["messages"]]
+    if started:
+        st.html(f"<div style='font-size:.66rem;font-weight:800;letter-spacing:.14em;"
+                f"color:{MUTED};margin:.9rem 0 .3rem'>THIS SESSION</div>")
+        for tid in started:
+            t = _threads()[tid]
+            current = tid == thread["id"]
+            if st.button(("▸ " if current else "  ") + t["title"],
+                         key=f"th{tid}", width="stretch",
+                         type="secondary", disabled=current):
+                st.session_state["active"] = tid
+                st.rerun()
+        st.html(f"<div style='font-size:.7rem;color:{MUTED};line-height:1.45;"
+                f"margin-top:.5rem'>Chats live in this browser tab only — the URL "
+                f"is public, so nothing is stored on the server.</div>")
 
-if not st.session_state["chat"]:
-    st.html("<div style='font-weight:700;margin:.8rem 0 .2rem'>Try one of these</div>")
+    session_n, _ = A.quota_state()
+    st.html(f"<div style='font-size:.7rem;color:{MUTED};line-height:1.45;"
+            f"margin-top:.8rem'>{A.SESSION_QUESTION_CAP - session_n} questions "
+            f"left this session · a public URL on a personal API budget.</div>")
+
+# ------------------------------------------------------------- transcript
+for msg in thread["messages"]:
+    with st.chat_message(msg["role"]):
+        if msg["role"] == "user":
+            st.markdown(msg["content"])
+            continue
+        if msg.get("restated"):
+            st.html(f"<div style='color:{MUTED};font-size:.78rem;"
+                    f"margin-bottom:.4rem'>Understood as: {msg['restated']}</div>")
+        st.markdown(msg["content"], unsafe_allow_html=True)
+        render_references(msg.get("refs") or [])
+        if msg.get("problems"):
+            st.warning(
+                "**Some of this could not be fully verified.** The engine checks "
+                "every number against the rows it retrieved and every quote "
+                "against the records it read; these did not match, and the answer "
+                "is shown anyway rather than silently dropped.\n\n"
+                + "\n".join(f"- {x}" for x in msg["problems"][:5]), icon="⚠️")
+        if msg.get("foot"):
+            st.caption(msg["foot"])
+
+# --------------------------------------------------- the empty-thread state
+if not thread["messages"]:
+    st.html(f"<div style='font-weight:650;margin:1.4rem 0 .1rem'>"
+            f"Try one of these</div>")
     cols = st.columns(2)
     for i, q in enumerate(SUGGESTED):
         if cols[i % 2].button(q, key=f"sugg{i}", width="stretch"):
             st.session_state["pending"] = q
             st.rerun()
 
-for turn in st.session_state["chat"]:
-    with st.chat_message("user"):
-        st.markdown(turn["question"])
-    with st.chat_message("assistant"):
-        st.markdown(turn["rendered"], unsafe_allow_html=True)
-
 typed = st.chat_input("Ask about the corpus…")
 question = typed or st.session_state.pop("pending", None)
 
+# ------------------------------------------------------------ a new answer
 if question:
-    with st.chat_message("user"):
-        st.markdown(question)
-
-    reject = A.screen(question)                      # EC-CHAT-7, before any cost
-    blocked = A.quota_blocked()                      # EC-OPS-3
+    reject = A.screen(question)                  # EC-CHAT-7, before any cost
+    blocked = A.quota_blocked()                  # EC-OPS-3
     if reject or blocked:
+        with st.chat_message("user"):
+            st.markdown(question)
         with st.chat_message("assistant"):
             st.info(reject or blocked)
         st.stop()
+
+    thread["messages"].append({"role": "user", "content": question})
+    if thread["title"] == "New chat":
+        thread["title"] = _title_from(question)
+
+    with st.chat_message("user"):
+        st.markdown(question)
 
     from openai import OpenAI
     client = OpenAI(api_key=api_key, timeout=180.0)
     con = db.connection()
 
+    # Only the turns before this one, and only what a follow-up needs: the
+    # question and what was answered.
+    history = [{"question": m["content"]} if m["role"] == "user"
+               else {"answer": m["content"]}
+               for m in thread["messages"][:-1]]
+    paired, pending_q = [], None
+    for h in history:
+        if "question" in h:
+            pending_q = h["question"]
+        elif pending_q is not None:
+            paired.append({"question": pending_q, "answer": h["answer"]})
+            pending_q = None
+
     with st.chat_message("assistant"):
-        with st.spinner("Planning the question, retrieving, checking the answer…"):
-            history = [{"question": t["question"], "restated": t.get("restated", "")}
-                       for t in st.session_state["chat"][-A.HISTORY_TURNS:]]
-            answer = A.ask(client, con, question, history=history)
+        with st.spinner("Reading the question and pulling the evidence…"):
+            answer, stream = A.converse(client, con, question, history=paired)
         A.record_question()
 
-        if answer.error:
+        if answer.error and stream is None:
             st.error(f"{answer.error}\n\nNothing was charged for a failed call. "
                      "Try again, or ask a different question.")
             st.stop()
 
-        # The restatement leads. A misread question is visible here or nowhere.
-        st.markdown(f"**Understood as:** {answer.restated}")
-        label, blurb = ROUTE_LABEL.get(answer.route, (answer.route, ""))
-        st.caption(f"{label} — {blurb}")
+        if answer.restated:
+            st.html(f"<div style='color:{MUTED};font-size:.78rem;"
+                    f"margin-bottom:.4rem'>Understood as: {answer.restated}</div>")
 
-        if not answer.verified:
+        # Streamed by hand rather than with `st.write_stream` so the citation
+        # machinery never reaches the screen: `[[analysis_code_prevalence|C1]]`
+        # arriving one character at a time is the exact clutter this page was
+        # rebuilt to remove.
+        holder = st.empty()
+        acc = ""
+        for delta in stream():
+            acc += delta
+            visible = _PARTIAL_CITE.sub("", acc)
+            holder.markdown(number_citations(visible)[0] + " ▌",
+                            unsafe_allow_html=True)
+        rendered, refs = number_citations(acc)
+        holder.markdown(rendered, unsafe_allow_html=True)
+
+        resolved = resolve_references(refs, answer)
+        render_references(resolved)
+
+        problems = (answer.report.problems()[:5]
+                    if answer.report and not answer.verified else [])
+        if problems:
             st.warning(
-                "**Some of this answer could not be fully verified.** The "
-                "engine checks every number against the rows it retrieved and "
-                "every quote against the records it read; the items below did "
-                "not match, and the answer is shown anyway rather than "
-                "silently dropped. Treat the flagged parts as unconfirmed.\n\n"
-                + "\n".join(f"- {p}" for p in (answer.report.problems()[:6]
-                                               if answer.report else [])))
+                "**Some of this could not be fully verified.** The engine checks "
+                "every number against the rows it retrieved and every quote "
+                "against the records it read; these did not match, and the answer "
+                "is shown anyway rather than silently dropped.\n\n"
+                + "\n".join(f"- {x}" for x in problems), icon="⚠️")
 
-        rendered, refs = number_citations(answer.text)
-        st.markdown(rendered, unsafe_allow_html=True)
+        foot = (f"{answer.seconds:.0f}s · ${answer.cost_usd:.3f} · "
+                f"{len(answer.rows)} analysis rows and {len(answer.records)} "
+                f"records read")
+        st.caption(foot)
 
-        with st.expander(f"Evidence — {len(refs)} references", expanded=False):
-            render_references(refs, answer)
-
-        if answer.verdict and answer.verdict.caveats:
-            st.caption("Too thin to rank: " + "; ".join(answer.verdict.caveats))
-        st.caption(f"Two model calls · ${answer.cost_usd:.3f} · "
-                   f"{answer.seconds:.0f}s · {len(answer.rows)} analysis rows and "
-                   f"{len(answer.records)} records read"
-                   + (" · rewritten once after verification"
-                      if answer.regenerated else ""))
-
-    st.session_state["chat"].append({
-        "question": question, "restated": answer.restated,
-        "rendered": (f"**Understood as:** {answer.restated}\n\n"
-                     + number_citations(answer.text)[0]),
+    thread["messages"].append({
+        "role": "assistant", "content": rendered, "restated": answer.restated,
+        "refs": resolved, "problems": problems, "foot": foot,
     })
+    # The sidebar is drawn BEFORE this block runs, so on the turn that creates a
+    # thread the chat list has not seen it yet — the thread stayed invisible
+    # until some unrelated interaction redrew the page. Rerunning hands the
+    # finished turn to the transcript renderer above, which is what every later
+    # rerun would use anyway, so this also makes the two paths identical rather
+    # than merely similar.
+    st.rerun()

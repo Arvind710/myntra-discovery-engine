@@ -44,7 +44,7 @@ SECTIONS = [
     st.Page(VIEWS / "data_bank.py", title="Data Bank", icon="🗄️"),
     st.Page(VIEWS / "analysis.py", title="Analysis", icon="📊"),
     st.Page(VIEWS / "insights.py", title="Insights", icon="💡"),
-    st.Page(VIEWS / "ask.py", title="Ask", icon="💬"),
+    st.Page(VIEWS / "ask.py", title="Ask AI", icon="💬"),
 ]
 
 # WHY THE BUILT-IN NAV IS HIDDEN

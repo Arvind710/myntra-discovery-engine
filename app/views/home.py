@@ -114,9 +114,10 @@ BLURB = {
                  "The six groups and why one was chosen, the opportunity score and "
                  "what it is made of, how far the ranking moves when you change the "
                  "weights, and what would prove it wrong."),
-    "ask": ("Interrogate it in your own words",
-            "A chatbot answering only from this corpus, with citations — and "
-            "refusing, out loud, when the corpus cannot support an answer."),
+    "ask": ("Talk to it in your own words",
+            "A chat grounded in this project's corpus and research. It answers "
+            "from the analysed records, cites every claim, and says plainly "
+            "when the data cannot answer."),
 }
 
 ordered = [row for row in nav.PAGES if row[3] in BLURB]

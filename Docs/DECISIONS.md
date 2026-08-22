@@ -1384,6 +1384,86 @@ the two never mix.**
 
 ---
 
+## Ask became Ask AI, and a conversation (2026-08-23)
+
+Arvind: *"too cluttered and has information that it shouldn't have like 5-step
+process, answered/partly answered etc ... it takes like 40sec ... doesn't have
+the context of the chat either. It can't have conversations about the data. It
+seems very rigid."* And, decisively: *"I need a conversational chatting like
+ChatGPT grounded in the data and research of this project."* (Research mode was
+raised and then withdrawn in the same message — not built.)
+
+### What the screen shows now
+
+Title, one line, six sample questions, an input. Threads and a **New chat**
+button in the sidebar. Nothing else. The five-step pipeline strip and the
+route badges are gone from the SCREEN and untouched in the SYSTEM: retrieval,
+the deterministic gate and post-hoc verification all still run, every claim is
+still cited, and the refusal still happens — it just arrives as a sentence
+saying the corpus cannot answer, instead of a badge.
+
+Renamed **Ask AI** in the nav so a first-time reader can tell there is something
+to talk to.
+
+### The three real defects behind "rigid"
+
+1. **The answer was following the PLAN, not the question.** The brief labelled
+   the planner's sub-questions "Sub-questions to address", and the synthesiser
+   turned them into headings. Asked *"which of those two is easier to fix?"* it
+   answered a question about source robustness, because that is what the plan
+   had made of it. The brief now leads with the literal question and demotes the
+   sub-questions to *"a checklist for YOU, not an outline"*. **Measured: 627
+   words → 297 on the same question, and the follow-up started answering the
+   follow-up.**
+2. **The contract mandated seven headings on every reply**, so a one-line
+   question produced a report. Replaced with a conversational contract: lead
+   with the answer, match the length to the question, no standing headings, one
+   quote in the flow of a sentence, the caveat where it bites.
+3. **History carried only what was ASKED, never what was ANSWERED.** Enough to
+   resolve a pronoun and nothing else, which is why every turn restarted from
+   the corpus. It now carries the previous answers, truncated.
+
+### Speed: 40s of nothing → first words in ~16s
+
+`converse()` streams and does NOT auto-repair. `ask()` — the path the P4 gate
+measured — is untouched and still blocks and still regenerates once. Two entry
+points on purpose: changing what the gate measured to make the UI feel faster
+would make the P4 numbers describe software that no longer exists.
+
+Measured over five live turns: plan 8–12s, first token 16–19s, total 19–27s,
+$0.011–$0.038 per turn. **Total spend for this rebuild: $0.157**, against ~$0.15
+authorised.
+
+### A check that was a format proxy
+
+`REQUIRED_SECTIONS = ("Confidence", "Limitations")` asserted that two WORDS
+appear in the text. An answer could print "Confidence: High" on no basis and
+pass; an answer stating its limits in a sentence failed. Every well-formed
+conversational answer failed on *"missing section: Confidence"*. It now requires
+that an answer making a counted claim **cites a registered method flag** — a
+retrieved row, checked like any other citation — or still carries the old words.
+Broader in what it accepts, stronger in what it demands, because a citation
+cannot be faked.
+
+### Two defects found while testing
+
+- **A new thread never appeared in the sidebar chat list.** The sidebar is drawn
+  before the answer is stored, so the list only ever showed what a previous run
+  committed. Fixed with a rerun after the turn, which also makes the streaming
+  path and the redraw path render through the same code.
+- **The standing proxy caveat vanished with the expander that held it.** The
+  page had no "shares of discussion, not drop-off" statement at all unless the
+  model happened to write one. Restored as a permanent line under the title.
+
+### The path that used to cost money to test
+
+`test_a_stored_chat_turn_renders_without_a_paid_call` seeds `session_state` and
+renders a finished turn — answer, references, verification flag, cost footer,
+sidebar thread — with **no OpenAI call**. It was the least-exercised code in the
+app precisely because reaching it required paying for an answer first.
+
+---
+
 ### Left undone, deliberately
 
 - The opportunity bar chart on Insights still paints one colour per bar for a

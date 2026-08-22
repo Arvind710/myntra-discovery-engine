@@ -64,10 +64,11 @@ PAGES: list[tuple[str, str, str, str, list[tuple[str, str]]]] = [
         ("interviews", "Take it to interviews"),
         ("checks", "If you want to attack this"),
     ]),
-    ("ask.py", "Ask", "💬", "ask", [
-        ("how-it-answers", "How it answers"),
-        ("ask-it", "Ask a question"),
-    ]),
+    # "Ask AI" rather than "Ask": a first-time reader should be able to tell
+    # from the nav that they can talk to something here. No sub-sections — a
+    # chat has no fixed sections to jump to, and its own thread list lives
+    # underneath this nav.
+    ("ask.py", "Ask AI", "💬", "ask", []),
 ]
 
 MUTED = "#8a8a8a"
