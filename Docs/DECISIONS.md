@@ -1326,6 +1326,64 @@ different question from relevance — and the two are reconciled in one line.
 
 ---
 
+## The navigation shell, and the last two pages (2026-08-23)
+
+Arvind: *"instead of opening or closing the menu bar we should fix it, as a new
+person might not know there is a nav bar. Also when we select the nav bar we
+can also give the option to select the sub-headings of that section."*
+
+### `app/lib/nav.py` is now the single source of truth for app structure
+
+`PAGES` holds every page and its sections. Home renders it as a map, the
+sidebar renders it as navigation, and the views take their anchor slugs from
+it — so the front door, the sidebar and the pages cannot drift apart.
+
+- **The sidebar is pinned.** `st.navigation(..., position="hidden")` turns off
+  the built-in list and `nav.render()` draws one that keeps the collapse
+  control hidden and the width fixed **above 900px**. Below that the normal
+  toggle returns, because a pinned sidebar on a narrow screen covers the page
+  it is meant to navigate.
+- **Sub-sections appear under the open page** and scroll to it on click.
+  `nav.anchor(slug)` emits the target with `scroll-margin-top:4.5rem`, without
+  which the landing element sits under Streamlit's floating header.
+
+### Why the sub-links are same-page only
+
+Tested rather than assumed. A cross-page anchor (`/analysis#who-is-stuck`)
+**lands approximately**: the browser applies the fragment before Streamlit has
+finished rendering, so it scrolls to wherever that element happened to be —
+one section short, in the test. Fixing it needs JavaScript to retry after
+render, and **`st.html` strips `<script>`** (it keeps `<style>` and `id`, both
+verified). Rather than ship a link that works on a fast machine and misses on a
+slow one, the nav shows the sections of the page you are on, and **Home lists
+every section's steps** so the structure is visible from the front door.
+
+### Ask
+
+The five-step method — two model calls, three of ordinary code — was five
+numbered sentences inside a collapsed expander. It is now a colour-coded
+pipeline strip above the input, with the model steps and the code steps marked,
+because *"three of the five are ordinary code"* is the reason its guarantees are
+guarantees. The three routes (answered / partly / declined) are stated before a
+question is asked rather than discovered when one is answered.
+
+### A test that had to widen, and why that is not weakening it
+
+`test_section_renders_without_exception` asserted `markdown + dataframe > 0`.
+The app now draws most of its furniture with `st.html`, **which AppTest cannot
+see at all** — there is no `at.html` — so the check failed a page that renders
+perfectly. It now counts `title` and `button` too. The property is unchanged
+("the script produced output"); only the proxy was stale.
+
+### One recurring defect, third occurrence
+
+Markdown passed into `st.html` prints its own asterisks. It hit the authors
+caption on Data Bank, and the *where did this data come from?* italics on Home.
+**Rule: `st.html` takes HTML tags, `st.caption`/`st.markdown` take Markdown, and
+the two never mix.**
+
+---
+
 ### Left undone, deliberately
 
 - The opportunity bar chart on Insights still paints one colour per bar for a

@@ -40,7 +40,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from lib import charts, db, framework as F, story as S
+from lib import charts, db, framework as F, story as S, nav
 
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
@@ -75,9 +75,12 @@ COMPONENT_LABEL = {
 
 
 # --------------------------------------------------------------- furniture
-def section(num: int, title: str, sub: str = "", colour: str = ACCENT) -> None:
+def section(num: int, title: str, sub: str = "", colour: str = ACCENT,
+            slug: str = "") -> None:
     """A numbered link in the argument. The number is the point: it tells a
     reader where they are in a chain, which a bare heading cannot do."""
+    if slug:
+        st.html(nav.anchor(slug))
     st.html(
         f"<div style='margin:2.4rem 0 .5rem'>"
         f"<div style='display:flex;align-items:center;gap:.7rem'>"
@@ -180,7 +183,7 @@ section(1, "Who this is actually about",
         "mean optimising against the user, so they are counted first — how many there "
         "are is itself a finding — and then taken out, before anything is ranked. "
         "Leaving them in would quietly inflate every number that follows.",
-        "#0072B2")
+        "#0072B2", slug="who-its-about")
 
 # One bar, to scale, instead of four metric tiles. The subtraction IS the point
 # of this step, and four numbers side by side do not show a subtraction.
@@ -229,7 +232,7 @@ section(2, "What to solve first",
         "up, how hard people work around it, whether the intent survives it, whether "
         "it can be fixed without a discount, how well-evidenced it is, and how "
         "specific it is to the group we care about. Every bar below is those six "
-        "stacked — so the bar says which wins, and the colours say why.")
+        "stacked — so the bar says which wins, and the colours say why.", slug="what-to-solve")
 
 heading("Move the weights. The ranking should not need your agreement to survive.",
         top=".2rem")
@@ -331,7 +334,7 @@ section(3, "How sure are we?",
         "A ranking asserted once is worth very little. So the weights were perturbed "
         "a thousand times — every component nudged by up to ±30% — and the ranking was "
         "recomputed each time. The bars below are where each barrier LANDED across all "
-        "of those runs — the band each one stayed inside 90% of the time.", OK)
+        "of those runs — the band each one stayed inside 90% of the time.", OK, slug="how-sure")
 
 if sens.empty:
     st.info("Sensitivity not computed.")
@@ -413,7 +416,7 @@ section(4, "Who to build for",
         "also reachable without a discount, distinctive enough that a fix aimed at it "
         "is not merely a fix for everyone, and evidenced deeply enough that the engine "
         "can say what specifically stops it. That last one is the quiet disqualifier.",
-        "#56B4E9")
+        "#56B4E9", slug="who-to-build-for")
 
 if rec.empty:
     st.info("Segment recommendation not computed.")
@@ -528,7 +531,7 @@ section(5, "What would prove us wrong",
         "A claim that cannot fail is not a finding. Each hypothesis below is a causal "
         "claim with a stated kill condition — the observation that would end it — plus "
         "what already argues against it. The counts and quotes come from the "
-        "classifications; only the wording is the model's.", BAD)
+        "classifications; only the wording is the model's.", BAD, slug="prove-us-wrong")
 
 hyp = db.query("SELECT * FROM hypotheses")
 if hyp.empty:
@@ -619,6 +622,7 @@ if not ins.empty:
 
 
 # ========================================================== what happens next
+st.html(nav.anchor("interviews"))
 st.html(f"<div style='margin:2.6rem 0 .4rem'><div style='height:1px;background:{HAIR}'>"
         f"</div><div style='font-size:1.15rem;font-weight:700;margin-top:1rem'>"
         f"Take it to the interviews</div>"
@@ -656,6 +660,7 @@ for fname, title, _ in FILES:
 
 
 # ============================================================== the checks
+st.html(nav.anchor("checks"))
 st.html(f"<div style='margin:2.6rem 0 .4rem'><div style='height:1px;background:{HAIR}'>"
         f"</div><div style='font-size:1.15rem;font-weight:700;margin-top:1rem'>"
         f"If you want to attack this</div>"

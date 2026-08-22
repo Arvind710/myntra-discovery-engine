@@ -36,7 +36,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
-from lib import charts, db, story as S
+from lib import charts, db, story as S, nav
 
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
@@ -45,7 +45,10 @@ BLUE = "#0072B2"
 
 
 # --------------------------------------------------------------- furniture
-def section(num: int, title: str, sub: str = "", colour: str = BLUE) -> None:
+def section(num: int, title: str, sub: str = "", colour: str = BLUE,
+            slug: str = "") -> None:
+    if slug:
+        st.html(nav.anchor(slug))
     st.html(
         f"<div style='margin:2.4rem 0 .5rem'>"
         f"<div style='display:flex;align-items:center;gap:.7rem'>"
@@ -150,7 +153,7 @@ section(1, "What was read",
         "Public conversation is the only data this project has — there is no access to "
         "Myntra's analytics. Four sources, chosen because they are where people discuss "
         "buying clothes in the open and because none of them requires anyone's "
-        "permission to read.")
+        "permission to read.", slug="what-was-read")
 
 a, b, c = st.columns(3)
 for col, value, label, sub in (
@@ -199,7 +202,7 @@ section(2, f"Only {analysed:,} of the {collected:,} bear on the question",
         "The first question about public conversation is not *what does it say* but "
         "*how much of it is about saving and buying at all.* Each drop below is a "
         "stated rule applied in order — and each bar is counted directly, so the "
-        "arithmetic has to close.", "#E69F00")
+        "arithmetic has to close.", "#E69F00", slug="how-much-counts")
 
 # A waterfall rather than four descending bars: the old chart showed the
 # survivors and left the reader to subtract. The DROPS are the argument.
@@ -258,7 +261,7 @@ note(f"A separate cut, easy to confuse with this one: <b>{retained_n:,}</b> reco
 section(3, "The rule that decided",
         "Written down before collection began, applied to every record one at a time, "
         "and reproduced here in full — because the barrier ranking on the other pages "
-        "is conditional on it rather than true of wishlists in general.", "#CC79A7")
+        "is conditional on it rather than true of wishlists in general.", "#CC79A7", slug="the-rule")
 
 kc, dc = st.columns(2)
 kc.html(
@@ -361,7 +364,7 @@ if SAMPLE.exists():
 section(4, "What was set aside, and why",
         "Nothing is deleted. Every record removed at any stage is still here, still "
         "readable, with the reason attached — because what a corpus leaves out shapes "
-        "its answer as much as what it keeps.", "#56B4E9")
+        "its answer as much as what it keeps.", "#56B4E9", slug="set-aside")
 
 by_reason = db.query("""
     SELECT reason, stage, count(DISTINCT record_id) AS n
@@ -419,7 +422,7 @@ else:
 section(5, "Where this collection is weakest",
         "Every record remembers the search that surfaced it, so the collection method "
         "can be graded on its own output rather than defended in prose. It does not "
-        "come out well in one specific place.", BAD)
+        "come out well in one specific place.", BAD, slug="weakest")
 
 yield_df = db.query("""
     SELECT CASE WHEN r.collect_query LIKE 'play/%' OR r.collect_query LIKE 'appstore/%'
@@ -517,6 +520,7 @@ if not flags.empty:
 
 
 # ========================================================== read it yourself
+st.html(nav.anchor("browse"))
 st.html(f"<div style='margin:2.6rem 0 .4rem'><div style='height:1px;background:{HAIR}'>"
         f"</div><div style='font-size:1.15rem;font-weight:700;margin-top:1rem'>"
         f"Read any of it yourself</div>"

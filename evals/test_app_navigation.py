@@ -79,7 +79,16 @@ def test_section_renders_without_exception(at_repo_root, page, title):
     assert not at.exception, f"{title} raised: {at.exception[0].value}"
     # A page that renders nothing is "not crashing", which is not the same as
     # working. Every section must actually put something on screen.
-    assert len(at.markdown) + len(at.dataframe) > 0, f"{title} rendered nothing"
+    #
+    # The element list is wider than markdown+dataframe because the app now
+    # draws most of its furniture through `st.html`, which AppTest cannot see
+    # at all -- there is no `at.html`. Narrowing the check to markdown would
+    # therefore fail a page that renders perfectly well, which is what it did
+    # when Ask moved to st.html. Title and button are still real, observable
+    # evidence that the script produced output.
+    drawn = (len(at.markdown) + len(at.dataframe)
+             + len(at.title) + len(at.button))
+    assert drawn > 0, f"{title} rendered nothing"
 
 
 def test_label_tool_is_not_a_public_section(at_repo_root):

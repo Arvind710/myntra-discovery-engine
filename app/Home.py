@@ -16,12 +16,21 @@ That mismatch is what took the app down once already, and it did not
 reproduce locally because the local run happened to start inside `app/`.
 """
 
+import sys
 from pathlib import Path
 
 import streamlit as st
 
 HERE = Path(__file__).resolve().parent
 VIEWS = HERE / "views"
+
+# The views import `lib.*` by that name, so `app/` has to be importable no
+# matter which directory the process was started from — Cloud starts at the
+# repo root, a local run often starts in `app/`.
+if str(HERE) not in sys.path:
+    sys.path.insert(0, str(HERE))
+
+from lib import nav  # noqa: E402  (must follow the sys.path line above)
 
 st.set_page_config(page_title="Myntra Discovery Engine", page_icon="🔎",
                    layout="wide", initial_sidebar_state="expanded")
@@ -38,4 +47,14 @@ SECTIONS = [
     st.Page(VIEWS / "ask.py", title="Ask", icon="💬"),
 ]
 
-st.navigation(SECTIONS).run()
+# WHY THE BUILT-IN NAV IS HIDDEN
+# ------------------------------
+# `position="hidden"` turns off Streamlit's own sidebar list so `lib/nav.py`
+# can draw one that does two things the built-in cannot: stay pinned open on a
+# wide screen (a collapsed sidebar is a hamburger icon on a page that has just
+# said it has four sections), and list the sections WITHIN the open page so a
+# reader can jump straight to the records or the checks. The page objects above
+# are unchanged and still own the routing — only the rendering moved.
+page = st.navigation(SECTIONS, position="hidden")
+nav.render(page.url_path, VIEWS)
+page.run()

@@ -42,7 +42,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from lib import charts, db, framework as F, story as S
+from lib import charts, db, framework as F, story as S, nav
 
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
@@ -60,9 +60,12 @@ RELIABILITY = {
 
 
 # --------------------------------------------------------------- furniture
-def section(num: int, title: str, sub: str = "", colour: str = "#0072B2") -> None:
+def section(num: int, title: str, sub: str = "", colour: str = "#0072B2",
+            slug: str = "") -> None:
     """A numbered step in the argument. The number is the point: it tells a
     reader where they are in a chain, which a bare heading cannot do."""
+    if slug:
+        st.html(nav.anchor(slug))
     st.html(
         f"<div style='margin:2.4rem 0 .5rem'>"
         f"<div style='display:flex;align-items:center;gap:.7rem'>"
@@ -169,7 +172,7 @@ section(1, "Four things have to go right",
         "list, find the item again, resolve whatever doubt they have about it, and "
         "get through checkout. Each step can fail on its own — so the first job is "
         "to say which step we are talking about.",
-        S.STAGE_COLOUR["A"])
+        S.STAGE_COLOUR["A"], slug="four-steps")
 
 # The model drawn as a chain rather than stated as a paragraph. Four cards with
 # arrows: the arrows are the content, because these are steps in sequence and
@@ -201,7 +204,7 @@ section(2, "Almost all of the conversation is about one step",
         "Every relevant record was scored against a list of 33 barriers that was "
         "frozen before any of it was read. Sorting those barriers back onto the four "
         "steps gives the picture below — drawn to scale.",
-        S.STAGE_COLOUR["C"])
+        S.STAGE_COLOUR["C"], slug="where-the-talk-is")
 
 rows = [{"n": stage_n.get(s, 0), "title": S.stage_title(s), "colour": S.STAGE_COLOUR[s]}
         for s in S.STAGE_ORDER]
@@ -230,7 +233,7 @@ section(3, "But a loud step is not necessarily a big one",
         "This is the objection that could sink the whole project: two of the four "
         "steps are silent by construction, so picking the busiest one on volume alone "
         "would be the easiest possible way to get this wrong.",
-        BAD)
+        BAD, slug="loudness-test")
 
 if inv.empty:
     st.info("Inversion threshold not computed.")
@@ -310,7 +313,7 @@ section(4, f"Inside {S.stage_title(lead)}: what is actually stopping people",
         "Each bar is a barrier in the words shoppers used, not in ours. Grey bars sit "
         "under 30 records — shown, because a barrier nobody mentions is a result, but "
         "never ranked against the others.",
-        "#CC79A7")
+        "#CC79A7", slug="barriers")
 
 shown = prev[(prev["stage"] == lead) & (prev["n"] > 0) & (prev["code"] != "Z-99")].copy()
 if shown.empty:
@@ -474,7 +477,7 @@ section(5, "Who is stuck there",
         "of the step we just chose: whether someone has an unresolved doubt is exactly "
         "what “decided” means, so three questions the classification has already "
         "answered split every person into one of six groups.",
-        OK)
+        OK, slug="who-is-stuck")
 
 if seg.empty:
     st.info("Segments not derived yet.")
@@ -582,6 +585,7 @@ else:
 
 
 # ============================================================== the checks
+st.html(nav.anchor("checks"))
 st.html(f"<div style='margin:2.6rem 0 .4rem'><div style='height:1px;background:{HAIR}'>"
         f"</div><div style='font-size:1.15rem;font-weight:700;margin-top:1rem'>"
         f"If you want to attack this</div>"

@@ -31,7 +31,7 @@ import re
 import streamlit as st
 
 from lib import analyst as A
-from lib import db, retrieval as R, story as S, verify as V
+from lib import db, nav, retrieval as R, story as S, verify as V
 
 # The canonical ten (FR-4.4), in the reader's words rather than the codebook's.
 SUGGESTED = [
@@ -162,10 +162,77 @@ def render_references(refs: list[dict], answer: "A.Answer") -> None:
 
 # ---------------------------------------------------------------------------
 
+MUTED = "#8a8a8a"
+HAIR = "rgba(128,128,128,.28)"
+OK_C, WARN_C, BAD_C = "#009E73", "#E69F00", "#D55E00"
+
 st.title("Ask the analyst")
-st.caption("Ask anything about why people do not buy what they save. Answers come "
-           "only from the analysed corpus — with counts, quotes, the evidence "
-           "against, and a plain statement of what the data cannot show.")
+st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .4rem;"
+        f"max-width:74ch;line-height:1.55'>Ask anything about why people do not buy "
+        f"what they save. Answers come only from the analysed corpus — with counts, "
+        f"quotes, the evidence against, and a plain statement of what the data cannot "
+        f"show.</div>")
+
+# ------------------------------------------------------------ how it answers
+# This was five numbered sentences inside a collapsed expander, which is where
+# the rest of the app stopped putting its method. The split that matters -- two
+# steps use a model, three are ordinary code -- is what makes the guarantees
+# guarantees rather than instructions, and it is drawn rather than asserted.
+st.html(nav.anchor("how-it-answers"))
+PIPELINE = [
+    ("Read the question", "and decide what evidence would settle it, including the "
+     "questions you did not ask", "model"),
+    ("Retrieve", "counted results, verbatim records, evidence <b>against</b> the "
+     "emerging answer, the method's known biases, published research", "code"),
+    ("Check it is enough", "two lists compared — so refusing is a mechanical outcome, "
+     "not a judgement call", "code"),
+    ("Write", "under a fixed contract: counts with denominators, quotes, "
+     "counter-evidence, confidence, limitations", "model"),
+    ("Verify", "every number matched to a retrieved row and every quote to a record, "
+     "<b>after</b> writing. Untraceable numbers are rejected and it rewrites", "code"),
+]
+TONE = {"model": ("#CC79A7", "language model"), "code": ("#0072B2", "ordinary code")}
+cards = []
+for i, (title, line, kind) in enumerate(PIPELINE, 1):
+    colour, kindlabel = TONE[kind]
+    cards.append(
+        f"<div style='flex:1;min-width:158px;border-top:4px solid {colour};"
+        f"padding:.55rem .5rem .1rem 0'>"
+        f"<div style='font-size:.62rem;letter-spacing:.1em;color:{colour};"
+        f"font-weight:700'>{i} · {kindlabel.upper()}</div>"
+        f"<div style='font-weight:700;font-size:.95rem;margin:.15rem 0 .25rem'>{title}</div>"
+        f"<div style='font-size:.78rem;color:{MUTED};line-height:1.4'>{line}</div></div>")
+arrow = (f"<div style='align-self:center;color:{MUTED};font-size:1.3rem;"
+         f"padding:0 .25rem'>&rsaquo;</div>")
+st.html("<div style='display:flex;flex-wrap:wrap;gap:.25rem;margin:.9rem 0 .3rem'>"
+        + arrow.join(cards) + "</div>")
+st.html(f"<div style='color:{MUTED};font-size:.82rem;line-height:1.5;max-width:80ch'>"
+        f"Three of the five are ordinary code. That is the point: whether an answer is "
+        f"given at all, and whether its numbers survive checking, is decided by "
+        f"program logic rather than by the model's willingness to oblige.</div>")
+
+# The three routes, stated before any answer arrives rather than discovered
+# when one does. Declining is the feature most worth advertising.
+st.html("<div style='display:flex;flex-wrap:wrap;gap:.5rem;margin:1rem 0 .2rem'>"
+        + "".join(
+            f"<div style='flex:1;min-width:210px;border:1px solid {HAIR};"
+            f"border-left:4px solid {c};border-radius:7px;padding:.6rem .8rem'>"
+            f"<div style='font-weight:700;font-size:.88rem'>{t}</div>"
+            f"<div style='font-size:.79rem;color:{MUTED};line-height:1.4;"
+            f"margin-top:.2rem'>{d}</div></div>"
+            for c, t, d in (
+                (OK_C, "✅ Answered",
+                 "everything the question needed was in the analysed data"),
+                (WARN_C, "⚠️ Partly answerable",
+                 "some of it is in the corpus and some is not — the answer says which"),
+                (BAD_C, "⛔ Outside this corpus",
+                 "it declines rather than assembling something plausible from adjacent "
+                 "records")))
+        + "</div>")
+st.html(f"<div style='color:{MUTED};font-size:.82rem;line-height:1.5;max-width:80ch;"
+        f"margin-top:.35rem'>Which route a question takes is decided <b>before</b> any "
+        f"writing happens. Shares here are shares of <b>discussion</b> — never drop-off "
+        f"or conversion rates, because the engine has no user-level data at all.</div>")
 
 status, detail = db.db_status()
 if status != "ok":
@@ -263,37 +330,21 @@ if not api_key:
         "the usual cause when the secret looks right.")
     st.stop()
 
-with st.expander("How this answers — and when it refuses", expanded=False):
-    st.markdown(
-        "Each question goes through five steps. Two of them use a language "
-        "model; **the other three are ordinary code**, which is what makes the "
-        "guarantees below guarantees rather than instructions.\n\n"
-        "1. **Read the question** and decide what evidence would settle it — "
-        "including the questions you did not ask, like whether the finding "
-        "survives per source.\n"
-        "2. **Retrieve** from five directions at once: the counted results, "
-        "verbatim records, **evidence against the emerging answer**, the "
-        "method and its known biases, and published research.\n"
-        "3. **Check whether that is enough** — done by comparing two lists, so "
-        "refusing is a mechanical outcome rather than a judgement call.\n"
-        "4. **Write the answer** under a fixed contract: counts with their "
-        "denominators, quotes, counter-evidence, confidence, limitations.\n"
-        "5. **Verify** — every number is matched against a retrieved row and "
-        "every quote against a retrieved record, *after* writing. A number "
-        "that cannot be traced is rejected and the answer is rewritten.\n\n"
-        "Shares here are shares of **discussion** — how often something is "
-        "raised by people who chose to post. They are never drop-off or "
-        "conversion rates, and the engine has no user-level data at all.")
+st.html(nav.anchor("ask-it"))
+st.html(f"<div style='margin:2rem 0 .3rem'><div style='height:1px;background:{HAIR}'>"
+        f"</div><div style='font-size:1.3rem;font-weight:750;margin-top:1rem'>"
+        f"Ask it something</div></div>")
 
 session_n, day_n = A.quota_state()
-st.caption(f"{A.SESSION_QUESTION_CAP - session_n} questions left this session · "
-           f"a public URL on a personal API budget, so the engine is rate-limited.")
+st.html(f"<div style='color:{MUTED};font-size:.82rem;line-height:1.5'>"
+        f"{A.SESSION_QUESTION_CAP - session_n} questions left this session — a public "
+        f"URL on a personal API budget, so the engine is rate-limited.</div>")
 
 if "chat" not in st.session_state:
     st.session_state["chat"] = []
 
 if not st.session_state["chat"]:
-    st.markdown("**Try one of these**")
+    st.html("<div style='font-weight:700;margin:.8rem 0 .2rem'>Try one of these</div>")
     cols = st.columns(2)
     for i, q in enumerate(SUGGESTED):
         if cols[i % 2].button(q, key=f"sugg{i}", width="stretch"):
