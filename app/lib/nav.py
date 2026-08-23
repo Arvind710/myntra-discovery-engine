@@ -61,6 +61,7 @@ PAGES: list[tuple[str, str, str, str, list[tuple[str, str]]]] = [
         ("how-sure", "How sure are we?"),
         ("who-to-build-for", "Who to build for"),
         ("prove-us-wrong", "What would prove us wrong"),
+        ("found-on-its-own", "What it found on its own"),
         ("interviews", "Take it to interviews"),
         ("checks", "If you want to attack this"),
     ]),

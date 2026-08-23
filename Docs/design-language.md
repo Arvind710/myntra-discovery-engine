@@ -9,23 +9,23 @@ belongs. If you are about to add a page or restyle one, read this first.
 
 ## 1. The one structural idea
 
-**Every section page is a chain of numbered steps, and each step is a
+**Every section page is a chain of numbered parts, and each part is a
 conclusion with one visual under it.**
 
 ```
 Title + one-line subtitle
 Standing caveat (PROXY_WARNING)
 Chain strip        ← all N conclusions in one row, before any scrolling
-STEP 1  headline conclusion → one visual → one-sentence verdict
-STEP 2  …
+PART 1  headline conclusion → one visual → one-sentence verdict
+PART 2  …
 Closing block(s)   ← "Take it to interviews", "If you want to attack this"
 ```
 
 Rules that hold across all four section pages:
 
-- **Steps are numbered and the number is visible.** A bare heading cannot tell
+- **Parts are numbered and the number is visible.** A bare heading cannot tell
   a reader where they are in an argument.
-- **A step has ONE visual.** Two charts of nearly the same thing is the defect
+- **A part has ONE visual.** Two charts of nearly the same thing is the defect
   that produced the old Insights page.
 - **The verdict is a sentence, not a paragraph.** A reader who skims only the
   verdicts must come away with the whole case.
@@ -36,7 +36,19 @@ Rules that hold across all four section pages:
   number on these pages is a chart, a bar, a matrix or a tree.
 
 `Ask AI` is the exception and deliberately so: it is a tool, not an argument,
-so it is a chat window with no steps at all.
+so it is a chat window with no parts at all.
+
+### The word "step" is spent, and not on the page furniture
+
+These were `STEP 1..5` until 2026-08-23, when a reader pointed out that
+Analysis also calls the four things a saved item must survive "steps" — so
+*"almost all conversations are about one step"* could mean either, and two
+consecutive headings used the word both ways. **"Step" now means one thing
+app-wide: one of the four steps of the shopper's journey.** Everything else
+gives the word up — page scaffolding is a PART, the five method cards on Home
+are MOVES. A heading that names a journey step should also name *which* one
+("Almost all the talk is about one of those steps — Deciding on the item")
+rather than leaving the reader to infer it.
 
 ---
 

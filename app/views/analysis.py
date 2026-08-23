@@ -1,4 +1,4 @@
-"""Analysis — one argument, told in five steps, drawn rather than written.
+"""Analysis — one argument, told in five parts, drawn rather than written.
 
 WHY THIS PAGE LOOKS THE WAY IT DOES
 -----------------------------------
@@ -18,6 +18,16 @@ CHAIN OF REASONING, numbered, that a stranger can follow top to bottom:
     3  ... and that is not merely because the other three are quiet   <- the test
     4  inside that step, a handful of barriers carry the weight
     5  and those barriers concentrate in one group of shoppers
+
+ONE WORD, ONE MEANING: "STEP" BELONGS TO THE SHOPPER
+----------------------------------------------------
+The numbered links above were labelled STEP 1..5 until a reader pointed out
+that this page also calls the four things a saved item must survive "steps" —
+so "almost all conversations are about one step" could mean either, and the
+heading of the very next link made the same word mean the other thing. The
+shopper's journey keeps the word, because that is the one a reader has to hold
+on to; the page's own scaffolding is now PART 1..5, which cannot be confused
+with anything in the data.
 
 Every link in that chain gets ONE visual and ONE sentence of conclusion. The
 chain is also summarised as a strip at the top, so a reader with sixty seconds
@@ -62,15 +72,18 @@ RELIABILITY = {
 # --------------------------------------------------------------- furniture
 def section(num: int, title: str, sub: str = "", colour: str = "#0072B2",
             slug: str = "") -> None:
-    """A numbered step in the argument. The number is the point: it tells a
-    reader where they are in a chain, which a bare heading cannot do."""
+    """A numbered part of the argument. The number is the point: it tells a
+    reader where they are in a chain, which a bare heading cannot do.
+
+    Labelled PART, never STEP — on this page "step" means one of the four
+    things a saved item must survive, and one word cannot mean both."""
     if slug:
         st.html(nav.anchor(slug))
     st.html(
         f"<div style='margin:2.4rem 0 .5rem'>"
         f"<div style='display:flex;align-items:center;gap:.7rem'>"
         f"<span style='font-size:.68rem;font-weight:800;letter-spacing:.16em;"
-        f"color:{colour}'>STEP {num}</span>"
+        f"color:{colour}'>PART {num}</span>"
         f"<span style='flex:1;height:2px;background:{colour};opacity:.3'></span></div>"
         f"<div style='font-size:1.5rem;font-weight:750;line-height:1.25;"
         f"margin:.4rem 0 .2rem'>{title}</div>"
@@ -80,7 +93,7 @@ def section(num: int, title: str, sub: str = "", colour: str = "#0072B2",
 
 
 def verdict(text: str, colour: str) -> None:
-    """The conclusion of a step. One sentence, on a coloured left rule, so the
+    """The conclusion of a part. One sentence, on a coloured left rule, so the
     reader can skim only these five and still have the whole argument."""
     st.html(
         f"<div style='border-left:4px solid {colour};padding:.6rem 0 .6rem .85rem;"
@@ -94,9 +107,10 @@ def note(text: str) -> None:
 
 st.title("Where the journey breaks")
 st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .4rem;"
-        f"max-width:72ch;line-height:1.55'>Five steps, in order. Each one is a "
-        f"chart and a conclusion — the reasoning that takes 12,002 public posts "
-        f"down to one step of the journey and one group of shoppers.</div>")
+        f"max-width:72ch;line-height:1.55'>One argument in five parts, in order. "
+        f"Each part is a chart and a conclusion — the reasoning that takes 12,002 "
+        f"public posts down to <b>one step of the shopper's journey</b> and one group "
+        f"of shoppers.</div>")
 
 status, detail = db.db_status()
 if status != "ok":
@@ -166,12 +180,13 @@ st.html("<div style='display:flex;flex-wrap:wrap;gap:.25rem;margin:.8rem 0 .2rem
         + arrow.join(cards) + "</div>")
 
 
-# ============================================================== STEP 1
-section(1, "Four things have to go right",
-        "A saved item does not fail in one way. The person has to come back to the "
+# ============================================================== PART 1
+section(1, "A saved item must survive four steps before it is bought",
+        "A saved item does not fail in one way. The shopper has to come back to the "
         "list, find the item again, resolve whatever doubt they have about it, and "
-        "get through checkout. Each step can fail on its own — so the first job is "
-        "to say which step we are talking about.",
+        "get through checkout. These four are the <b>steps of the journey</b>, and "
+        "each can fail on its own — so the first job is to say which one we are "
+        "talking about.",
         S.STAGE_COLOUR["A"], slug="four-steps")
 
 # The model drawn as a chain rather than stated as a paragraph. Four cards with
@@ -196,11 +211,11 @@ st.html("<div style='display:flex;flex-wrap:wrap;gap:.3rem;margin:.4rem 0 .3rem'
 note("Two of the four are marked quiet on purpose. Forgetting a wishlist produces "
      "no complaint, and nobody posts about a list being hard to scroll — they just "
      "search for the item again. That silence is the biggest threat to this whole "
-     "analysis, which is what the loudness test two steps below is for.")
+     "analysis, which is what the loudness test in part 3 is for.")
 
 
-# ============================================================== STEP 2
-section(2, "Almost all of the conversation is about one step",
+# ============================================================== PART 2
+section(2, f"Almost all the talk is about one of those steps — {S.stage_title(lead)}",
         "Every relevant record was scored against a list of 33 barriers that was "
         "frozen before any of it was read. Sorting those barriers back onto the four "
         "steps gives the picture below — drawn to scale.",
@@ -228,8 +243,8 @@ note("Width is share of conversation, <b>not</b> drop-off. A record can raise ba
      "whittled down. There is no funnel here and the shape deliberately does not draw one.")
 
 
-# ============================================================== STEP 3
-section(3, "But a loud step is not necessarily a big one",
+# ============================================================== PART 3
+section(3, "But the loudest step need not be the biggest one",
         "This is the objection that could sink the whole project: two of the four "
         "steps are silent by construction, so picking the busiest one on volume alone "
         "would be the easiest possible way to get this wrong.",
@@ -308,7 +323,7 @@ else:
             BAD if fragile else OK)
 
 
-# ============================================================== STEP 4
+# ============================================================== PART 4
 section(4, f"Inside {S.stage_title(lead)}: what is actually stopping people",
         "Each bar is a barrier in the words shoppers used, not in ours. Grey bars sit "
         "under 30 records — shown, because a barrier nobody mentions is a result, but "
@@ -395,8 +410,13 @@ else:
         st.plotly_chart(fig, width="stretch")
 
     # Co-occurrence, cut from ten pairs to three. Lift is the one statistic here
-    # a newcomer will not know, so it is drawn as a comparison to chance rather
-    # than printed as a number with a footnote.
+    # a newcomer will not know, and "2.7x more often than chance" was still a
+    # number with a footnote — a reader who has never met the word cannot check
+    # it, so they either take it or skip it. It is now drawn as the two rates it
+    # is a ratio OF: how often people who raised the first barrier also raised
+    # the second, against how often anyone raises the second at all. Both come
+    # straight off the stored row, the gap between the bars IS the lift, and the
+    # word is introduced underneath once the picture has already made the point.
     # Restricted to pairs where BOTH barriers belong to the step this section is
     # about. Unfiltered, the strongest pairing in the whole corpus is two
     # Coming-back barriers — a real finding, but printed under "inside Deciding
@@ -410,28 +430,54 @@ else:
     if not co.empty:
         st.html(f"<div style='font-weight:700;margin:1.4rem 0 .1rem'>Barriers that "
                 f"travel together</div>")
-        note("Two barriers raised by the same person far more often than chance would "
-             "produce are likely <b>one compound problem with one fix</b>. Ranked by how "
-             "surprising the pairing is, not by how often it happens — two very common "
-             "barriers co-occur a lot by accident.")
+        note("Each card compares two rates. <b>The top bar</b> is how often the people "
+             "who raised the first barrier <i>also</i> raised the second. <b>The bottom "
+             "bar</b> is how often anyone in the corpus raises that second barrier at "
+             "all. When the top bar is several times the bottom one, the two barriers "
+             "are travelling together rather than turning up side by side by accident — "
+             "which usually means <b>one compound problem with one fix</b>. That ratio "
+             "between the two bars is what the rest of this app calls <i>lift</i>. The "
+             "three shown are the pairings with the widest gap, not the ones that come "
+             "up most often — two very common barriers land together a lot by accident.")
+
+        def _rate_bar(pct: float, of_max: float, colour: str, label: str) -> str:
+            """One rate, drawn to the same scale as its neighbour so the two bars
+            can be compared by eye. Scaling each bar to its own maximum would
+            make every pairing look identical, which is the opposite of the
+            point — the DIFFERENCE between the bars is the finding."""
+            width = (pct / of_max * 100) if of_max else 0
+            return (f"<div style='font-size:.74rem;line-height:1.35;margin-top:.45rem'>"
+                    f"{label} <b>{pct:.0%}</b></div>"
+                    f"<div style='margin-top:.2rem;height:8px;background:{HAIR};"
+                    f"border-radius:4px;overflow:hidden'>"
+                    f"<div style='width:{width:.0f}%;height:100%;background:{colour}'>"
+                    f"</div></div>")
+
         for col, (_, r) in zip(st.columns(len(co)), co.iterrows()):
             lift = float(r["lift"])
+            n_a, n_b = int(r["n_a"]), int(r["n_b"])
+            n_joint, denom = int(r["n_joint"]), int(r["denominator"])
+            together = n_joint / n_a if n_a else 0.0      # P(second | raised the first)
+            anyone = n_b / denom if denom else 0.0        # P(second) across the corpus
+            top = max(together, anyone)
             col.html(
                 f"<div style='border:1px solid {HAIR};border-radius:7px;padding:.75rem .8rem;"
-                f"height:100%;min-height:180px'>"
-                f"<div style='font-size:.9rem;font-weight:650;line-height:1.35'>"
+                f"height:100%;min-height:250px'>"
+                f"<div style='font-size:.88rem;font-weight:650;line-height:1.35'>"
                 f"“{S.voice(r['code_a'])}”</div>"
-                f"<div style='color:{MUTED};font-size:.78rem;margin:.3rem 0'>+</div>"
-                f"<div style='font-size:.9rem;font-weight:650;line-height:1.35'>"
+                f"<div style='color:{MUTED};font-size:.78rem;margin:.25rem 0'>and</div>"
+                f"<div style='font-size:.88rem;font-weight:650;line-height:1.35'>"
                 f"“{S.voice(r['code_b'])}”</div>"
-                f"<div style='margin-top:.6rem;height:6px;background:{HAIR};"
-                f"border-radius:3px;overflow:hidden'>"
-                f"<div style='width:{min(lift / 14 * 100, 100):.0f}%;height:100%;"
-                f"background:{charts.PALETTE[3]}'></div></div>"
-                f"<div style='font-size:.78rem;margin-top:.35rem'>"
-                f"<b>{lift:.1f}× more often than chance</b></div>"
+                f"<div style='height:1px;background:{HAIR};margin:.6rem 0 .1rem'></div>"
+                + _rate_bar(together, top, charts.PALETTE[3],
+                            f"of the {n_a:,} who raised the first, this many raised "
+                            f"the second too:")
+                + _rate_bar(anyone, top, "#BBBBBB",
+                            "of everyone, this many raise the second at all:")
+                + f"<div style='font-size:.78rem;margin-top:.5rem'>"
+                f"<b>{lift:.1f}× more likely</b> when the first one is there</div>"
                 f"<div style='font-size:.72rem;color:{MUTED}'>"
-                f"{int(r['n_joint'])} people raised both</div></div>")
+                f"{n_joint} people raised both</div></div>")
 
 # The pre-registration, and every barrier that found nothing. Collapsed because
 # it is a defence rather than a finding — but kept in the page, because a
@@ -471,7 +517,7 @@ with st.expander("All 33 barriers — the list was frozen before a single record
                 st.html("".join(items))
 
 
-# ============================================================== STEP 5
+# ============================================================== PART 5
 section(5, "Who is stuck there",
         "The groups below are not a second opinion laid over the data. They fall out "
         "of the step we just chose: whether someone has an unresolved doubt is exactly "
@@ -532,7 +578,7 @@ else:
                                              f"L {mid},{y2} L {x2},{y2}",
                            line=dict(color=RULE, width=1.6), layer="below"))
 
-    for x, txt, col in ((196, "① ANY LIVE INTENT?", MUTED),
+    for x, txt, col in ((196, "① DO THEY STILL WANT IT?", MUTED),
                         (406, "② SOON, OR LATER?", MUTED),
                         (596, "③ IS THE DOUBT RESOLVED?", C)):
         notes.append(dict(x=x, y=18, text=f"<b>{txt}</b>", xanchor="left",
@@ -540,7 +586,7 @@ else:
                           font=dict(size=10.5, color=col)))
 
     elbow(150, 181, 196, 95);  elbow(150, 181, 196, 267)
-    elbow(346, 95, 406, 69);   elbow(346, 95, 406, 121)
+    elbow(346, 95, 406, 61);   elbow(346, 95, 406, 117)
     elbow(346, 267, 406, 212); elbow(346, 267, 406, 322)
     elbow(536, 212, 596, 193); elbow(536, 212, 596, 245)
     elbow(536, 322, 596, 309); elbow(536, 322, 596, 361)
@@ -550,8 +596,16 @@ else:
     node(0, 160, 150, "Everyone", n_root, sub="relevant records")
     node(196, 74, 150, "No live intent", no_intent)
     node(196, 246, 150, "Wants to buy", live)
-    node(406, 48, 130, "Collectors", seg_by_id.get(1, 0))
-    node(406, 100, 130, "Lapsed", seg_by_id.get(2, 0))
+    # These two were bare labels on 130px boxes, and "Lapsed" with a number
+    # beside it is not a group a reader can picture — the one person who read
+    # this page carefully went looking for "the ones who wanted it and don't any
+    # more" and did not find them, because they were sitting right there under a
+    # word that did not say so. Nothing branches off these two, so they take the
+    # full width of the leaf column and carry the same sub-line as the others.
+    node(406, 40, 190, "Collectors", seg_by_id.get(1, 0),
+         sub="never meant to buy it")
+    node(406, 96, 190, "Lapsed Intenders", seg_by_id.get(2, 0),
+         sub="wanted it once — not any more")
     node(406, 191, 130, "Soon", soon)
     node(406, 301, 130, "Later", later)
     node(596, 172, 244, "Ready Buyers", seg_by_id.get(3, 0),
@@ -571,7 +625,16 @@ else:
         yaxis=dict(range=[392, 4], visible=False, fixedrange=True))
     st.plotly_chart(tree, width="stretch", config={"displayModeBar": False})
 
-    note(f"Question ③ is the link back to step 4: <b>any unresolved barrier from "
+    note(f"Two of the six are here to be counted rather than converted. "
+         f"<b>Collectors</b> ({seg_by_id.get(1, 0):,}) never intended to buy — they are "
+         f"sized on Insights and then taken out before anything is ranked. "
+         f"<b>Lapsed Intenders</b> ({seg_by_id.get(2, 0):,}) did intend to buy and no "
+         f"longer do: the want faded, or they bought it somewhere else. They stay in "
+         f"the population, and they are the sharpest group in the corpus — but the "
+         f"engine can say who they are and not what to build for them, which is argued "
+         f"on <b>Insights</b>.")
+
+    note(f"Question ③ is the link back to part 4: <b>any unresolved barrier from "
          f"{S.stage_title(lead)} means the person has not decided.</b> A voiced doubt "
          f"is an undecided decision — which is why these groups are a re-cut of the "
          f"same evidence rather than a new opinion, and why they cover 100% of the "
@@ -640,7 +703,7 @@ with st.expander("What this corpus cannot tell you"):
     st.markdown("""
 - **Two steps are under-detected by construction.** Forgetting produces no complaint, so
   a low count for *Coming back* is not evidence that it is small. That is the whole
-  reason step 3 above exists.
+  reason part 3 above exists.
 - **A human agreed with the pipeline on 19 of 30 randomly drawn records** (63%, 95% CI
   45–78%). Every disagreement fell on a record the filter **rejected**; all 9 it accepted
   were confirmed. What is in this corpus belongs here — the open question is what is missing.

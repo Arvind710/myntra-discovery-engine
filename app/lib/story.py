@@ -118,11 +118,13 @@ METRICS: dict[str, str] = {
         "together."
     ),
     "lift": (
-        "**How distinctive, not how common.** 2.0× means people in this group "
-        "raise this barrier twice as often as the corpus overall. A barrier at "
-        "1.0× is equally common everywhere and tells you nothing about who to "
-        "build for — it is the lift, not the size, that makes a group worth "
-        "targeting."
+        "**How distinctive, not how common — one rate divided by another.** Take "
+        "how often a group raises a barrier, and divide it by how often everyone "
+        "raises it. If 22% of a group raise something that only 8% of the corpus "
+        "raises, that is 2.7×. A barrier at 1.0× is exactly as common inside the "
+        "group as outside it and tells you nothing about who to build for — it is "
+        "this ratio, not the size, that makes a group worth targeting. The short "
+        "name for it is *lift*."
     ),
     "confidence": (
         "**How sure the classifier was**, 0 to 1, averaged across the records. "
@@ -130,10 +132,11 @@ METRICS: dict[str, str] = {
         "wording was ambiguous and the label should be leaned on less."
     ),
     "cooccurrence": (
-        "**Two barriers that travel together.** Lift well above 1 means they "
-        "appear in the same record far more often than chance would produce — "
-        "evidence they are one compound problem with one fix, rather than two "
-        "separate ones."
+        "**Two barriers that travel together.** Of the people who raise the first "
+        "barrier, how many also raise the second — set against how many people "
+        "raise that second barrier at all. Several times higher means the two "
+        "appear together far more often than chance would produce: evidence they "
+        "are one compound problem with one fix, rather than two separate ones."
     ),
     "workaround": (
         "**Effort spent working around it.** Someone who orders two sizes, or "
@@ -163,10 +166,13 @@ METRICS: dict[str, str] = {
         "alone would put it."
     ),
     "segment_fit": (
-        "**How characteristic of the target group.** Partly circular by "
-        "construction — the groups are defined by which doubts people have, so a "
-        "doubt is bound to concentrate in the groups that have doubts. Set the "
-        "weight to zero to see the ranking without it."
+        "**Measured, stored, and deliberately not scored.** How characteristic a "
+        "barrier is of the target group. It is circular by construction — the "
+        "groups are *defined* by which doubts people have, so a doubt is bound to "
+        "concentrate in the groups that have doubts, and scoring a barrier on it "
+        "is an argument with itself. It was the sixth component of the "
+        "opportunity score until 2026-08-23 and is now a diagnostic only: still "
+        "computed, still in the database, no longer part of the ranking."
     ),
     "residual": (
         "**Relevant but unmatched.** Records that bear on the decision but fit "

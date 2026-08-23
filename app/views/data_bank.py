@@ -21,7 +21,7 @@ THE NUMBERS THAT NEVER RECONCILED
 The old page showed "Collected 12,002 = Kept 5,099 + Set aside 6,903" beside a
 funnel whose second bar was 8,639 "survived cleaning" — and a careful reader was
 left to work out how more records could survive cleaning than were kept. They
-are two different cuts and the page never said so. The waterfall in step 2 is
+are two different cuts and the page never said so. The waterfall in part 2 is
 now the single chronological account, computed stage by stage so it has to
 balance, and 5,099 is presented for what it actually is: the readable corpus.
 
@@ -53,7 +53,7 @@ def section(num: int, title: str, sub: str = "", colour: str = BLUE,
         f"<div style='margin:2.4rem 0 .5rem'>"
         f"<div style='display:flex;align-items:center;gap:.7rem'>"
         f"<span style='font-size:.68rem;font-weight:800;letter-spacing:.16em;"
-        f"color:{colour}'>STEP {num}</span>"
+        f"color:{colour}'>PART {num}</span>"
         f"<span style='flex:1;height:2px;background:{colour};opacity:.3'></span></div>"
         f"<div style='font-size:1.5rem;font-weight:750;line-height:1.25;"
         f"margin:.4rem 0 .2rem'>{title}</div>"
@@ -148,7 +148,7 @@ st.html("<div style='display:flex;flex-wrap:wrap;gap:.25rem;margin:.8rem 0 .2rem
         + arrow.join(cards) + "</div>")
 
 
-# ============================================================== STEP 1
+# ============================================================== PART 1
 section(1, "What was read",
         "Public conversation is the only data this project has — there is no access to "
         "Myntra's analytics. Four sources, chosen because they are where people discuss "
@@ -197,7 +197,7 @@ st.info(
     "suggests, and triangulation claims elsewhere are weighted accordingly.", icon="🗺️")
 
 
-# ============================================================== STEP 2
+# ============================================================== PART 2
 section(2, f"Only {analysed:,} of the {collected:,} bear on the question",
         # <i>, not *italics*: section() renders through st.html, which does not
         # process Markdown and prints the asterisks. Guarded by
@@ -217,7 +217,7 @@ steps = [
     ("Curated research items", -(after_clean - scored), "relative",
      "secondary sources, not user conversation — never scored for relevance"),
     ("Not about saving or buying", -(scored - relevant), "relative",
-     "judged one by one against the rule in step 3, with the reason stored"),
+     "judged one by one against the rule in part 3, with the reason stored"),
     ("Five low-yield subreddits", -(relevant - analysed), "relative",
      "general and city forums that produced almost nothing on topic"),
     ("Analysed", analysed, "total", "the only records carrying a journey step and a barrier"),
@@ -250,7 +250,7 @@ for lbl, v, m, why in steps:
 verdict(f"Everything on <b>Analysis</b> and <b>Insights</b> speaks for those "
         f"<b>{analysed:,} records only</b>. The "
         f"{scored - relevant:,} the rule rejected were judged one at a time and their "
-        f"reasons stored — you can read them in step 4 — but nothing downstream claims "
+        f"reasons stored — you can read them in part 4 — but nothing downstream claims "
         f"anything about them.", "#E69F00")
 
 note(f"A separate cut, easy to confuse with this one: <b>{retained_n:,}</b> records are "
@@ -261,7 +261,7 @@ note(f"A separate cut, easy to confuse with this one: <b>{retained_n:,}</b> reco
      f"{'checked on every page load ✅' if collected == retained_n + excluded_n else '❌ DOES NOT BALANCE'}.")
 
 
-# ============================================================== STEP 3
+# ============================================================== PART 3
 section(3, "The rule that decided",
         "Written down before collection began, applied to every record one at a time, "
         "and reproduced here in full — because the barrier ranking on the other pages "
@@ -364,7 +364,7 @@ if SAMPLE.exists():
                  "and the review UI did not persist enough detail to separate them.")
 
 
-# ============================================================== STEP 4
+# ============================================================== PART 4
 section(4, "What was set aside, and why",
         "Nothing is deleted. Every record removed at any stage is still here, still "
         "readable, with the reason attached — because what a corpus leaves out shapes "
@@ -422,7 +422,7 @@ else:
                 f"{r['source']} · {r['detail']}</div></div>")
 
 
-# ============================================================== STEP 5
+# ============================================================== PART 5
 section(5, "Where this collection is weakest",
         "Every record remembers the search that surfaced it, so the collection method "
         "can be graded on its own output rather than defended in prose. It does not "

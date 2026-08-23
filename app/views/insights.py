@@ -1,4 +1,4 @@
-"""Insights — what to do about it, argued in five steps.
+"""Insights — what to do about it, argued in five parts.
 
 WHY THIS PAGE LOOKS THE WAY IT DOES
 -----------------------------------
@@ -13,16 +13,20 @@ It is now one chain, numbered, each link a conclusion with one visual under it:
 
     1  892 of the 1,018 are actually winnable — and 126 are not a conversion
        problem at all, so they come out before anything is ranked
-    2  one barrier leads on a score made of six visible parts
+    2  one barrier leads on a score made of five visible parts
     3  it holds first place across a thousand different weightings   <- the test
     4  one group is worth building for, and it does not win every column
     5  eight hypotheses, each with the thing that would kill it
+
+Numbered PART, not STEP. Analysis uses "step" for the four things a saved item
+must survive, and a reader who has just come from that page reads "step 2" as
+one of them. The scaffolding gives the word up; the journey keeps it.
 
 WHAT THIS PAGE MAY AND MAY NOT COMPUTE
 --------------------------------------
 No aggregation over raw records (architecture.md §4.2). The single exception,
 unchanged: the opportunity SCORE is recomputed when a weight slider moves,
-because the six components are stored as columns and re-weighting them is
+because the components are stored as columns and re-weighting them is
 arithmetic on numbers the pipeline already produced. Nothing is ever recounted.
 
 WHY THE WEIGHTS ARE STILL SLIDERS
@@ -31,9 +35,23 @@ A hard-coded ranking invites "why those weights?" and has no answer. A reader
 who can move them and watch the order hold has been answered before asking. The
 sliders now drive the DECOMPOSITION chart as well as the order, so one chart
 shows what wins and why, and both move together.
+
+WHY THERE ARE FIVE OF THEM AND NOT SIX (2026-08-23)
+---------------------------------------------------
+The sixth was `segment_fit` — how characteristic a barrier is of the target
+group — and it was circular: the groups are DEFINED by which doubts people
+have, so a doubt concentrates in the groups that have doubts by construction
+rather than by evidence. It shipped with a caveat and a "set this weight to
+zero" escape hatch, which puts the work of noticing a circular argument onto
+the reader. It is now out of the score entirely (see
+`pipeline/synthesise/opportunity.py`), still computed and stored as a
+diagnostic. The effect on the answer: C2 still leads and by more, price moves
+from 8th to 6th, and C10 — whose fit score was the maximum, for definitional
+reasons — falls from 5th to 7th.
 """
 
 import json
+import re
 from pathlib import Path
 
 import pandas as pd
@@ -47,8 +65,10 @@ HAIR = "rgba(128,128,128,.28)"
 OK, WARN, BAD = "#009E73", "#E69F00", "#D55E00"
 ACCENT = "#CC79A7"
 
+# Mirrors `opportunity.COMPONENTS` — the scoring components, one slider each.
+# `segment_fit` is stored but not scored, and so is deliberately absent here.
 COMPONENTS = ["prevalence", "intensity", "defer_share",
-              "solvable_without_money", "evidence_strength", "segment_fit"]
+              "solvable_without_money", "evidence_strength"]
 
 # Each slider's explanation comes from the shared vocabulary layer, so the same
 # words describe the same metric wherever it appears in the app.
@@ -59,7 +79,6 @@ COMPONENT_HELP = {
     "defer_share": S.explain("defer"),
     "solvable_without_money": S.explain("solvable"),
     "evidence_strength": S.explain("evidence_strength"),
-    "segment_fit": S.explain("segment_fit"),
 }
 
 # The pipeline stores these labels with their code ids attached, which is right
@@ -70,22 +89,24 @@ COMPONENT_LABEL = {
     "defer_share": "How often intent survives",
     "solvable_without_money": "Fixable without a discount",
     "evidence_strength": "How well-supported",
-    "segment_fit": "How specific to the target group",
 }
 
 
 # --------------------------------------------------------------- furniture
 def section(num: int, title: str, sub: str = "", colour: str = ACCENT,
             slug: str = "") -> None:
-    """A numbered link in the argument. The number is the point: it tells a
-    reader where they are in a chain, which a bare heading cannot do."""
+    """A numbered part of the argument. The number is the point: it tells a
+    reader where they are in a chain, which a bare heading cannot do.
+
+    PART, never STEP: on Analysis "step" means one of the four things a saved
+    item must survive, and the two must not sound like the same thing."""
     if slug:
         st.html(nav.anchor(slug))
     st.html(
         f"<div style='margin:2.4rem 0 .5rem'>"
         f"<div style='display:flex;align-items:center;gap:.7rem'>"
         f"<span style='font-size:.68rem;font-weight:800;letter-spacing:.16em;"
-        f"color:{colour}'>STEP {num}</span>"
+        f"color:{colour}'>PART {num}</span>"
         f"<span style='flex:1;height:2px;background:{colour};opacity:.3'></span></div>"
         f"<div style='font-size:1.5rem;font-weight:750;line-height:1.25;"
         f"margin:.4rem 0 .2rem'>{title}</div>"
@@ -95,7 +116,7 @@ def section(num: int, title: str, sub: str = "", colour: str = ACCENT,
 
 
 def verdict(text: str, colour: str) -> None:
-    """The conclusion of a step. Skim only these five and you have the case."""
+    """The conclusion of a part. Skim only these five and you have the case."""
     st.html(
         f"<div style='border-left:4px solid {colour};padding:.6rem 0 .6rem .85rem;"
         f"margin:.9rem 0 .2rem;font-size:1.02rem;line-height:1.5'>{text}</div>")
@@ -151,7 +172,7 @@ CHAIN = [
     (f"<b>{n_addr:,}</b> of {n_corpus:,} are<br>actually winnable",
      f"{n_removed} were never a conversion problem", "#0072B2"),
     (f"One barrier leads:<br><b>“{S.voice(lead_code)}”</b>" if lead_code else "One barrier leads",
-     "on a score made of six visible parts", ACCENT),
+     "on a score made of five visible parts", ACCENT),
     ("It survives<br><b>a thousand reweightings</b>",
      (f"first place in {top_hold:.1%} of {n_draws:,} draws" if top_hold is not None
       else "tested, not asserted"), OK),
@@ -177,7 +198,7 @@ st.html("<div style='display:flex;flex-wrap:wrap;gap:.25rem;margin:.8rem 0 .2rem
         + arrow.join(cards) + "</div>")
 
 
-# ============================================================== STEP 1
+# ============================================================== PART 1
 section(1, "Who this is actually about",
         "Some people save things they never intended to buy. “Converting” them would "
         "mean optimising against the user, so they are counted first — how many there "
@@ -226,18 +247,31 @@ verdict(f"Everything below is scored over <b>{n_addr:,} people</b>, not {n_corpu
         f"denominators <i>on purpose</i>.", "#0072B2")
 
 
-# ============================================================== STEP 2
+# ============================================================== PART 2
 section(2, "What to solve first",
-        "Six things decide whether a barrier is worth attacking: how often it comes "
+        "Five things decide whether a barrier is worth attacking: how often it comes "
         "up, how hard people work around it, whether the intent survives it, whether "
-        "it can be fixed without a discount, how well-evidenced it is, and how "
-        "specific it is to the group we care about. Every bar below is those six "
-        "stacked — so the bar says which wins, and the colours say why.", slug="what-to-solve")
+        "it can be fixed without a discount, and how well-evidenced it is. Every bar "
+        "below is those five stacked — so the bar says which wins, and the colours "
+        "say why.", slug="what-to-solve")
 
 heading("Move the weights. The ranking should not need your agreement to survive.",
         top=".2rem")
-note("Nothing is recounted when a slider moves — the six stored components are "
+note("Nothing is recounted when a slider moves — the stored components are "
      "re-weighted. Both the order and the colour slices below respond.")
+
+# A sixth slider stood here until 2026-08-23. Saying so is not housekeeping: a
+# score that quietly loses a component between one reading and the next is
+# exactly the kind of thing this app asks its reader to be suspicious of.
+note("There were six until 2026-08-23. The sixth — <i>how specific the barrier is "
+     "to the target group</i> — was <b>dropped as circular</b>: the groups are "
+     "defined by which doubts people have, so a doubt concentrates in the groups "
+     "that have doubts by construction rather than by evidence, and scoring it that "
+     "way is an argument with itself. It is still measured and still in the "
+     "database; it is no longer part of the ranking. Dropping it left the winner "
+     "unchanged and ahead by more, moved price up two places, and moved <i>“I need "
+     "to check with my partner”</i> — whose fit score was the maximum, for "
+     "definitional reasons — down two.")
 
 wcols = st.columns(3)
 weights = {}
@@ -288,24 +322,36 @@ if len(ranked):
 # The numbers in this callout are read from the stored components rather than
 # asserted: an earlier draft said price scored "near zero" on solvability when
 # it actually scores 0.50, which the chart directly above would have contradicted.
-price = opp[opp["code"] == "C6"]
-if not price.empty:
-    pr = price.iloc[0]
-    st.info(
-        # Each ** must close before the following *italic* opens, or Markdown
-        # swallows the pair and prints the asterisks. Numbers bold, component
-        # names italic, never overlapping.
-        f"**Price ranks 8th here against 2nd on size alone, and that is the constraint "
-        f"doing its job.** It scores **{float(pr['prevalence']):.2f}** on *how often it "
-        f"comes up* — near the top — but only "
-        f"**{float(pr['solvable_without_money']):.2f}** on *fixable without a discount*, "
-        f"because the assignment forbids monetary remedies, and "
-        f"**{float(pr['segment_fit']):.2f}** on *how specific to the target group*, "
-        f"because the people it stops are Waiters rather than Stuck Deciders. "
-        f"Two low slices on a six-part score are enough to move it down six places. "
-        f"That is a statement about what this project is allowed to build, not a claim "
-        f"that price does not matter — it has to be resolved into transparency, "
-        f"anchoring and timing, or reported as out of scope.", icon="💰")
+def _ordinal(i: int) -> str:
+    return f"{i}{'th' if 11 <= i % 100 <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(i % 10, 'th')}"
+
+
+# Price is the one place where the reader can see the project's own constraint
+# change an answer, so it is called out. Both ranks are READ, never asserted:
+# an earlier draft hard-coded "8th against 2nd" and went stale the moment the
+# score changed, which is the same failure it exists to warn about.
+price_live = ranked[ranked["code"] == "C6"]
+if not price_live.empty and len(ranked):
+    pr = price_live.iloc[0]
+    price_rank = int(pr["live_rank"])
+    by_size = ranked.sort_values("n", ascending=False).reset_index(drop=True)
+    size_rank = int(by_size.index[by_size["code"] == "C6"][0]) + 1
+    if price_rank > size_rank:
+        st.info(
+            # Each ** must close before the following *italic* opens, or Markdown
+            # swallows the pair and prints the asterisks. Numbers bold, component
+            # names italic, never overlapping.
+            f"**Price ranks {_ordinal(price_rank)} here against "
+            f"{_ordinal(size_rank)} on size alone, and that is the constraint doing "
+            f"its job.** It scores **{float(pr['prevalence']):.2f}** on *how often it "
+            f"comes up* — near the top — but only "
+            f"**{float(pr['solvable_without_money']):.2f}** on *fixable without a "
+            f"discount*, because the assignment forbids monetary remedies. One low "
+            f"slice out of five is enough to move it down "
+            f"{price_rank - size_rank} places. That is a statement about what this "
+            f"project is allowed to build, not a claim that price does not matter — "
+            f"it has to be resolved into transparency, anchoring and timing, or "
+            f"reported as out of scope.", icon="💰")
 
 # The precise table, under the picture rather than instead of it. This is also
 # the element `test_the_weight_sliders_are_live` reads, so it must stay a real
@@ -329,7 +375,7 @@ verdict(f"The barrier to solve first is <b>“{S.voice(lead_code)}”</b> — th
         f"other four components." if lead_code else "", ACCENT)
 
 
-# ============================================================== STEP 3
+# ============================================================== PART 3
 section(3, "How sure are we?",
         "A ranking asserted once is worth very little. So the weights were perturbed "
         "a thousand times — every component nudged by up to ±30% — and the ranking was "
@@ -405,12 +451,12 @@ else:
                 "formality.", WARN)
 
 note("This is the test for the <b>barrier</b> ranking. The matching test for the "
-     "<b>step</b> of the journey — how far the quiet steps would have to be "
+     "<b>step of the shopper's journey</b> — how far the quiet steps would have to be "
      "under-reported to overtake the leader — is on <b>Analysis</b>, beside the chart "
      "it defends.")
 
 
-# ============================================================== STEP 4
+# ============================================================== PART 4
 section(4, "Who to build for",
         "Size alone would be a lazy answer. A group is worth targeting only if it is "
         "also reachable without a discount, distinctive enough that a fix aimed at it "
@@ -470,6 +516,12 @@ else:
          "left chart — every chart uses that same row order, so you can read straight "
          "across. Stuck Deciders are top or joint-top on three of the four, and last "
          "on the fourth.")
+    note("<b>How to read “how distinctive”.</b> It is one rate divided by another: how "
+         "often the group raises its sharpest barrier, against how often the whole "
+         "corpus raises that same barrier. <b>2.2×</b> means twice as often inside the "
+         "group as outside it. <b>1×</b> would mean the group is no different from "
+         "everyone else — and a group that is no different is not a group worth aiming "
+         "a fix at.")
 
     if not winner.empty:
         w = winner.iloc[0]
@@ -503,12 +555,13 @@ else:
                 yaxis=dict(showgrid=False))
             st.plotly_chart(fig, width="stretch")
             st.info(
-                "**Read the lift with one caveat.** Segments are derived from the "
+                "**Read these multiples with one caveat.** Segments are derived from the "
                 "classification: *not decided* is operationalised as the presence of a "
                 "Confidence-phase code, so those codes cannot appear in three of the six "
-                "groups at all. Part of this lift is the derivation rule, not a "
-                "measurement. The barrier ranking does not depend on it — set the "
-                "*How specific to the target group* slider to zero and the order holds.",
+                "groups at all. Part of what you are seeing is the derivation rule "
+                "rather than a measurement. **The barrier ranking does not rest on it "
+                "at all** — this is precisely why it was taken out of the opportunity "
+                "score in part 2, rather than left in with a warning attached.",
                 icon="🔁")
 
     st.warning(
@@ -522,11 +575,11 @@ else:
         "deeply enough to act on. A sharper group that cannot be acted on is a research "
         "lead, not a target, and it is carried into the interview guide as one.",
         icon="⚖️")
-    note("Collectors are absent from these four charts: they were removed in step 1 "
+    note("Collectors are absent from these four charts: they were removed in part 1 "
          "before any of this was computed. They are not a conversion problem.")
 
 
-# ============================================================== STEP 5
+# ============================================================== PART 5
 section(5, "What would prove us wrong",
         "A claim that cannot fail is not a finding. Each hypothesis below is a causal "
         "claim with a stated kill condition — the observation that would end it — plus "
@@ -596,29 +649,99 @@ else:
                 f"{h['falsifier']}</div>"
                 + qhtml + "</div>")
 
+# ================================================= what it found on its own
 # What the engine found that nobody told it to look for. This is the answer to
 # "did it mine anything, or confirm a hunch at some expense?", so it belongs in
 # the argument rather than in an appendix.
+#
+# It used to be a bold line — "And 5 things nobody asked it to look for" — sunk
+# at the bottom of part 5, and a reader arriving at it could not tell what they
+# were looking at: nobody asked WHOM, to look for WHAT, and how would anyone
+# know? It is now a section of its own, with the comparison that makes it mean
+# something (28 hypotheses, written before the data was read) stated first, and
+# each card labelled with the KIND of thing it is in words rather than with the
+# pipeline's one-word `kind` field.
+KIND_LABEL = {
+    "structure":     "TWO BARRIERS THAT BEHAVE AS ONE",
+    "absence":       "SOMETHING THAT IS NOT THERE",
+    "contradiction": "TWO THINGS THAT DO NOT GO TOGETHER",
+    "segment":       "SOMETHING TRUE OF ONE GROUP",
+    "prevalence":    "SOMETHING ABOUT HOW OFTEN",
+    "method":        "SOMETHING ABOUT THE METHOD",
+}
+# The stored statements are printed verbatim — they are the audit trail and
+# must not drift — which means they carry raw code ids against this app's rule
+# that the plain name leads. Same resolution as the method flags on Analysis:
+# name the barriers first, in the shopper's words, and let the statement follow.
+CODE_IN_TEXT = re.compile(r"\b([ABCD]\d{1,2}(?:\.\d)?)\b")
+
+
+def _barriers_in(statement: str) -> list[str]:
+    seen: list[str] = []
+    for code in CODE_IN_TEXT.findall(statement):
+        if S.voice(code) and code not in seen:
+            seen.append(code)
+    return seen
+
+
+def _barriers_named(codes: list[str], limit: int = 3) -> str:
+    if not codes:
+        return ""
+    shown = " · ".join(f"“{S.voice(c)}”" for c in codes[:limit])
+    return shown + (" · …" if len(codes) > limit else "")
+
+
+def _kind_label(kind: str, codes: list[str]) -> str:
+    """The pipeline's `kind` is one word for a family of shapes. "structure"
+    covers both a pair that travels together and a cluster that cuts across
+    several codes, and labelling the second "two barriers that behave as one"
+    over a card that names four of them is worse than no label at all."""
+    if kind == "structure" and len(codes) > 2:
+        return "ONE SHOPPER MOMENT, SEVERAL BARRIERS"
+    return KIND_LABEL.get(kind, kind.upper())
+
+
 ins = db.query("SELECT * FROM insights ORDER BY novelty DESC, insight_id")
 if not ins.empty:
     novel = ins[ins["novelty"] == 1]
-    heading(f"And {len(novel)} things nobody asked it to look for", top="2rem")
-    note("Every insight was embedded against all 28 pre-registered hypotheses, with the "
-         "similarity line <b>calibrated against a control set of deliberate "
-         "restatements</b> rather than chosen. The filter produced a shortlist; these "
-         "verdicts were then made by hand, because similarity separates a "
-         "methodological claim from a barrier hypothesis by form, not by content.")
+    st.html(nav.anchor("found-on-its-own"))
+    st.html(
+        f"<div style='margin:2.6rem 0 .4rem'><div style='height:1px;background:{HAIR}'>"
+        f"</div><div style='font-size:1.15rem;font-weight:700;margin-top:1rem'>"
+        f"What it found that nobody asked for</div>"
+        f"<div style='color:{MUTED};font-size:.9rem;max-width:72ch;line-height:1.5'>"
+        f"Twenty-eight hypotheses were written down and committed to the repository "
+        f"<b>before a single record was read</b>, and everything above this line tests "
+        f"one of them. These <b>{len(novel)}</b> are the opposite: patterns the engine "
+        f"surfaced on its own that match <b>none</b> of the twenty-eight. They are the "
+        f"answer to the fair question about any exercise like this — <i>did it discover "
+        f"anything, or did it spend the budget confirming what we already "
+        f"believed?</i></div></div>")
     for start in range(0, len(novel), 2):
         for col, (_, i) in zip(st.columns(2), list(novel.iterrows())[start:start + 2]):
+            codes = _barriers_in(str(i["statement"]))
+            named = _barriers_named(codes)
             col.html(
                 f"<div style='border:1px solid {HAIR};border-radius:7px;"
-                f"padding:.75rem .9rem;height:100%;min-height:190px'>"
-                f"<div style='font-size:.68rem;letter-spacing:.1em;color:{ACCENT};"
-                f"font-weight:700'>{str(i['kind']).upper()}</div>"
-                f"<div style='font-size:.9rem;line-height:1.45;margin:.35rem 0 .4rem'>"
-                f"{i['statement']}</div>"
-                f"<div style='font-size:.8rem;color:{MUTED};line-height:1.4'>"
+                f"padding:.75rem .9rem;height:100%;min-height:210px'>"
+                f"<div style='font-size:.66rem;letter-spacing:.1em;color:{ACCENT};"
+                f"font-weight:700'>"
+                f"{_kind_label(str(i['kind']), codes)}</div>"
+                + (f"<div style='font-size:.85rem;font-weight:650;line-height:1.35;"
+                   f"margin-top:.35rem'>{named}</div>" if named else "")
+                + f"<div style='font-size:.87rem;line-height:1.45;margin:.35rem 0 .4rem;"
+                f"color:{MUTED}'>{i['statement']}</div>"
+                f"<div style='font-size:.82rem;line-height:1.4'>"
                 f"<b>So what:</b> {i['so_what']}</div></div>")
+    with st.expander("How a finding earned the word “new”"):
+        note("Every insight was embedded against all 28 pre-registered hypotheses, with "
+             "the similarity line <b>calibrated against a control set of deliberate "
+             "restatements</b> rather than chosen. The filter produced a shortlist; "
+             "these verdicts were then made by hand, because similarity separates a "
+             "methodological claim from a barrier hypothesis by form, not by content. "
+             "The first version of that filter was broken and returned a flattering "
+             "answer — how it was nearly wrong is in the P3 gate report on "
+             "<b>Analysis</b>.")
 
 
 # ========================================================== what happens next
@@ -720,3 +843,12 @@ with st.expander("Everything else the corpus supports, beyond the five above"):
          "matched against that row before it was stored. Insights that failed either "
          "check were rejected, given one repair attempt, and rejected again if they "
          "still failed — the rejection counts are in the P3 gate report on Analysis.")
+    # These sentences are the model's and are not hand-edited, so when a number
+    # underneath one of them moves, the app says so rather than quietly
+    # correcting the text. This is the only insight that quotes the score.
+    note("One caveat on the insight about the opportunity score: its figures (score "
+         "0.819, top rank in 0.996 of draws) were written <b>before</b> the "
+         "2026-08-23 rescore that removed the circular component. The row now reads "
+         "<b>0.825</b> and <b>1.000</b> — the claim is unchanged and slightly "
+         "stronger, and both figures stay inside the verifier's tolerance. The "
+         "sentence is left as the model wrote it rather than edited by hand.")

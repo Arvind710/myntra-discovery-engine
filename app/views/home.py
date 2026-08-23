@@ -9,9 +9,9 @@ right material in the wrong place. Then it was cut back to a map, which was
 right, but it still described the four sections as four opaque doors.
 
 Home is the map, and a map shows the streets. Each section now lists its own
-steps, read from `lib/nav.py` so the front door and the sidebar cannot fall out
+parts, read from `lib/nav.py` so the front door and the sidebar cannot fall out
 of step with each other. A first-time reader can see the entire app — four
-sections, twenty-odd steps — without clicking anything.
+sections, twenty-odd parts — without clicking anything.
 
 The rule for anything added here later is unchanged: **if it is evidence, it
 belongs in a section.** Home carries only what someone needs in order to know
@@ -36,7 +36,7 @@ st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .6rem;"
 
 st.markdown(
     "It is a **discovery instrument, not a dashboard.** It takes one question — *why "
-    "don't people buy what they saved?* — and narrows it, in five steps, to a single "
+    "don't people buy what they saved?* — and narrows it, in five moves, to a single "
     "barrier and a single group, each with its evidence and its caveats attached.")
 
 # --------------------------------------------------------------- the process
@@ -44,10 +44,13 @@ st.markdown(
 # of the app in the order it is made, and it is the only thing on Home that is
 # not navigation. Rendered as one flex row rather than st.columns because the
 # arrows are the content: these are moves in sequence, not parallel features.
-STEPS = [
+#
+# Called MOVES rather than steps throughout: "step" is reserved, app-wide, for
+# the four things a saved item must survive. One word, one meaning.
+MOVES = [
     ("Read", "12,002 public comments, posts and reviews — then cut to the ones about "
              "saving and buying", "#0072B2"),
-    ("Break it down", "Split wishlisting into the four things a saved item has to "
+    ("Break it down", "Split wishlisting into the four steps a saved item has to "
                       "survive before it is bought", "#56B4E9"),
     ("Pick the step", "Find which of the four the conversation is really about — and "
                       "test that it is not just the loudest", "#E69F00"),
@@ -57,7 +60,7 @@ STEPS = [
              "without a discount", "#CC79A7"),
 ]
 cards = []
-for i, (title, line, colour) in enumerate(STEPS, 1):
+for i, (title, line, colour) in enumerate(MOVES, 1):
     cards.append(
         f"<div style='flex:1;min-width:135px;display:flex;flex-direction:column;"
         f"border-top:5px solid {colour};padding:.55rem .45rem 0 0'>"
@@ -89,15 +92,15 @@ if db.corpus_is_populated():
 st.warning(S.PROXY_WARNING, icon="⚠️")
 
 # ------------------------------------------------------------- where to go
-# The section list and its sub-steps both come from `lib/nav.py`, so this map
+# The section list and its sub-parts both come from `lib/nav.py`, so this map
 # and the sidebar are the same statement made twice rather than two lists that
-# can disagree. Adding a step to a page updates both.
+# can disagree. Adding a part to a page updates both.
 st.html(f"<div style='margin:1.8rem 0 .2rem'>"
         f"<div style='font-size:1.3rem;font-weight:750'>The whole app, from here</div>"
         f"<div style='color:{MUTED};font-size:.9rem;max-width:70ch;line-height:1.5'>"
-        f"Four sections, each a chain of numbered steps. The same list is pinned in "
+        f"Four sections, each a chain of numbered parts. The same list is pinned in "
         f"the sidebar on the left, and once you are inside a section you can jump "
-        f"straight to any step from there.</div></div>")
+        f"straight to any part from there.</div></div>")
 
 BLURB = {
     "data_bank": ("Where the evidence came from",

@@ -1521,6 +1521,128 @@ reading as a list of facts rather than an argument.**
 
 ---
 
+## One word doing two jobs, and a weight that argued with itself (2026-08-23)
+
+Five corrections, all from one reading of the app by Arvind. Four are wording;
+the fifth changes numbers.
+
+### 1. "Step" meant two different things, one line apart
+
+> *"People are confused between reasoning steps taken in this page and user
+> journey steps. It mostly comes down to the word 'step'. The heading of step 2
+> is 'almost all conversations are about one step' — here 'step' is ambiguous."*
+
+Exactly right, and the collision was structural rather than a slip: the page
+furniture was `STEP 1..5` (design-language.md §1) while the content is *the
+four steps a saved item must survive*. Two consecutive headings used the word
+in opposite senses.
+
+**The word is now spent on the shopper and nothing else.** Page scaffolding is
+`PART 1..5` on all three section pages; Home's five method cards are `MOVES`;
+the journey keeps "step". Headings that name a journey step now name *which*:
+
+| was | now |
+|---|---|
+| Four things have to go right | **A saved item must survive four steps before it is bought** |
+| Almost all of the conversation is about one step | **Almost all the talk is about one of those steps — Deciding on the item** |
+| But a loud step is not necessarily a big one | **But the loudest step need not be the biggest one** |
+
+The first of those is Arvind's own sentence, kept as he wrote it.
+
+### 2. The lapsed intenders were there, and invisible
+
+> *"In the 'who is stuck' section we don't have those with intent 'not any
+> more' — lapsed intenders."*
+
+They were in the tree the whole time: segment ② at n=78, drawn as a 130px box
+labelled **"Lapsed"** with a number beside it and no sub-line, while the four
+segments in the right-hand column each carried one. A group whose defining
+fact — *they wanted it, and no longer do* — appears nowhere in its own label is
+a group a reader cannot find, and that is a rendering failure, not a reader
+failure. Now: full leaf-column width, **"Lapsed Intenders — wanted it once, not
+any more"**, question ① reworded from "ANY LIVE INTENT?" to "**DO THEY STILL
+WANT IT?**", Collectors given the matching line ("never meant to buy it"), and
+both named in prose under the tree with what happens to each downstream —
+Collectors removed on Insights, Lapsed Intenders kept in the population but not
+built for.
+
+### 3. `segment_fit` is out of the opportunity score
+
+> *"In step 2 we don't need 'how specific to the target group' weight. It is
+> circular."*
+
+He is right, and the codebase already knew it — `opportunity.py` carried a
+twelve-line comment explaining the circularity, `story.py` said "partly
+circular by construction", the P3 gate report flagged it, and this log recorded
+it under *stated limitations*. Every one of those disclosures ended the same
+way: **set the weight to zero if it bothers you.** That puts the work of
+noticing a circular argument onto the reader, which is the opposite of what
+this project claims to do.
+
+The circularity in one line: segment 4 is *derived* as "intent + near horizon +
+not decided", "not decided" is operationalised as the presence of a
+Confidence-phase code, so a Confidence code is barred by definition from three
+of the six segments and its lift into segment 4 is produced by the derivation
+rule. C10 scored the **maximum** on fit for exactly that reason.
+
+`COMPONENTS` is now five. `segment_fit` is still computed and still stored in
+`analysis_opportunity` — dropping a column out of the audit trail to tidy a
+page is the wrong trade — it simply no longer enters the score, the 1,000
+Monte Carlo draws, or the sliders. `opportunity.py` re-ran (deterministic, no
+model call, **$0.00**):
+
+| | six components | five |
+|---|---|---|
+| #1 | C2, score 0.8189, top rank in **99.6%** of draws | C2, score 0.8249, **100.0%** |
+| C6 (price) | 8th | **6th** |
+| C10 (needs approval) | 5th | **7th** |
+
+The top four are unchanged and the winner is ahead by more. The two codes that
+moved are the two the circularity was inflating and suppressing. The app's
+price callout used to hard-code "8th against 2nd" in prose; it now reads both
+ranks off the live table, because a narrated rank goes stale the moment a
+score changes — which is the failure it exists to warn about.
+
+**Known consequence, not fixed:** INS-13 quotes "score 0.819 … top rank in
+0.996 of weightings". Those figures predate the rescore. They stay inside the
+verifier's ±0.011 tolerance so no test catches them, the claim is unchanged and
+slightly stronger, and regenerating the insight is a model call nobody
+authorised. The stored sentence is the model's and is **not** hand-edited; the
+app prints a line saying so beside it.
+
+### 4. Lift is drawn as the two rates it is a ratio of
+
+> *"Also, don't understand the concept of lift."*
+
+"2.7× more often than chance" is a number with a footnote: a reader who has
+never met the word can neither check it nor argue with it, so they take it or
+skip it. Both are bad. The co-occurrence cards on Analysis now draw the two
+rates the ratio is made of — *of the 241 people who raised the first barrier,
+22% also raised the second; across everyone, 8% raise it at all* — as two bars
+on one scale, so the gap between the bars **is** the lift. The word is
+introduced underneath, once the picture has already made the point. The same
+plain reading is now stated where the segment charts use lift on Insights, and
+in `story.METRICS`.
+
+### 5. "And 5 things nobody asked it to look for" says what it is
+
+> *"It could be presented in a better way, so a new person could understand
+> what it is about in one glance."*
+
+It was a bold line at the bottom of part 5. A reader arriving at it could not
+tell who had not asked, for what, or how anyone would know. It is now a
+section of its own with a nav entry ("What it found on its own"), titled **"What
+it found that nobody asked for"**, opening with the comparison that makes it
+mean anything: *28 hypotheses were committed to the repository before a single
+record was read; everything above tests one of them; these five match none.*
+Each card leads with the barriers named in the shopper's words and a plain-
+English label for the kind of finding — "TWO BARRIERS THAT BEHAVE AS ONE",
+"SOMETHING THAT IS NOT THERE" — instead of the pipeline's bare `kind` field.
+The methodology note moved into an expander, because how novelty was certified
+is a defence, not the finding.
+
+---
+
 ## Explicitly rejected
 
 Recorded so they don't quietly reappear as "optimisations":

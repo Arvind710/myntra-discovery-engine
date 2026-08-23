@@ -5,12 +5,31 @@ S3-INV-4, S3-INV-5, S3-MET-2, S3-MET-3. Entirely deterministic: no model call,
 one seeded random stream. Re-running it reproduces every number (NFR-3).
 
     opportunity = w1*prevalence + w2*intensity + w3*defer_share
-                + w4*solvable_without_money + w5*evidence_strength + w6*segment_fit
+                + w4*solvable_without_money + w5*evidence_strength
+
+WHY THERE IS NO SIXTH TERM ANY MORE (2026-08-23)
+------------------------------------------------
+There was one: `segment_fit`, the lift of a barrier into the target segment.
+It came out because it is CIRCULAR, and the circularity is not subtle. Segment
+4 is DERIVED as "intent + near horizon + not decided", and "not decided" is
+operationalised as the presence of a Confidence-phase code (segments.py Q3).
+So every Confidence code is barred by definition from the segments that require
+a decision, and its lift into segment 4 is produced by the derivation rule
+rather than measured against it. Scoring a barrier on how well it fits a group
+that was defined by that barrier is an argument with itself, and the scale of
+it shows: dropping the term moves C10 from 5th to 7th, which is exactly the
+code whose lift was 1.00 — the maximum — for definitional reasons.
+
+`segment_fit` is still COMPUTED and still STORED, because the number is a real
+diagnostic (relative lift WITHIN the confidence codes is informative) and
+because dropping a column from the audit trail to make a page tidier is the
+wrong trade. It simply no longer enters the score, the sensitivity draws, or
+the app's sliders. Nothing that reads `analysis_opportunity` loses a field.
 
 THREE DECISIONS WORTH READING BEFORE THE CODE
 ---------------------------------------------
 
-1. THE SIX COMPONENTS ARE STORED, NOT JUST THE SCORE. The app's weight sliders
+1. THE COMPONENTS ARE STORED, NOT JUST THE SCORE. The app's weight sliders
    recompute the score from these columns in the browser. That is the only way
    a slider can be honest: if the page stored a score it would have to
    re-aggregate raw records to move it, and arch §4.2 forbids the app
@@ -20,7 +39,8 @@ THREE DECISIONS WORTH READING BEFORE THE CODE
    things they multiply are. An unscaled `prevalence` of 0.24 beside a
    `defer_share` of 0.81 would make w3 look three times as influential as w1
    at equal weight — the sensitivity panel would then be measuring the scaling,
-   not the ranking.
+   not the ranking. That holds for `segment_fit` too, which is why it is still
+   scaled even though it is no longer scored.
 
 3. DEFAULT WEIGHTS ARE EQUAL. Not because equal weighting is right, but
    because any other default would be an assertion this evidence cannot
@@ -58,8 +78,13 @@ COLLECTORS_SEGMENT = 1              # ① Collectors — the S3 'bookmarker' pop
 NON_ADDRESSABLE_CODES = {"C9"}      # framework C10: intent never existed
 RESIDUAL_CODES = {"Z-99"}           # not a barrier; a measure of codebook fit
 
+# The scoring components, and the single source of truth for what the app puts
+# a slider on (evals/test_phase3_insights.py asserts one slider per component).
 COMPONENTS = ("prevalence", "intensity", "defer_share",
-              "solvable_without_money", "evidence_strength", "segment_fit")
+              "solvable_without_money", "evidence_strength")
+# Computed and stored beside the score, deliberately not part of it. See the
+# module docstring: partly definitional, so scoring on it argues with itself.
+DIAGNOSTIC_COMPONENTS = ("segment_fit",)
 DEFAULT_WEIGHTS = {c: 1.0 for c in COMPONENTS}
 
 SOLVABILITY = {True: 1.0, "yes": 1.0, "partly": 0.5, False: 0.0, "no": 0.0, "na": 0.0}
@@ -193,24 +218,25 @@ def components(data: dict, pop: set[str], cb, target_segment: int) -> dict[str, 
             # beyond that the cell is thin and the ratio is noise, and an
             # uncapped lift would let one n=15 cell dominate the ranking.
             #
-            # PARTLY CIRCULAR, AND THAT MUST TRAVEL WITH THE NUMBER. Segment 4
-            # is DERIVED as "intent + near horizon + not decided", and "not
+            # PARTLY CIRCULAR, AND THAT IS WHY IT IS NO LONGER SCORED. Segment
+            # 4 is DERIVED as "intent + near horizon + not decided", and "not
             # decided" is operationalised as the presence of a Confidence-phase
             # code (segments.py Q3). So every Confidence code is barred from
             # segments 1, 3 and 5 by definition, and its lift into segment 4 is
             # inflated by the derivation rule rather than measured against it.
-            # C10 sits at 2.18x for exactly this reason. The component is kept
-            # because relative lift WITHIN the confidence codes is still
-            # informative, but `leave_one_out()` reports the ranking with this
-            # weight at zero, and the app's w6 slider goes to 0 for the same
-            # reason. A number that is partly definitional is usable; a number
-            # that is partly definitional and presented as empirical is not.
+            # C10 sits at 2.18x for exactly this reason. Until 2026-08-23 this
+            # was carried as the sixth scored component with a "set the weight
+            # to zero" escape hatch, which put the burden of noticing the
+            # circularity on the reader. It is now a stored DIAGNOSTIC: kept,
+            # because relative lift WITHIN the confidence codes is informative,
+            # and out of the score, because a number that is partly
+            # definitional cannot be presented as empirical evidence of rank.
             "segment_fit_raw": min(lift, 2.0) / 2.0,
             "target_lift": lift if n else None,
         }
 
-    # Scale the two unbounded components against the strongest code, so all six
-    # land on [0,1] and the weights mean what the slider says they mean.
+    # Scale the two unbounded components against the strongest code, so every
+    # one lands on [0,1] and the weights mean what the slider says they mean.
     for key, out in (("prevalence_raw", "prevalence"), ("intensity_raw", "intensity")):
         top = max((v[key] for v in raw.values()), default=0.0)
         for v in raw.values():
@@ -231,8 +257,8 @@ def score_of(comp: dict, weights: dict[str, float]) -> float:
 def sensitivity(rows: list[dict], *, draws: int = SENSITIVITY_DRAWS,
                 perturbation: float = SENSITIVITY_PERTURBATION,
                 seed: int = SEED) -> list[dict]:
-    """S3-MET-2. Perturb all six weights ±`perturbation`, `draws` times, and
-    report how often each code holds the top rank.
+    """S3-MET-2. Perturb every scored weight ±`perturbation`, `draws` times,
+    and report how often each code holds the top rank.
 
     This is the answer to "why those weights?" — given BEFORE it is asked. A
     code that leads 87% of plausible weightings is a claim; one that leads 45%
@@ -278,12 +304,13 @@ def sensitivity(rows: list[dict], *, draws: int = SENSITIVITY_DRAWS,
 def leave_one_out(rows: list[dict]) -> list[dict]:
     """The ranking with each component's weight set to zero, in turn.
 
-    The Monte Carlo perturbs all six weights together and answers "is the top
-    rank stable under disagreement about emphasis". It cannot answer "is the
-    top rank an artefact of ONE component" — a component that is partly
-    definitional, such as `segment_fit`, survives a +/-30% wobble untouched
-    while being the whole reason a code leads. Zeroing one weight at a time is
-    the check that catches that, and it is cheap.
+    The Monte Carlo perturbs every weight together and answers "is the top rank
+    stable under disagreement about emphasis". It cannot answer "is the top
+    rank an artefact of ONE component" — a component that is partly
+    definitional survives a +/-30% wobble untouched while being the whole
+    reason a code leads. Zeroing one weight at a time is the check that catches
+    that, it is cheap, and it is how `segment_fit` was caught: it was the one
+    component whose removal reordered the middle of the table.
     """
     eligible = [r for r in rows if r["rank"] is not None]
     if len(eligible) < 2:

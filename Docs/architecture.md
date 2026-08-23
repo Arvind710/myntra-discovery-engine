@@ -492,8 +492,10 @@ Each hypothesis record carries: supporting count, representative verbatims, sour
 
 ```
 opportunity = w₁·prevalence + w₂·intensity + w₃·defer_share
-            + w₄·solvable_without_money + w₅·evidence_strength + w₆·segment_fit
+            + w₄·solvable_without_money + w₅·evidence_strength
 ```
+
+**There was a sixth term, `w₆·segment_fit`, removed 2026-08-23.** It scored a barrier on how characteristic it is of the target segment, and it is circular: segments are *derived* from the classification — "not decided" is operationalised as the presence of a Confidence-phase code — so a Confidence code concentrates in the undecided segment by construction rather than by evidence. It is still computed and still stored in `analysis_opportunity` as a diagnostic; it no longer enters the score, the Monte Carlo, or the app's sliders. Effect on the ranking: C2 still leads and by a wider margin (top rank in 100.0% of draws, up from 99.6%), C6 rises 8th → 6th, C10 falls 5th → 7th.
 
 Weights are **sliders in the app**. This is a deliberate design choice, not a convenience: a single hard-coded ranking invites "why those weights?" A live sensitivity panel lets an evaluator move them and see whether the top opportunity is robust or an artefact of the scoring. A ranking that survives the sliders is a much stronger claim than one asserted.
 
