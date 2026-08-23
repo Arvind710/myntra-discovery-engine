@@ -1806,6 +1806,35 @@ in the browser before calling a style change done.**
 
 ---
 
+## "What it found" becomes four numbers (2026-08-23)
+
+> *"What is found should be ultra crisp and should be read and understood at a
+> glance by a person who is new to the project. Remove 'what nobody asked for'
+> and 'where it is weakest' from it."*
+
+Third shape for this block, and the corrections have been consistent: it began
+as one green line naming a step, a group and a barrier — which said what the
+answer was *about* without saying what was discovered — then became six full
+sentences, which said it and could not be read at a glance.
+
+It is now **four cards: a kicker, a number, one line, one muted line.** *Where
+it breaks* 80% · *Who is not the problem* 126 · *Who is stuck* 392 · *What to
+fix first* 241. That is the narrowing chain in the order the engine performs
+it, and a newcomer can take it in without reading a sentence twice.
+
+**On dropping the other two.** They are the two that count against the project,
+so it is worth saying plainly where they went rather than quietly deleting
+them: **neither is removed from the app, and neither is removed from this
+page.** Novelty has its own titled section on Insights ("What it found that
+nobody asked for"), and the κ 0.10 that qualifies the sharpest claim is stated
+in move 2's own *how it is checked* line a screen further down, beside the
+technique it qualifies — which is a better home for it than a headline card. A
+front-page summary is for the four things a stranger needs in ten seconds; the
+caveats belong next to the method that produced them, and the standing proxy
+warning still sits directly beneath the four cards.
+
+---
+
 ## Explicitly rejected
 
 Recorded so they don't quietly reappear as "optimisations":

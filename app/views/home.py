@@ -18,7 +18,7 @@ exactly what was discovered."*
 So the page answers three questions in order, and nothing else:
 
     1  WHAT DOES IT DO?      the five moves, at a glance
-    2  WHAT DID IT FIND?     six findings, each with its own numbers
+    2  WHAT DID IT FIND?     four numbers, readable in ten seconds
     3  HOW DOES IT KNOW?     the technique inside each move, and its check
 
 and then hands over to the sections. The rule for anything added here later is
@@ -34,7 +34,6 @@ the pipeline wrote — the same tables the sections read. If a run changes them,
 this page changes with it.
 """
 
-import json
 from pathlib import Path
 
 import streamlit as st
@@ -44,7 +43,6 @@ from lib import db, nav, story as S
 VIEWS = Path(__file__).resolve().parent
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
-BAD = "#D55E00"
 
 # Called MOVES, never steps: "step" is reserved app-wide for the four things a
 # saved item must survive. One word, one meaning.
@@ -93,34 +91,40 @@ st.html("<div style='display:flex;flex-wrap:wrap;gap:.2rem;margin:1rem 0 .6rem'>
 
 
 # ---------------------------------------------------------------- what it found
-# This was one green line: "the step is X, the group is Y, the barrier is Z."
-# True, and unreadable as a finding — it named three things without saying what
-# was discovered about any of them. Six statements now, each one sentence, each
-# carrying the number that makes it a claim rather than an assertion, and each
-# read from the table that produced it.
-def findings() -> list[tuple[str, str, str]]:
-    """(label, sentence, colour). Empty if the pipeline has not run."""
+# Three shapes. First one green line naming a step, a group and a barrier —
+# true, and not a finding: it said what the answer WAS about without saying
+# what was discovered. Then six full sentences, which said it and could not be
+# read at a glance. Arvind: *"what is found should be ultra crisp and should be
+# read and understood at a glance by a person who is new to the project."*
+#
+# So: four cards, each a NUMBER and one line. Four because the two that were
+# cut — the novel findings and the weakest label — are not part of the
+# narrowing chain a newcomer needs in their first ten seconds. Neither is lost:
+# novelty is a section of its own on Insights, and the kappa that qualifies the
+# sharpest claim is stated in move 2's own "how it is checked" line below.
+def findings() -> list[tuple[str, str, str, str, str]]:
+    """(kicker, value, claim, foot, colour). Empty if the pipeline has not run.
+
+    The four steps of the narrowing, in the order the engine performs them:
+    which step breaks, who is not a conversion problem at all, who is left and
+    stuck, and what to build for them.
+    """
     if not db.corpus_is_populated():
         return []
-    out: list[tuple[str, str, str]] = []
+    out: list[tuple[str, str, str, str, str]] = []
 
     stage_n = db.query("SELECT stage, sum(n) AS n FROM analysis_stage_outcome "
                        "GROUP BY stage")
-    inv = db.query("SELECT stage, inversion_factor FROM analysis_stage_inversion "
-                   "WHERE inversion_factor IS NOT NULL ORDER BY inversion_factor")
     if not stage_n.empty:
         per = {r["stage"]: int(r["n"]) for _, r in stage_n.iterrows()}
         total = sum(per.get(s, 0) for s in S.STAGE_ORDER) or 1
         lead = max(S.STAGE_ORDER, key=lambda s: per.get(s, 0))
-        tail = (f" And it is not merely the loudest: the quietest step would need "
-                f"<b>{float(inv.iloc[0]['inversion_factor']):.1f}× more hidden "
-                f"records</b> than we saw to overtake it."
-                if not inv.empty else "")
         out.append((
             "WHERE IT BREAKS",
-            f"<b>{per.get(lead, 0) / total:.0%}</b> of everything said about the "
-            f"decision is about <b>one</b> of the four steps — "
-            f"<b>{S.stage_title(lead)}</b>, {per.get(lead, 0):,} records.{tail}",
+            f"{per.get(lead, 0) / total:.0%}",
+            f"of the talk is about <b>one</b> of the four steps: "
+            f"<b>{S.stage_title(lead)}</b>",
+            f"{per.get(lead, 0):,} records — tested, not just the loudest",
             S.STAGE_COLOUR["C"]))
 
     addr = db.query("SELECT bucket, n FROM analysis_addressable")
@@ -130,108 +134,59 @@ def findings() -> list[tuple[str, str, str]]:
         if corpus:
             out.append((
                 "WHO IS NOT THE PROBLEM",
-                f"<b>{corpus - keep} of {corpus:,}</b> people never intended to buy "
-                f"what they saved — they were collecting, not shopping. That is a "
-                f"finding in its own right, and they are counted and then "
-                f"<b>removed</b> before anything is ranked, so no number downstream "
-                f"is inflated by them.",
+                f"{corpus - keep}",
+                f"of the {corpus:,} never meant to buy — they were collecting, "
+                f"not shopping",
+                "counted, then removed before anything is ranked",
                 "#0072B2"))
 
-    rec = db.query("SELECT segment_name, n, share, distinctive "
+    rec = db.query("SELECT segment_name, n, share "
                    "FROM analysis_segment_recommendation WHERE recommended = 1")
     if not rec.empty:
         r = rec.iloc[0]
         out.append((
             "WHO IS STUCK",
-            f"The group worth building for is <b>{r['segment_name']}</b> — "
-            f"<b>{int(r['n']):,} people</b>, {float(r['share']):.0%} of everyone "
-            f"still winnable. They want the item, they want it soon, and something "
-            f"specific is in the way. They were not chosen by hand: three questions "
-            f"the classification had already answered split every person into one of "
-            f"six groups.",
+            f"{int(r['n']):,}",
+            f"<b>{r['segment_name']}</b> — they want it, they want it soon, and one "
+            f"doubt is in the way",
+            f"{float(r['share']):.0%} of everyone still winnable",
             "#009E73"))
 
     opp = db.query("SELECT code, n FROM analysis_opportunity WHERE rank = 1")
-    sens = db.query("SELECT top_share, n_draws FROM analysis_weight_sensitivity "
-                    "ORDER BY top_share DESC LIMIT 1")
     if not opp.empty:
         o = opp.iloc[0]
-        held = ""
-        if not sens.empty:
-            draws = int(sens.iloc[0]["n_draws"])
-            first = round(float(sens.iloc[0]["top_share"]) * draws)
-            held = (f" It stays first in <b>{first:,} of {draws:,}</b> re-runs of the "
-                    f"score with different weightings, so the order is not an "
-                    f"artefact of the weights we chose.")
         out.append((
             "WHAT TO FIX FIRST",
-            f"<b>“{S.voice(str(o['code']))}”</b> — {int(o['n']):,} records, the "
-            f"biggest single barrier in the corpus, and one that can be fixed "
-            f"without touching the price.{held}",
+            f"{int(o['n']):,}",
+            f"records raise one barrier above all others: "
+            f"<b>“{S.voice(str(o['code']))}”</b>",
+            "the biggest, and fixable without a discount",
             "#CC79A7"))
-
-    novel = db.query("SELECT count(*) AS n FROM insights WHERE novelty = 1")
-    if not novel.empty and int(novel.iloc[0]["n"]):
-        out.append((
-            "WHAT NOBODY ASKED FOR",
-            f"<b>{int(novel.iloc[0]['n'])} findings</b> match <b>none</b> of the 28 "
-            f"hypotheses that were written down and committed before a single record "
-            f"was read — pairs of barriers that behave as one problem, a hypothesised "
-            f"barrier that turns out to be absent, and a pairing that does not happen. "
-            f"That is the answer to <i>did it discover anything, or confirm what we "
-            f"already believed?</i>",
-            "#56B4E9"))
-
-    # Which barrier is weakest, and whether it is the one the recommendation
-    # leans on, are two different facts — so both are read rather than assumed.
-    sharp = None
-    if not rec.empty:
-        try:
-            d = json.loads(rec.iloc[0]["distinctive"] or "[]")
-            sharp = str(d[0]["code"]) if d else None
-        except (ValueError, TypeError, KeyError, IndexError):
-            sharp = None
-    k_sharp = db.query("SELECT code, kappa FROM analysis_gold_agreement "
-                       "WHERE code = ? AND measurable = 1", (sharp,)) if sharp else None
-    weak = db.query("SELECT code, kappa FROM analysis_gold_agreement "
-                    "WHERE measurable = 1 ORDER BY kappa LIMIT 1")
-    if k_sharp is not None and not k_sharp.empty and float(k_sharp.iloc[0]["kappa"]) < 0.6:
-        w, lead_in = k_sharp.iloc[0], "The barrier that most distinguishes that group"
-    elif not weak.empty:
-        w, lead_in = weak.iloc[0], "The barrier a human coder agreed with least"
-    else:
-        w = None
-    if w is not None:
-        out.append((
-            "WHERE IT IS WEAKEST",
-            f"{lead_in} — <b>“{S.voice(str(w['code']))}”</b> — agrees with a human "
-            f"coder at only <b>κ {float(w['kappa']):.2f}</b>, where 0 is a coin flip "
-            f"and 0.60 is the usual bar. It is carried into the interviews as a "
-            f"<b>question</b>, never quoted as a settled finding, and every page that "
-            f"leans on it says so.",
-            BAD))
     return out
 
 
 found = findings()
 if found:
-    st.html(f"<div style='margin:1.6rem 0 .2rem'>"
+    st.html(f"<div style='margin:1.8rem 0 .3rem'>"
             f"<div style='font-size:1.3rem;font-weight:750'>What it found</div>"
             f"<div style='color:{MUTED};font-size:.9rem;max-width:74ch;"
-            f"line-height:1.5'>{len(found)} statements, each read live from the "
-            f"table that produced it — including the two that count against the "
-            f"project. Every one is argued in full, with its chart, its test and its "
-            f"caveat, in the sections below.</div></div>")
-    rows = "".join(
-        f"<div style='display:flex;flex-wrap:wrap;gap:.3rem .9rem;padding:.7rem 0;"
-        f"border-top:1px solid {HAIR}'>"
-        f"<div style='flex:0 0 10.5rem;font-size:.68rem;font-weight:800;"
-        f"letter-spacing:.1em;color:{colour};padding-top:.2rem'>{label}</div>"
-        f"<div style='flex:1;min-width:260px;font-size:.94rem;line-height:1.55'>"
-        f"{sentence}</div></div>"
-        for label, sentence, colour in found)
-    st.html(f"<div style='margin:.2rem 0 .6rem'>{rows}"
-            f"<div style='border-top:1px solid {HAIR}'></div></div>")
+            f"line-height:1.5'>Four numbers, in the order the engine narrows to "
+            f"them. Every one is read live from the table that produced it, and "
+            f"argued in full — chart, test and caveat — in the sections below."
+            f"</div></div>")
+    cards = "".join(
+        f"<div style='flex:1;min-width:210px;border-top:4px solid {colour};"
+        f"padding:.6rem .8rem .2rem 0'>"
+        f"<div style='font-size:.63rem;font-weight:800;letter-spacing:.11em;"
+        f"color:{colour}'>{kicker}</div>"
+        f"<div style='font-size:2.1rem;font-weight:750;line-height:1.15;"
+        f"margin:.15rem 0 .1rem'>{value}</div>"
+        f"<div style='font-size:.92rem;line-height:1.45'>{claim}</div>"
+        f"<div style='font-size:.76rem;color:{MUTED};line-height:1.4;"
+        f"margin-top:.35rem'>{foot}</div></div>"
+        for kicker, value, claim, foot, colour in found)
+    st.html("<div style='display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;"
+            "margin:.5rem 0 1.1rem'>" + cards + "</div>")
 
 st.warning(S.PROXY_WARNING, icon="⚠️")
 
