@@ -801,3 +801,30 @@ def test_sweep_cost_is_recorded(sweep):
     estimate in architecture.md §9."""
     assert sweep.get("cost_usd", 0) > 0
     assert sweep.get("run_id")
+
+
+@pytest.mark.parametrize("raw,expected", [
+    ("…summer.” [2] Interpretation: price is close behind.",
+     "…summer.” [2]\n\nInterpretation: price is close behind."),
+    ("A line.\nInterpretation: a reading.", "A line.\n\nInterpretation: a reading."),
+    ("A line.\n\nInterpretation: already right.", "A line.\n\nInterpretation: already right."),
+    ("Interpretation: opens the answer.", "Interpretation: opens the answer."),
+    ("No marker at all.", "No marker at all."),
+], ids=["inline", "single-newline", "already-right", "at-start", "absent"])
+def test_interpretation_always_starts_its_own_paragraph(raw, expected):
+    """`Interpretation:` is the line between what the rows say and what the
+    analyst reads into them, and a reader can only see it if it starts a
+    paragraph. The contract asks for that; this makes it certain.
+
+    It must move a line break and NOTHING else — the words, the citations and
+    the claim reach the verifier exactly as the model wrote them, which is why
+    the assertion checks the text is unchanged apart from whitespace.
+    """
+    import sys
+    sys.path.insert(0, str(ROOT / "app"))
+    from lib import analyst as A
+
+    out = A.own_paragraph_for_interpretation(raw)
+    assert out == expected
+    assert "".join(out.split()) == "".join(raw.split()), \
+        "reformatting changed the words, not just the line break"

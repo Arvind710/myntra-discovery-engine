@@ -513,34 +513,32 @@ def _title_from(question: str) -> str:
 
 st.html(CSS)
 
-st.title("Ask AI")
-st.html(f"<div style='color:{MUTED};font-size:1rem;margin:-.5rem 0 .2rem;"
-        f"max-width:70ch;line-height:1.55'>A conversation with this project's "
-        f"corpus. Ask in your own words — it answers from the analysed records, "
-        f"cites every claim, and says so plainly when the data cannot answer.</div>")
-
 
 def _pill(text: str, dot: str = "") -> str:
-    """One fact about what this page is, small enough to read at a glance.
-
-    Three stacked muted paragraphs used to sit here — a description, a
-    limitation and a caveat — and a reader skipped all three. The standing
-    caveat is the one with a coloured dot, because it is the one that changes
-    how every answer on this page should be read.
-    """
+    """One fact about what this page is, small enough to read at a glance."""
     mark = (f"<span style='display:inline-block;width:.45rem;height:.45rem;"
             f"border-radius:50%;background:{dot};margin-right:.4rem;"
             f"vertical-align:middle'></span>" if dot else "")
     return (f"<span style='display:inline-block;font-size:.75rem;line-height:1.4;"
             f"color:{MUTED};border:1px solid {HAIR};border-radius:999px;"
-            f"padding:.2rem .65rem;margin:.3rem .35rem 0 0'>{mark}{text}</span>")
+            f"padding:.2rem .5rem;margin:.25rem .3rem 0 0'>{mark}{text}</span>")
 
 
-st.html("<div style='margin:.7rem 0 .3rem'>"
-        + _pill("<b>1,018</b> analysed records")
-        + _pill("every claim cited, back to a row or a record")
-        + _pill("shares of <b>discussion</b> — never drop-off or conversion", WARN)
-        + "</div>")
+# WHY THERE IS NO PAGE HEADER HERE ANY MORE
+# -----------------------------------------
+# There were two of them, fighting. A left-aligned `st.title("Ask AI")` with a
+# three-line description and a row of pills sat at the top, and then a centred
+# "What can I help you with?" sat below it — two headers, two alignments, one
+# screen. Arvind: *"the placement of Ask AI and its description at the top left
+# doesn't look right — even though the new person should know what it does."*
+#
+# Both halves of that are true, so the description was not deleted, it was
+# MOVED: on an empty thread it belongs to the centred block, where a reader is
+# already looking, and once a conversation exists the page identifies itself
+# with one slim line instead. The nav has said "Ask AI" the whole time.
+IDENTITY = ("Answers come from the <b>1,018 analysed records</b>, cite every claim "
+            "back to a row or a record, and say so plainly when the corpus cannot "
+            "answer.")
 
 status, detail = db.db_status()
 if status != "ok":
@@ -595,6 +593,20 @@ with st.sidebar:
             f"left this session · a public URL on a personal API budget.</div>")
 
 # ------------------------------------------------------------- transcript
+# One slim line of identity above a conversation, where a page header used to
+# be a title, a paragraph and a row of pills. A reader mid-conversation needs
+# to know what is answering them and on what basis; they do not need it in
+# 2rem type.
+if thread["messages"]:
+    st.html(f"<div style='display:flex;flex-wrap:wrap;align-items:baseline;"
+            f"gap:.5rem;border-bottom:1px solid {HAIR};padding-bottom:.55rem;"
+            f"margin:0 0 1.1rem'>"
+            f"<span style='font-size:.68rem;font-weight:800;letter-spacing:.18em;"
+            f"color:{MUTED}'>ASK AI</span>"
+            f"<span style='font-size:.78rem;color:{MUTED};line-height:1.5'>"
+            f"grounded in <b>1,018</b> analysed records · every claim cited · "
+            f"shares of <b>discussion</b>, never drop-off</span></div>")
+
 for msg in thread["messages"]:
     with st.chat_message(msg["role"], avatar=AVATAR[msg["role"]]):
         if msg["role"] == "user":
@@ -651,11 +663,13 @@ else:
     _, mid, _ = st.columns([1, 8, 1])
     with mid:
         st.html(
-            f"<div style='text-align:center;margin:0 0 1rem'>"
-            f"<div style='font-size:1.85rem;font-weight:750;line-height:1.25'>"
-            f"What can I help you with?</div>"
-            f"<div style='color:{MUTED};font-size:.9rem;margin-top:.35rem'>"
-            f"Ask in your own words. Most answers land in "
+            f"<div style='text-align:center;margin:0 0 1.1rem'>"
+            f"<div style='font-size:.68rem;font-weight:800;letter-spacing:.18em;"
+            f"color:{MUTED}'>ASK AI</div>"
+            f"<div style='font-size:1.9rem;font-weight:750;line-height:1.25;"
+            f"margin-top:.3rem'>What can I help you with?</div>"
+            f"<div style='color:{MUTED};font-size:.9rem;line-height:1.55;"
+            f"margin:.5rem auto 0;max-width:56ch'>{IDENTITY} Most land in "
             f"{TYPICAL_SECONDS}.</div></div>")
         with st.container():
             st.chat_input("Ask anything about the corpus…", key="ask_first")
@@ -668,6 +682,10 @@ else:
                 if col.button(chip, key=f"sugg{q[:18]}"):
                     st.session_state["pending"] = q
                     st.rerun()
+        st.html("<div style='text-align:center;margin:1.4rem 0 .2rem'>"
+                + _pill("shares of <b>discussion</b> — never drop-off or "
+                        "conversion", WARN)
+                + "</div>")
 
 question = typed or st.session_state.pop("pending", None)
 
@@ -746,9 +764,10 @@ if question:
         for delta in stream():
             acc += delta
             visible = _PARTIAL_CITE.sub("", acc)
-            holder.markdown(number_citations(visible)[0] + " ▌",
-                            unsafe_allow_html=True)
-        rendered, refs = number_citations(acc)
+            holder.markdown(
+                number_citations(A.own_paragraph_for_interpretation(visible))[0] + " ▌",
+                unsafe_allow_html=True)
+        rendered, refs = number_citations(A.own_paragraph_for_interpretation(acc))
         holder.markdown(rendered, unsafe_allow_html=True)
         stage.update(label=f"Answered in {answer.seconds:.0f}s", state="complete")
         if missing_caveat(answer.report.problems() if answer.report else []):

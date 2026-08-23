@@ -2025,6 +2025,52 @@ $0.017. Both landed with no verification warning.
 
 ---
 
+## Two headers fighting, and a marker that has to be visible (2026-08-23)
+
+### `Interpretation:` now starts its own paragraph, always
+
+> *"Yes, force the Interpretation clause onto its own line."*
+
+It is the line between what the rows say and what the analyst reads into them —
+the single boundary a PM has to be able to see at a glance — and in one live
+answer it ran on from the end of the sentence before, where nobody would see
+it. Two changes: the contract says it starts a new paragraph, and
+`analyst.own_paragraph_for_interpretation()` makes that certain at render time.
+
+The function moves **a line break and nothing else**. No word, no citation and
+no claim is touched, and a parametrised test asserts exactly that — output
+equals the expected text AND is identical to the input once whitespace is
+stripped. It runs in three passes, because one pattern with an optional run of
+spaces matches twice around the same gap (at the space, then at the empty
+position beside it) and inserts two blank lines instead of one.
+
+### The page had two headers, fighting
+
+> *"The placement of Ask AI and its description at the top left doesn't look
+> right. Even though the new person should know what it does. What can we do?"*
+
+Both halves are true, and they point at the same fault: a left-aligned
+`st.title("Ask AI")`, a three-line description and a row of pills sat at the
+top, and then a **centred** "What can I help you with?" sat underneath. Two
+headers, two alignments, one screen — the eye does not know where to start.
+
+The description was not deleted, it was **moved to where the reader is already
+looking**. On an empty thread everything is one centred column: a small `ASK
+AI` kicker, the question, one line saying what it does (*answers come from the
+1,018 analysed records, cite every claim, and say so plainly when the corpus
+cannot answer — most land in about 15 seconds*), the input, the six prompts,
+and the standing caveat closing the block instead of opening the page.
+
+Once a conversation exists the page identifies itself with **one slim line**
+above the transcript — `ASK AI · grounded in 1,018 analysed records · every
+claim cited · shares of discussion, never drop-off` — because a reader
+mid-conversation still needs to know what is answering them and on what basis,
+just not in 2rem type. It renders before the transcript, not with the input
+that is drawn after it: the script runs top to bottom, and a header under the
+conversation is not a header.
+
+---
+
 ## Explicitly rejected
 
 Recorded so they don't quietly reappear as "optimisations":

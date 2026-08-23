@@ -399,7 +399,11 @@ Cite by copying the key exactly as it appears in the brief:
   [[analysis_code_prevalence|C1]]   a row of counted results
   [[rec|<record_id>]]               a specific record you are quoting
 EVERY claim carries a citation, or begins with `Interpretation:` to mark it as
-your reading rather than the data's. Both are acceptable; an uncited assertion
+your reading rather than the data's. When you use it, `Interpretation:` STARTS
+A NEW PARAGRAPH — blank line before it, never trailing off the end of the
+sentence in front. The whole point of the marker is that a reader can see the
+line between what the data says and what you are reading into it, and a marker
+buried mid-paragraph does not draw that line. Both are acceptable; an uncited assertion
 is not. Cite only keys that appear in the brief. This applies equally to
 statements about what the evidence does NOT show — "the corpus cannot separate
 these" is a claim about the corpus and needs the `Interpretation:` prefix if no
@@ -762,6 +766,30 @@ def synthesise(client, brief_text: str, repair: str | None = None) -> tuple[str,
         model=SYNTHESIS_MODEL, instructions=SYNTHESIS_SYSTEM, input=prompt,
         reasoning={"effort": SYNTHESIS_EFFORT})
     return r.output_text, r.usage
+
+
+# `Interpretation:` is the contract's marker for a reading the rows do not
+# support, and it only does its job if a reader can SEE where it starts. The
+# model mostly gives it its own paragraph and occasionally lets it run on from
+# the sentence before, which buries the one boundary this page exists to draw.
+# The instruction is in SYNTHESIS_SYSTEM; this makes it certain.
+#
+# It moves a line break and nothing else — no word, no citation and no claim is
+# touched, so the verifier sees exactly what the model wrote.
+#
+# Three passes, because a single pattern with an optional run of spaces matches
+# twice around the same gap (at the space, and again at the empty position
+# beside it) and inserts two blank lines instead of one.
+_SPACED_INTERP = re.compile(r"(?<=\S)[ \t]+(?=Interpretation:)")
+_JOINED_INTERP = re.compile(r"(?<=[^\s])(?=Interpretation:)")
+_SINGLE_NL_INTERP = re.compile(r"(?<=[^\n])\n(?=Interpretation:)")
+
+
+def own_paragraph_for_interpretation(text: str) -> str:
+    """Put `Interpretation:` at the start of its own paragraph, wherever it is."""
+    out = _SPACED_INTERP.sub("\n\n", text or "")
+    out = _JOINED_INTERP.sub("\n\n", out)
+    return _SINGLE_NL_INTERP.sub("\n\n", out)
 
 
 REPAIR = """Your previous answer FAILED the deterministic checker. The checker is not
