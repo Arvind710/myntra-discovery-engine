@@ -613,9 +613,28 @@ for msg in thread["messages"]:
 # renders INLINE inside a container (checked in the DOM, not assumed), which is
 # what lets the same widget be the centrepiece here and the ordinary bottom bar
 # once a conversation exists.
-if not thread["messages"]:
+# THE TURN THAT ANSWERS THE FIRST QUESTION MUST NOT RENDER THIS.
+# `thread["messages"]` is still empty at this point on that run — the question
+# is appended below — so the naive test drew the hero, the input and the six
+# chips ABOVE the exchange, and the first answer a new reader ever sees arrived
+# underneath "What can I help you with?". A submitted chat_input publishes its
+# value into `session_state[key]` BEFORE the script body runs (checked, not
+# assumed), so the page can know a turn is in flight before it decides what to
+# draw.
+pending_q = st.session_state.get("pending")
+inline_q = st.session_state.get("ask_first")
+in_flight = bool(pending_q or inline_q)
+
+typed = None
+if thread["messages"]:
+    typed = st.chat_input("Ask a follow-up…", key="ask_more")
+elif in_flight:
+    # The hero steps aside and this turn owns the page. No input is drawn while
+    # an answer is being written, which is also what every chat app does.
+    typed = inline_q
+else:
     st.html("<div style='height:6vh'></div>")
-    left, mid, right = st.columns([1, 8, 1])
+    _, mid, _ = st.columns([1, 8, 1])
     with mid:
         st.html(
             f"<div style='text-align:center;margin:0 0 1rem'>"
@@ -625,7 +644,7 @@ if not thread["messages"]:
             f"Ask in your own words. Most answers land in "
             f"{TYPICAL_SECONDS}.</div></div>")
         with st.container():
-            typed = st.chat_input("Ask anything about the corpus…", key="ask_first")
+            st.chat_input("Ask anything about the corpus…", key="ask_first")
         st.html(f"<div style='color:{MUTED};font-size:.76rem;text-align:center;"
                 f"margin:.9rem 0 .3rem'>or start with one of these — the six the "
                 f"engine was graded on</div>")
@@ -635,8 +654,6 @@ if not thread["messages"]:
                 if col.button(chip, key=f"sugg{q[:18]}"):
                     st.session_state["pending"] = q
                     st.rerun()
-else:
-    typed = st.chat_input("Ask a follow-up…", key="ask_more")
 
 question = typed or st.session_state.pop("pending", None)
 
@@ -645,12 +662,18 @@ if question:
     reject = A.screen(question)                  # EC-CHAT-7, before any cost
     blocked = A.quota_blocked()                  # EC-OPS-3
     if reject or blocked:
-        with st.chat_message("user", avatar=AVATAR["user"]):
-            st.html(QUESTION_MARK)
-            st.markdown(question)
-        with st.chat_message("assistant", avatar=AVATAR["assistant"]):
-            st.info(reject or blocked)
-        st.stop()
+        # A refusal is a turn like any other and belongs in the thread. It used
+        # to be drawn and then forgotten: the next rerun found an empty thread,
+        # put the hero back, and the reader's question and the reason it was
+        # declined both vanished — which reads as the page having crashed.
+        thread["messages"].append({"role": "user", "content": question})
+        thread["messages"].append({"role": "assistant",
+                                   "content": str(reject or blocked),
+                                   "restated": "", "refs": [], "problems": [],
+                                   "foot": ""})
+        if thread["title"] == "New chat":
+            thread["title"] = _title_from(question)
+        st.rerun()
 
     thread["messages"].append({"role": "user", "content": question})
     if thread["title"] == "New chat":

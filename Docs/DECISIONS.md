@@ -1918,6 +1918,74 @@ $0.02; the full sweep about $1.30. Neither was spent without asking.
 
 ---
 
+## The Ask AI flow, driven rather than reasoned about (2026-08-23)
+
+> *"Check the answers yourself. The UX flow is broken."*
+
+He was right on both counts, and the two faults were different in kind.
+
+### The flow: the first exchange happened underneath the hero
+
+`thread["messages"]` is still empty on the run that answers the FIRST question —
+the question is appended further down the script — so the naive test drew the
+centred *"What can I help you with?"*, the input and the six chips **above** the
+exchange. The first answer a new reader ever sees arrived below an invitation to
+ask something.
+
+Fixed by knowing a turn is in flight before deciding what to draw. A submitted
+`st.chat_input` publishes its value into `session_state[key]` **before the
+script body runs** — checked in a throwaway app, not assumed — so the page reads
+`pending` and `ask_first` at the top, skips the hero, and lets the turn own the
+page. No input is drawn while an answer is being written, which is what every
+chat app does.
+
+**A refusal was also being drawn and then forgotten.** It rendered, called
+`st.stop()`, and never entered the thread — so the next rerun found an empty
+thread, put the hero back, and both the question and the reason it was declined
+vanished. That reads as a crash. Refusals are now stored as ordinary turns.
+
+### The answers: the contract I had just written was producing the warning
+
+Four live answers, run and read rather than reasoned about. The first one
+exposed a defect **introduced by the previous session's contract change**: the
+new five-part shape opens with a one-line verdict, and a verdict standing alone
+with no citation is exactly what `check_uncited` is built to catch. So a
+well-formed answer showed *"One claim above could not be traced to its
+evidence — uncited claim: Reviews and real-photos, then price checks."* A
+scary warning, on a correct answer, caused by a formatting instruction. The
+contract now requires the opening verdict to carry the citation of the row it
+rests on; it renders as a superscript, so the line keeps its punch.
+
+The second run exposed the other half: the model read the five-part shape as a
+**template to label**, and printed "Numbers:" in front of a sentence. The shape
+is the order of ideas; the no-standing-headings rule now says so and names the
+labels it forbids.
+
+After both fixes, three consecutive answers verified clean with no problems at
+all — percentages (20% (207 of 1,018 records)), one verbatim quote, a caveat
+citing two method flags, and the closing invitation in italics.
+
+### Measured, not estimated
+
+| | |
+|---|---|
+| plan + retrieve + gate | 11.9–12.9s |
+| first token | 11.0–14.2s |
+| total | **12.0–19.0s** |
+| cost per answer | **$0.016–$0.019** |
+
+The page's stated "about 15 seconds" is inside that range. Spent on this
+checking: about **$0.09**, on Arvind's instruction to check the answers.
+
+**One thing not explained.** The very first UI attempt sat on
+*"Reading your question and pulling the evidence"* for minutes with no outbound
+connection from the process and no error in the log; a reload and a second
+question completed normally in 19s, and it has not recurred in any run since.
+Recorded rather than explained — if it comes back, the thing to check first is
+whether the browser session had dropped its websocket while the script ran.
+
+---
+
 ## Explicitly rejected
 
 Recorded so they don't quietly reappear as "optimisations":
