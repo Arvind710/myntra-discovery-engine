@@ -1643,6 +1643,85 @@ is a defence, not the finding.
 
 ---
 
+## Part 2 and part 3 of Insights, rewritten for someone who has never seen them (2026-08-23)
+
+Same reading, two more corrections — both about a page explaining its
+machinery instead of its argument.
+
+### The provenance paragraph came straight back out
+
+The note recording that `segment_fit` had been the sixth component was added in
+the morning and removed in the afternoon: *"it just makes the page clunky."*
+Correct. It is history, not argument — a first-time reader does not need to know
+what the score used to be, and the paragraph was crowding out what they DO need.
+It survives in `story.explain("segment_fit")` (the slider vocabulary), in
+architecture.md §7.2 and in this log. **A change worth recording is not
+automatically a change worth publishing on the page it changed.**
+
+### Part 2 now states the job before the mechanism
+
+> *"This part isn't able to show the core idea — that we wanted to narrow down
+> to a single barrier with the highest opportunity, so we judged each barrier on
+> 5 weights and ranked them. A new person wouldn't know what the sliders
+> represent, that they can actually change them to see how the rank changes."*
+
+The section opened on the five components and never said why anyone was
+scoring anything. It now opens with the narrowing: *the project can build for
+**one** barrier, 14 have enough evidence to be ranked, so every one is asked the
+same five questions and scores 0 to 1 on each.* The slider block is retitled
+**"The five weights — how much each question counts"** and says what they are
+(*the judgement call, yours to change*), why they start equal (*not because
+equal is right, but because any other start is an assertion this evidence
+cannot support*), what happens when one moves (*bars re-order, slices re-scale,
+table follows, nothing is recounted*), and what they are for (*if this ranking
+held only at the numbers we picked, you should be able to break it in seconds*).
+The chart caption now says the longest bar IS the answer, length says which
+wins, colour says what it won on.
+
+### Part 3 was promising certainty it does not have
+
+> *"When a new person reads 'how sure are we' and then looks at the 100% score,
+> he is not going to believe it — nothing in life is that sure."*
+
+The strongest objection anyone has made to this page, and it is about framing
+rather than arithmetic. "How sure are we?" above a green **100.0%** reads as
+*we are certain*, which is not what the Monte Carlo tests and not a claim this
+corpus could support — so a reader who disbelieves it is reasoning correctly,
+and then discounts everything else on the page too.
+
+Four changes:
+
+1. **The heading names the one question the test answers** — *"Does the answer
+   depend on the weights we chose?"* — and the sub-line concedes the objection
+   first: five sliders are an admission that the weights are a judgement call.
+2. **"Reweighting" is defined before it is used.** *One re-run of the ranking
+   with a different set of weights; the computer picked 1,000 at random, each
+   weight nudged up to ±30% from equal, and re-sorted all 14 barriers each time
+   — a thousand versions of the reader who disagrees with us.*
+3. **The number is a count, not a percentage.** "1,000 of 1,000" is a fact about
+   an experiment a reader can picture; "100.0%" is a certainty claim about the
+   world. The percentage stays in the caption. Same change on the chain strip.
+4. **A "what this number is not" callout sits between the number and the
+   chart**: not a probability the finding is correct, not a confidence level. It
+   says nothing about whether the labels are right, whether the corpus
+   represents people who never post, or whether words match behaviour — *two of
+   those are recorded as failing their thresholds.* One objection ruled out, not
+   all of them.
+
+### And a claim that did not survive checking
+
+The verdict said the winner was *"top or near-top on every one of the other four
+components."* Written in the six-component era and false by 2026-08-23: C2 is
+1st on prevalence, 2nd on evidence strength, 3rd on intensity and **9th** on how
+often intent survives. Both verdicts now compute what they claim — *"scores 0.70
+or better on four of the five, weakest is how hard people work around it at
+0.56"*, and *"leads the runner-up by 0.06 of a possible 1.00, and nudging five
+weights by ±30% cannot close a gap that size."* **When a component leaves a
+score, every sentence that summarised the old score is suspect — including the
+flattering ones.**
+
+---
+
 ## Explicitly rejected
 
 Recorded so they don't quietly reappear as "optimisations":

@@ -58,7 +58,7 @@ PAGES: list[tuple[str, str, str, str, list[tuple[str, str]]]] = [
     ("insights.py", "Insights", "💡", "insights", [
         ("who-its-about", "Who this is about"),
         ("what-to-solve", "What to solve first"),
-        ("how-sure", "How sure are we?"),
+        ("how-sure", "Does it depend on the weights?"),
         ("who-to-build-for", "Who to build for"),
         ("prove-us-wrong", "What would prove us wrong"),
         ("found-on-its-own", "What it found on its own"),

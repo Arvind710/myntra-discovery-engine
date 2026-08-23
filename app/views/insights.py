@@ -173,9 +173,11 @@ CHAIN = [
      f"{n_removed} were never a conversion problem", "#0072B2"),
     (f"One barrier leads:<br><b>“{S.voice(lead_code)}”</b>" if lead_code else "One barrier leads",
      "on a score made of five visible parts", ACCENT),
+    # A count rather than a percentage, matching part 3: "1,000 of 1,000" is a
+    # fact about an experiment; "100.0%" reads as a claim to certainty.
     ("It survives<br><b>a thousand reweightings</b>",
-     (f"first place in {top_hold:.1%} of {n_draws:,} draws" if top_hold is not None
-      else "tested, not asserted"), OK),
+     (f"first in {round(top_hold * n_draws):,} of {n_draws:,} of them"
+      if top_hold is not None else "tested, not asserted"), OK),
     (f"Build for<br><b>{winner.iloc[0]['segment_name']}</b>" if not winner.empty
      else "Build for one group",
      (f"{int(winner.iloc[0]['n']):,} people, {float(winner.iloc[0]['share']):.0%} of the "
@@ -248,30 +250,33 @@ verdict(f"Everything below is scored over <b>{n_addr:,} people</b>, not {n_corpu
 
 
 # ============================================================== PART 2
+# The provenance of the five components — that there were six, and why one was
+# dropped as circular — stood here as a paragraph and made the page clunky
+# without teaching a first-time reader anything they needed. It lives in
+# `story.explain("segment_fit")`, DECISIONS.md and architecture.md §7.2 instead.
+# What a reader DOES need here is the shape of the argument: many barriers, one
+# to build for, so every barrier gets asked the same five questions.
+n_ranked = int(((opp["excluded"] == 0) & (opp["rank"].notna())).sum())
+
 section(2, "What to solve first",
-        "Five things decide whether a barrier is worth attacking: how often it comes "
-        "up, how hard people work around it, whether the intent survives it, whether "
-        "it can be fixed without a discount, and how well-evidenced it is. Every bar "
-        "below is those five stacked — so the bar says which wins, and the colours "
-        "say why.", slug="what-to-solve")
+        f"The project can build for <b>one</b> barrier, and {n_ranked} of them have "
+        f"enough evidence to be ranked at all. So every one is asked the same five "
+        f"questions, and scores 0 to 1 on each: <b>how often it comes up</b>, "
+        f"<b>how hard people work around it</b>, <b>whether the intent survives it</b>, "
+        f"<b>whether it can be fixed without a discount</b>, and <b>how well-evidenced "
+        f"it is</b>. Add the five together and the barriers sort themselves.",
+        slug="what-to-solve")
 
-heading("Move the weights. The ranking should not need your agreement to survive.",
-        top=".2rem")
-note("Nothing is recounted when a slider moves — the stored components are "
-     "re-weighted. Both the order and the colour slices below respond.")
-
-# A sixth slider stood here until 2026-08-23. Saying so is not housekeeping: a
-# score that quietly loses a component between one reading and the next is
-# exactly the kind of thing this app asks its reader to be suspicious of.
-note("There were six until 2026-08-23. The sixth — <i>how specific the barrier is "
-     "to the target group</i> — was <b>dropped as circular</b>: the groups are "
-     "defined by which doubts people have, so a doubt concentrates in the groups "
-     "that have doubts by construction rather than by evidence, and scoring it that "
-     "way is an argument with itself. It is still measured and still in the "
-     "database; it is no longer part of the ranking. Dropping it left the winner "
-     "unchanged and ahead by more, moved price up two places, and moved <i>“I need "
-     "to check with my partner”</i> — whose fit score was the maximum, for "
-     "definitional reasons — down two.")
+heading("The five weights — how much each question counts", top=".2rem")
+note("<b>This is the part that is a judgement call, so it is yours to change.</b> "
+     "Each slider sets how heavily one of the five questions counts. They start "
+     "<b>equal</b> — not because equal is right, but because any other starting point "
+     "would be an assertion this evidence cannot support. Move one and everything "
+     "below re-sorts as you drag: the bars re-order, the slices re-scale, the table "
+     "follows. Nothing is recounted — the five scores are already stored, and the "
+     "sliders only change how much each one counts. <b>If this ranking held only at "
+     "the numbers we happened to pick, you should be able to break it in a few "
+     "seconds</b> — that is what they are for.")
 
 wcols = st.columns(3)
 weights = {}
@@ -299,9 +304,12 @@ st.plotly_chart(
                         {c: COMPONENT_LABEL[c] for c in COMPONENTS},
                         title="", height=440, weights=weights),
     width="stretch")
-note("Bar length is the score at the weights you have set; each colour is one "
-     "component's contribution to it. Barriers under 30 records are scored but never "
-     "ranked — a handful of comments cannot settle which problem is bigger.")
+note("<b>The longest bar is the answer</b> — bar length is the score at the weights "
+     "you have set, and each coloured slice is how much one of the five questions "
+     "contributed to it. So the length says <i>which barrier wins</i> and the colours "
+     "say <i>what it won on</i>. Only the top nine are drawn; the full table is under "
+     "the chart. Barriers under 30 records are scored but never ranked — a handful of "
+     "comments cannot settle which problem is bigger.")
 
 # Robust to the WEIGHTS and robust to the LABELLING are different claims, and
 # the winner is only one of them. Both facts were already in the app, three tabs
@@ -322,6 +330,11 @@ if len(ranked):
 # The numbers in this callout are read from the stored components rather than
 # asserted: an earlier draft said price scored "near zero" on solvability when
 # it actually scores 0.50, which the chart directly above would have contradicted.
+# Small counts read as words in a sentence and as digits in a table. These are
+# sentences.
+_WORD = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five"}
+
+
 def _ordinal(i: int) -> str:
     return f"{i}{'th' if 11 <= i % 100 <= 13 else {1: 'st', 2: 'nd', 3: 'rd'}.get(i % 10, 'th')}"
 
@@ -368,38 +381,72 @@ with st.expander("The same ranking as numbers, with every component"):
                      for c in ["score"] + [COMPONENT_LABEL[c] for c in COMPONENTS]})
 
 # "the only one that is large AND fixable" was overclaiming: C1 is also large
-# and also scores 1.0 on solvability. It wins on the full six, not on two.
-verdict(f"The barrier to solve first is <b>“{S.voice(lead_code)}”</b> — the biggest "
-        f"single barrier in the corpus at {int(lead_row['n'].iloc[0]):,} records, "
-        f"fixable without touching the price, and top or near-top on every one of the "
-        f"other four components." if lead_code else "", ACCENT)
+# and also scores 1.0 on solvability. It wins on the whole five, not on two.
+if lead_code and not lead_row.empty:
+    lr = lead_row.iloc[0]
+    strong = [c for c in COMPONENTS if float(lr[c]) >= 0.70]
+    weakest = min(COMPONENTS, key=lambda c: float(lr[c]))
+    verdict(f"The barrier to solve first is <b>“{S.voice(lead_code)}”</b> — the "
+            f"biggest single barrier in the corpus at {int(lr['n']):,} records, "
+            f"fixable without touching the price, and scoring <b>0.70 or better on "
+            f"{_WORD.get(len(strong), len(strong))} of the five</b> questions. Its "
+            f"weakest is "
+            f"<i>{COMPONENT_LABEL[weakest].lower()}</i> at "
+            f"{float(lr[weakest]):.2f}, which is the honest soft spot in the case "
+            f"for it.", ACCENT)
 
 
 # ============================================================== PART 3
-section(3, "How sure are we?",
-        "A ranking asserted once is worth very little. So the weights were perturbed "
-        "a thousand times — every component nudged by up to ±30% — and the ranking was "
-        "recomputed each time. The bars below are where each barrier LANDED across all "
-        "of those runs — the band each one stayed inside 90% of the time.", OK, slug="how-sure")
+section(3, "Does the answer depend on the weights we chose?",
+        "You have just been handed five sliders, which is an admission: <b>the weights "
+        "are a judgement call, and someone else would set them differently.</b> So the "
+        "obvious objection is that this ranking is really just our opinion wearing a "
+        "score. The test below is that objection, run a thousand times.",
+        OK, slug="how-sure")
+
+note("<b>A reweighting is one re-run of the ranking with a different set of "
+     "weights.</b> The computer picked 1,000 of them at random — every weight nudged "
+     "up or down by as much as 30% from equal, independently — and re-sorted all "
+     f"{n_ranked} barriers each time. Same records, same scores, different emphasis: "
+     "a thousand versions of the reader who disagrees with us. Then it recorded where "
+     "each barrier landed.")
 
 if sens.empty:
     st.info("Sensitivity not computed.")
 else:
     top = sens.iloc[0]
+    n_first = round(float(top["top_share"]) * int(top["n_draws"]))
     st.html(
-        f"<div style='display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 1rem'>"
+        f"<div style='display:flex;flex-wrap:wrap;gap:.5rem;margin:.4rem 0 .5rem'>"
         f"<div style='flex:1;min-width:230px;border:1px solid {HAIR};border-radius:7px;"
         f"padding:.75rem .9rem'>"
+        # A count, not only a percentage: "1,000 of the 1,000" is a fact about
+        # an experiment a reader can picture, where "100.0%" reads as a
+        # certainty claim about the world and is rightly disbelieved.
         f"<div style='font-size:2rem;font-weight:750;line-height:1;color:{OK}'>"
-        f"{float(top['top_share']):.1%}</div>"
-        f"<div style='font-size:.88rem;margin-top:.25rem'>of "
-        f"{int(top['n_draws']):,} reweightings still put "
-        f"<b>“{S.voice(str(top['code']))}”</b> first</div></div>"
+        f"{n_first:,} of {int(top['n_draws']):,}</div>"
+        f"<div style='font-size:.88rem;margin-top:.25rem'>reweightings still put "
+        f"<b>“{S.voice(str(top['code']))}”</b> first "
+        f"({float(top['top_share']):.1%})</div></div>"
         f"<div style='flex:1;min-width:230px;border:1px solid {HAIR};border-radius:7px;"
         f"padding:.75rem .9rem'>"
         f"<div style='font-size:2rem;font-weight:750;line-height:1'>±30%</div>"
         f"<div style='font-size:.88rem;margin-top:.25rem'>how far every weight was "
         f"pushed, in both directions, on each of those draws</div></div></div>")
+
+    # Written because the number is high enough to read as a promise. A reader
+    # who takes "100%" as "we are certain" will disbelieve the whole page, and
+    # they would be right to — the claim is much narrower than that.
+    st.warning(
+        f"**What this number is not.** It is not a probability that the finding is "
+        f"correct, and it is not a confidence level. It answers one narrow question — "
+        f"*would a different weighting have given a different winner?* — and the "
+        f"answer is no. It says **nothing** about whether the labels underneath are "
+        f"right, whether the corpus represents shoppers who never post, or whether "
+        f"what people write matches what they do. Two of those are recorded as "
+        f"**failing** their thresholds, on this page and on Analysis. A high number "
+        f"here means one honest objection has been ruled out, not that there are none "
+        f"left.", icon="🔍")
 
     d = sens.copy()
     d["label"] = d["code"].map(S.chart_label)
@@ -442,9 +489,19 @@ else:
          "take, and most of this ranking has it.")
 
     if float(top["top_share"]) >= 0.75:
-        verdict("The order is not an artefact of the weights we happened to choose. "
-                "It survives essentially any reasonable disagreement about them — "
-                "which is a far stronger claim than a single asserted ranking.", OK)
+        # The margin is READ off the two stored scores rather than described, so
+        # this sentence cannot drift from the table it is explaining.
+        by_score = opp[opp["rank"].notna()].sort_values("rank")
+        margin = (float(by_score.iloc[0]["score"]) - float(by_score.iloc[1]["score"])
+                  if len(by_score) > 1 else 0.0)
+        verdict(f"<b>The order is not an artefact of the weights we chose.</b> It holds "
+                f"under essentially any reasonable disagreement about emphasis. The "
+                f"reason the number is this high and not merely comfortable: "
+                f"<b>“{S.voice(str(top['code']))}”</b> leads the runner-up by "
+                f"<b>{margin:.2f}</b> of a possible 1.00, and nudging five weights by "
+                f"±30% cannot close a gap that size. A result nearer <b>60%</b> would "
+                f"have meant the top two cannot be separated on this evidence, and "
+                f"would have been reported as a tie.", OK)
     else:
         verdict("The top two cannot be separated on this evidence. The honest headline "
                 "is a tie, and the interviews are the tiebreak rather than a "
@@ -560,8 +617,9 @@ else:
                 "Confidence-phase code, so those codes cannot appear in three of the six "
                 "groups at all. Part of what you are seeing is the derivation rule "
                 "rather than a measurement. **The barrier ranking does not rest on it "
-                "at all** — this is precisely why it was taken out of the opportunity "
-                "score in part 2, rather than left in with a warning attached.",
+                "at all** — how characteristic a barrier is of this group is measured "
+                "and stored, and deliberately kept out of the five-part score for "
+                "exactly this reason.",
                 icon="🔁")
 
     st.warning(
