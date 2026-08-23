@@ -236,7 +236,7 @@ def test_a_stored_chat_turn_renders_without_a_paid_call(at_repo_root):
                   "source": "reddit", "url": "https://example.com/x",
                   "codes": "Collector", "quote": "i just save stuff i like"},
              ],
-             "problems": ["missing section: a stated limitation"],
+             "problems": ["unsupported number: 42"],
              "foot": "21s · $0.028 · 88 analysis rows and 7 records read"},
         ]}}
     at.session_state["order"] = ["t1"]
@@ -252,3 +252,46 @@ def test_a_stored_chat_turn_renders_without_a_paid_call(at_repo_root):
     assert at.warning, "the verification flag did not render"
     assert any("$0.028" in c.value for c in at.caption), \
         "the per-answer cost footer did not render"
+
+
+@pytest.mark.parametrize(
+    "problem,expect_warning",
+    [("unsupported number: 42 appears in no cited row", True),
+     ("unverifiable quote: “i never said this”", True),
+     ("missing section: a stated limitation — cite a registered method flag", False)],
+    ids=["number", "quote", "missing-caveat"])
+def test_only_evidence_failures_are_shown_to_the_reader(at_repo_root, problem,
+                                                       expect_warning):
+    """A number that no row supports and a caveat written in the wrong shape are
+    not the same kind of failure, and the page must not present them as one.
+
+    The first says the answer may be WRONG and belongs on screen. The second
+    says the answer did not carry its caveat in the form the contract asks for
+    — a defect in the writing, with the evidence untouched — and showing it
+    under a red heading taught first-time readers to distrust answers that were
+    fine. It is handled instead: the app appends the standing caveat in its own
+    words. Both are still recorded on the turn and still counted by the eval
+    suite; only what reaches the screen changed.
+    """
+    from streamlit.testing.v1 import AppTest
+
+    at = AppTest.from_file(str(ROOT / ENTRYPOINT), default_timeout=180)
+    at.switch_page("views/ask.py")
+    at.session_state["threads"] = {"t1": {
+        "id": "t1", "title": "q",
+        "messages": [
+            {"role": "user", "content": "why?"},
+            {"role": "assistant", "content": "Because.", "restated": "why?",
+             "refs": [], "problems": [problem], "foot": "9s"},
+        ]}}
+    at.session_state["order"] = ["t1"]
+    at.session_state["active"] = "t1"
+    at.run()
+
+    assert not at.exception, at.exception[0].value
+    if expect_warning:
+        assert at.warning, f"an evidence failure must be shown: {problem}"
+    else:
+        assert not at.warning, (
+            "a presentation-only failure must not be shown as a verification "
+            f"warning: {problem}")

@@ -1835,6 +1835,89 @@ warning still sits directly beneath the four cards.
 
 ---
 
+## Ask AI, second pass — the page a newcomer meets (2026-08-23)
+
+Six corrections from watching someone use it cold. Four are shipped and
+verified; two are prompt-level and **unverified against a live answer**, which
+is stated at the end rather than glossed.
+
+### The empty state is now the shape everyone already knows
+
+A centred **"What can I help you with?"**, the input directly beneath it, and
+six one-line prompts under that in small type. `st.chat_input` pins itself to
+the bottom of the window at page level and renders **inline** inside a
+container — checked in the DOM, not assumed — so the same widget is the
+centrepiece on an empty thread and the ordinary bottom bar once a conversation
+exists. The six prompts keep the graded questions underneath but show a short
+chip: *"Fit or price — which matters more?"* sends the full canonical wording.
+
+### The wait says how long it will be
+
+> *"An estimated time should be displayed so that the new person doesn't
+> mistake it as broken."*
+
+The measured path is **~5s planning and retrieval, then the first token about
+9s later** (`analyst.py`, 2026-08-23), so the page now names the stage it is in
+and states the typical total — *"Reading your question and pulling the evidence
+· usually about 15 seconds"* — then switches to *"Writing the answer…"* and
+finally *"Answered in 14s"*. The honest note on **making it faster**: both the
+planner and the synthesis already run at `minimal` reasoning effort, which is
+where the last big cut came from (40s → 16s). What is left is model choice, and
+gpt-5-mini was measured as structurally correct but flat. That trade is
+Arvind's to make, not one to slip in.
+
+### Two faces, two sides
+
+Question left, narrow, with a person's avatar; answer right, wide, with the
+engine's 🔎. You can see whose turn it is without reading a word, which is what
+he meant by *"the AI face and user face gave a feeling of natural
+human-to-human conversation."*
+
+### The verification warning now distinguishes two different failures
+
+> *"If any answer comes with 'Some of this could not be fully verified …
+> missing section: a stated limitation' — the new person might mistake it for a
+> wrong answer."*
+
+He is right, and the fix is not to stop checking. The verifier makes two kinds
+of finding that were being presented identically:
+
+| finding | what it means | what the reader sees now |
+|---|---|---|
+| unsupported number, unverifiable quote, citation not retrieved, uncited claim, funnel phrasing | the answer **may be wrong** | the warning, unchanged |
+| *missing section: a stated limitation* | the answer did not carry its caveat **in the contracted form** — the evidence is untouched | no warning; the app appends the standing caveat in its own words |
+
+Both are still recorded on the turn and still counted by the eval suite. Only
+what reaches the screen changed, and a new parametrised test pins both halves
+so the distinction cannot quietly collapse back into one.
+
+### The answer contract — conversational, percentages, a shape, and a poke
+
+Unverified against a live answer, because that costs a model call. Changed in
+`analyst.py`:
+
+- **Percentages, not fractions.** A share is stored as `0.203`; the answer
+  writes **20%**, rounded to a whole percent, with the count beside it once —
+  *20% (207 of 1,018 records)*. Checked against the verifier's own arithmetic
+  before shipping: `20/100 = 0.20` matches `round(0.203, 2)` inside tolerance,
+  so a whole percent passes. A computed percentage is still forbidden.
+- **A stated shape**, so every answer is scannable: the answer in one sentence,
+  the number, one verbatim quote, the caveat clause, the closing invitation.
+- **Conversational**, contractions allowed, wit allowed when a finding is
+  genuinely surprising — never at the expense of the person being quoted.
+- **A closing poke**: one italic question under twelve words, on its own line.
+  It has to stay a question — `verify._is_structural` exempts a short question
+  from needing a citation, and a statement there would be an uncited claim.
+- **Cite the flag.** The caveat must cite a METHOD FLAGS row, which is exactly
+  the condition the "missing section" check tests — so the check should fire
+  much less often, and when it does the reader no longer pays for it.
+
+**What is not measured.** The style changes take effect on the next answer and
+have not been run against the 64-question sweep. One question costs about
+$0.02; the full sweep about $1.30. Neither was spent without asking.
+
+---
+
 ## Explicitly rejected
 
 Recorded so they don't quietly reappear as "optimisations":

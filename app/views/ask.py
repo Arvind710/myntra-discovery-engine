@@ -37,6 +37,30 @@ The restatement line. AR-6 exists because a misread question answered
 confidently is the worst failure this system can produce — nothing about the
 output looks wrong. It is one muted line above the answer rather than a heading,
 but it is still the first thing on screen.
+
+THE SECOND PASS, 2026-08-23 — WHAT A FIRST-TIME READER SEES
+-----------------------------------------------------------
+Four changes, all from watching someone meet this page for the first time.
+
+1. **The empty state is the shape everyone already knows.** A centred *What can
+   I help you with?*, the input directly under it, and six one-line prompts
+   below that. `st.chat_input` pins itself to the window bottom at page level
+   and renders inline inside a container, so the same widget is the centrepiece
+   here and the ordinary bottom bar once a conversation exists.
+2. **The wait says how long it will be.** Roughly five seconds of planning and
+   retrieval pass before the first token, and unexplained silence is what a
+   newcomer reads as a broken page. The status names the stage it is in and
+   states the typical total up front.
+3. **Two faces, two sides.** The question sits left and narrow with a person's
+   avatar; the answer sits right and wide with the engine's. You can see whose
+   turn it is without reading a word.
+4. **Only evidence failures reach the screen.** The verifier's finding that an
+   answer did not carry its caveat in the contracted form is a defect in the
+   WRITING, not in the evidence — showing it under a red heading taught readers
+   to distrust answers that were fine. The app now appends the standing caveat
+   itself and keeps the miss in the record. A number or a quote that cannot be
+   traced still gets the warning, because that one means the answer may be
+   wrong.
 """
 
 import html
@@ -73,16 +97,20 @@ CSS = f"""
   margin: .55rem 0 .9rem;
   background: rgba(128,128,128,.045);
 }}
-/* the question: a quiet accented line, not a card competing with the answer */
+/* Two people talking: the question sits left and short, the answer sits right
+   and wide, and both keep a face. The offset is what makes a transcript
+   readable at a glance — you can see whose turn it is without reading a word. */
 [data-testid="stChatMessage"]:has(.ask-q) {{
   background: transparent;
-  border: none;
-  border-left: 3px solid {ACCENT};
-  border-radius: 0;
-  padding: .1rem 0 .1rem .9rem;
-  margin: 1.6rem 0 .1rem;
+  border: 1px solid {HAIR};
+  border-radius: 14px 14px 14px 4px;
+  padding: .6rem .95rem;
+  margin: 1.5rem 22% .2rem 0;
 }}
-[data-testid="stChatMessage"]:has(.ask-q) > div:first-child {{ display: none; }}
+[data-testid="stChatMessage"]:has(.ask-a) {{
+  border-radius: 14px 14px 4px 14px;
+  margin: .5rem 0 1.1rem 8%;
+}}
 /* The marker element is empty but still a flex item, so the block gap pushed
    the question a line below its own accent rule. Closing the gap fixes the
    alignment; removing the element entirely collapses the message box instead,
@@ -98,18 +126,24 @@ CSS = f"""
   margin-bottom: 0;
 }}
 [data-testid="stChatMessage"]:has(.ask-q) p {{
-  font-size: 1.06rem; font-weight: 650; line-height: 1.45; margin-bottom: 0;
+  font-size: 1.02rem; font-weight: 620; line-height: 1.45; margin-bottom: 0;
 }}
-/* suggestions read as cards you pick, not as controls you operate */
+/* the closing invitation the contract asks for, set apart from the answer */
+[data-testid="stChatMessage"]:has(.ask-a) p:last-child em {{
+  color: {ACCENT}; font-style: normal; font-weight: 600;
+}}
+/* Suggestions sit UNDER the input on the empty state, so they are quiet
+   prompts rather than the main event: small, pill-shaped, one line each. */
 .stButton button {{
   text-align: left;
   justify-content: flex-start;
   white-space: normal;
-  line-height: 1.4;
-  min-height: 3.6rem;
-  padding: .7rem .9rem;
-  border-radius: 11px;
+  line-height: 1.35;
+  min-height: 0;
+  padding: .42rem .8rem;
+  border-radius: 999px;
   border: 1px solid {HAIR};
+  font-size: .84rem;
   font-weight: 500;
   transition: border-color .13s ease, transform .13s ease;
 }}
@@ -135,18 +169,30 @@ CSS = f"""
   border-radius: 8px;
   transform: none;
 }}
+/* chips size to their text and sit centred under the input; the sidebar's
+   buttons are navigation and stay full width */
 [data-testid="stChatInput"] {{ border-radius: 12px; }}
+.stButton {{ display: flex; justify-content: center; }}
+[data-testid="stSidebar"] .stButton {{ display: block; }}
 </style>
 """
 
 # The canonical ten (FR-4.4), in the reader's words rather than the codebook's.
+# (chip, question): the chip is what fits under an input box, the question is
+# the one the engine was actually graded on and the one that gets sent.
 SUGGESTED = [
-    "What stops people from buying the things they have saved?",
-    "How much does fit and size uncertainty matter compared with price?",
-    "Are people who wishlist actually intending to buy, or just bookmarking?",
-    "What do people go looking for outside the app before they buy?",
-    "Do different kinds of shoppers get stuck in different ways?",
-    "What should we build first, and what would prove it wrong?",
+    ("What stops people buying?",
+     "What stops people from buying the things they have saved?"),
+    ("Fit or price — which matters more?",
+     "How much does fit and size uncertainty matter compared with price?"),
+    ("Do savers actually mean to buy?",
+     "Are people who wishlist actually intending to buy, or just bookmarking?"),
+    ("Where do they go to check?",
+     "What do people go looking for outside the app before they buy?"),
+    ("Who gets stuck, and how?",
+     "Do different kinds of shoppers get stuck in different ways?"),
+    ("What should we build first?",
+     "What should we build first, and what would prove it wrong?"),
 ]
 
 # Human names for the tables a citation can point at, so a reference reads as
@@ -182,12 +228,65 @@ _PARTIAL_CITE = re.compile(r"\[\[[^\]]*$")
 # The engine gets the same face it wears in the nav; the reader keeps
 # Streamlit's default. An avatar is the cheapest way to tell two voices apart
 # on a long page, and it survives any theme.
-AVATAR = {"user": None, "assistant": "🔎"}
+AVATAR = {"user": "🙋", "assistant": "🔎"}
 
 # Zero-height, invisible, and the only thing the stylesheet needs in order to
 # tell a question from an answer. See the note above CSS for why this is not
 # done with Streamlit's own class names.
 QUESTION_MARK = "<span class='ask-q' style='display:none'></span>"
+ANSWER_MARK = "<span class='ask-a' style='display:none'></span>"
+
+# The typical wait, from the timings recorded in `analyst.py`: the planner runs
+# about 5s and the answer starts arriving about 9s after that. A number here is
+# the difference between "it is working" and "it is broken" for someone who has
+# never used this page.
+TYPICAL_SECONDS = "about 15 seconds"
+
+# Shown in place of the contract's own caveat clause when the model omits it.
+# The app's own words, never the model's, and deliberately the narrowest true
+# statement — the standing caveat that binds every number this page can produce.
+CAVEAT_LINE = (
+    "<div style='color:#8a8a8a;font-size:.82rem;line-height:1.5;"
+    "border-left:2px solid rgba(128,128,128,.28);padding-left:.6rem;"
+    "margin:.6rem 0 .2rem'>Read this as a share of what people <i>said</i> in "
+    "public — never as a drop-off or conversion rate.</div>")
+
+VERIFY_WARNING = (
+    "**One claim above could not be traced to its evidence.** Every number is "
+    "checked against the rows the engine retrieved and every quote against the "
+    "records it read. These did not match, so they are flagged here rather than "
+    "quietly removed — treat them as unverified, and the rest of the answer on "
+    "its own merits."
+)
+
+# What the reader is shown when a check fails, and what is kept off the screen.
+#
+# The verifier makes two very different kinds of finding. One says a NUMBER or a
+# QUOTE in the answer is not supported by the evidence retrieved — that is a
+# reason to distrust the answer, and it must be on screen. The other says the
+# answer did not carry its caveat in the form the contract asks for. That is a
+# defect in the WRITING, not in the evidence, and showing it under a red
+# heading taught first-time readers to distrust an answer that was fine.
+# Arvind: *"the new person might mistake it for a wrong answer."*
+#
+# So the presentation miss is handled rather than announced: the standing
+# caveat is appended in the app's own words, deterministically, and the miss is
+# still recorded in the turn and still counted by the eval suite.
+EVIDENCE_PROBLEMS = (
+    "unsupported number", "unverifiable quote", "citation not retrieved",
+    "uncited claim", "missing evidence type", "out-of-scope claim",
+    "share stated as a funnel measure",
+)
+
+
+def evidence_problems(problems: list[str] | None) -> list[str]:
+    """Only the findings that bear on whether the answer can be trusted."""
+    return [p for p in (problems or [])
+            if str(p).split(":")[0].strip() in EVIDENCE_PROBLEMS]
+
+
+def missing_caveat(problems: list[str] | None) -> bool:
+    return any(str(p).startswith("missing section") for p in (problems or []))
 
 
 def number_citations(text: str) -> tuple[str, list[dict]]:
@@ -488,38 +587,57 @@ for msg in thread["messages"]:
             st.html(QUESTION_MARK)
             st.markdown(msg["content"])
             continue
+        st.html(ANSWER_MARK)
         if msg.get("restated"):
             st.html(f"<div style='color:{MUTED};font-size:.78rem;"
                     f"margin-bottom:.4rem'>Understood as: {msg['restated']}</div>")
         st.markdown(msg["content"], unsafe_allow_html=True)
+        if missing_caveat(msg.get("problems")):
+            st.html(CAVEAT_LINE)
         render_references(msg.get("refs") or [])
-        if msg.get("problems"):
-            st.warning(
-                "**Some of this could not be fully verified.** The engine checks "
-                "every number against the rows it retrieved and every quote "
-                "against the records it read; these did not match, and the answer "
-                "is shown anyway rather than silently dropped.\n\n"
-                + "\n".join(f"- {x}" for x in msg["problems"][:5]), icon="⚠️")
+        flagged = evidence_problems(msg.get("problems"))
+        if flagged:
+            st.warning(VERIFY_WARNING + "\n\n"
+                       + "\n".join(f"- {x}" for x in flagged[:5]), icon="⚠️")
         if msg.get("foot"):
             st.caption(msg["foot"])
 
 # --------------------------------------------------- the empty-thread state
+# An empty chat page is the one screen a first-time reader always sees, and it
+# used to be a heading, a paragraph and six wide buttons with the input pinned
+# far below at the bottom of the window. The shape everyone already knows puts
+# the invitation and the box together, in the middle, with quiet prompts under
+# it — so that is the shape.
+#
+# `st.chat_input` pins itself to the bottom of the window at page level and
+# renders INLINE inside a container (checked in the DOM, not assumed), which is
+# what lets the same widget be the centrepiece here and the ordinary bottom bar
+# once a conversation exists.
 if not thread["messages"]:
-    st.html(
-        f"<div style='margin:1.8rem 0 .5rem'>"
-        f"<div style='font-size:1.08rem;font-weight:700'>Start anywhere</div>"
-        f"<div style='color:{MUTED};font-size:.88rem;line-height:1.5;max-width:66ch;"
-        f"margin-top:.15rem'>These six are the questions the engine was graded on, "
-        f"so they are the ones with a known-good answer. Anything else is fair game "
-        f"— and where the corpus cannot answer, it will tell you that rather than "
-        f"improvise.</div></div>")
-    cols = st.columns(2)
-    for i, q in enumerate(SUGGESTED):
-        if cols[i % 2].button(q, key=f"sugg{i}", width="stretch"):
-            st.session_state["pending"] = q
-            st.rerun()
+    st.html("<div style='height:6vh'></div>")
+    left, mid, right = st.columns([1, 8, 1])
+    with mid:
+        st.html(
+            f"<div style='text-align:center;margin:0 0 1rem'>"
+            f"<div style='font-size:1.85rem;font-weight:750;line-height:1.25'>"
+            f"What can I help you with?</div>"
+            f"<div style='color:{MUTED};font-size:.9rem;margin-top:.35rem'>"
+            f"Ask in your own words. Most answers land in "
+            f"{TYPICAL_SECONDS}.</div></div>")
+        with st.container():
+            typed = st.chat_input("Ask anything about the corpus…", key="ask_first")
+        st.html(f"<div style='color:{MUTED};font-size:.76rem;text-align:center;"
+                f"margin:.9rem 0 .3rem'>or start with one of these — the six the "
+                f"engine was graded on</div>")
+        rows = (SUGGESTED[:3], SUGGESTED[3:])
+        for row in rows:
+            for col, (chip, q) in zip(st.columns(len(row)), row):
+                if col.button(chip, key=f"sugg{q[:18]}"):
+                    st.session_state["pending"] = q
+                    st.rerun()
+else:
+    typed = st.chat_input("Ask a follow-up…", key="ask_more")
 
-typed = st.chat_input("Ask about the corpus…")
 question = typed or st.session_state.pop("pending", None)
 
 # ------------------------------------------------------------ a new answer
@@ -560,11 +678,20 @@ if question:
             pending_q = None
 
     with st.chat_message("assistant", avatar=AVATAR["assistant"]):
-        with st.spinner("Reading the question and pulling the evidence…"):
-            answer, stream = A.converse(client, con, question, history=paired)
+        st.html(ANSWER_MARK)
+        # A named stage and a stated expectation, not an anonymous spinner. The
+        # wait is ~5s of planning and retrieval before the first token, and
+        # silence for five seconds is the thing a first-time reader reads as a
+        # broken page. `st.status` keeps the label visible and swaps it as the
+        # work moves on, so the page is always saying what it is doing.
+        stage = st.status(f"Reading your question and pulling the evidence · "
+                          f"usually {TYPICAL_SECONDS} in total", expanded=False)
+        answer, stream = A.converse(client, con, question, history=paired)
         A.record_question()
+        stage.update(label="Writing the answer…", state="running")
 
         if answer.error and stream is None:
+            stage.update(label="Could not reach the model", state="error")
             st.error(f"{answer.error}\n\nNothing was charged for a failed call. "
                      "Try again, or ask a different question.")
             st.stop()
@@ -586,19 +713,19 @@ if question:
                             unsafe_allow_html=True)
         rendered, refs = number_citations(acc)
         holder.markdown(rendered, unsafe_allow_html=True)
+        stage.update(label=f"Answered in {answer.seconds:.0f}s", state="complete")
+        if missing_caveat(answer.report.problems() if answer.report else []):
+            st.html(CAVEAT_LINE)
 
         resolved = resolve_references(refs, answer)
         render_references(resolved)
 
         problems = (answer.report.problems()[:5]
                     if answer.report and not answer.verified else [])
-        if problems:
-            st.warning(
-                "**Some of this could not be fully verified.** The engine checks "
-                "every number against the rows it retrieved and every quote "
-                "against the records it read; these did not match, and the answer "
-                "is shown anyway rather than silently dropped.\n\n"
-                + "\n".join(f"- {x}" for x in problems), icon="⚠️")
+        flagged = evidence_problems(problems)
+        if flagged:
+            st.warning(VERIFY_WARNING + "\n\n"
+                       + "\n".join(f"- {x}" for x in flagged), icon="⚠️")
 
         foot = (f"{answer.seconds:.0f}s · ${answer.cost_usd:.3f} · "
                 f"{len(answer.rows)} analysis rows and {len(answer.records)} "
