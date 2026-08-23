@@ -51,6 +51,93 @@ from lib import db, nav, story as S, verify as V
 
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
+ACCENT = "#0072B2"          # the app's default series colour, Okabe-Ito
+WARN = "#E69F00"
+
+# The page's own look, injected once. Every selector here was checked against
+# the rendered DOM before it was written — `data-testid="stChatMessage"` and
+# `.stButton button` are the two stable hooks; the `st-emotion-cache-*` classes
+# beside them are build hashes and must never be selected on.
+#
+# User turns are told apart from answers by a marker element this page renders
+# INSIDE the message (`.ask-q`), not by Streamlit's internal classes, so a
+# Streamlit upgrade can rename its own classes without silently swapping the
+# two styles. If `:has()` is unavailable the messages simply all take the
+# answer shape, which is a plainer page rather than a broken one.
+CSS = f"""
+<style>
+[data-testid="stChatMessage"] {{
+  border: 1px solid {HAIR};
+  border-radius: 14px;
+  padding: .9rem 1.1rem;
+  margin: .55rem 0 .9rem;
+  background: rgba(128,128,128,.045);
+}}
+/* the question: a quiet accented line, not a card competing with the answer */
+[data-testid="stChatMessage"]:has(.ask-q) {{
+  background: transparent;
+  border: none;
+  border-left: 3px solid {ACCENT};
+  border-radius: 0;
+  padding: .1rem 0 .1rem .9rem;
+  margin: 1.6rem 0 .1rem;
+}}
+[data-testid="stChatMessage"]:has(.ask-q) > div:first-child {{ display: none; }}
+/* The marker element is empty but still a flex item, so the block gap pushed
+   the question a line below its own accent rule. Closing the gap fixes the
+   alignment; removing the element entirely collapses the message box instead,
+   which is worse. */
+[data-testid="stChatMessage"]:has(.ask-q) [data-testid="stVerticalBlock"] {{
+  gap: 0;
+}}
+/* Streamlit trims trailing space inside a chat message with a -1rem margin on
+   the markdown container. That is invisible under its own 1rem padding and
+   eats the bottom of any tighter box — it collapsed this one to 12px with the
+   text hanging out below. Measured in the DOM, not guessed. */
+[data-testid="stChatMessage"] [data-testid="stMarkdownContainer"] {{
+  margin-bottom: 0;
+}}
+[data-testid="stChatMessage"]:has(.ask-q) p {{
+  font-size: 1.06rem; font-weight: 650; line-height: 1.45; margin-bottom: 0;
+}}
+/* suggestions read as cards you pick, not as controls you operate */
+.stButton button {{
+  text-align: left;
+  justify-content: flex-start;
+  white-space: normal;
+  line-height: 1.4;
+  min-height: 3.6rem;
+  padding: .7rem .9rem;
+  border-radius: 11px;
+  border: 1px solid {HAIR};
+  font-weight: 500;
+  transition: border-color .13s ease, transform .13s ease;
+}}
+.stButton button:hover {{
+  border-color: {ACCENT};
+  transform: translateY(-1px);
+}}
+/* The label sits in a nested flex box of Streamlit's own, which centres it,
+   so left-aligning the button element alone does nothing — the rendered DOM
+   shows the inner div doing the centring.
+   NEVER write an HTML tag inside one of these comments: `st.html` sanitises
+   its input, sees the tag, and silently drops the ENTIRE style block. That is
+   how this whole stylesheet went missing once, with no error anywhere. */
+.stButton button > div {{ justify-content: flex-start; width: 100%; }}
+.stButton button [data-testid="stMarkdownContainer"] {{
+  width: 100%; text-align: left;
+}}
+/* the sidebar's own buttons are navigation, and must stay compact */
+[data-testid="stSidebar"] .stButton button {{
+  min-height: 0;
+  padding: .34rem .6rem;
+  font-size: .86rem;
+  border-radius: 8px;
+  transform: none;
+}}
+[data-testid="stChatInput"] {{ border-radius: 12px; }}
+</style>
+"""
 
 # The canonical ten (FR-4.4), in the reader's words rather than the codebook's.
 SUGGESTED = [
@@ -91,6 +178,16 @@ TABLE_LABEL = {
 # A citation that is still arriving looks like `[[analysis_code_pre` mid-stream.
 # Hiding the tail keeps the machinery off the screen while the text lands.
 _PARTIAL_CITE = re.compile(r"\[\[[^\]]*$")
+
+# The engine gets the same face it wears in the nav; the reader keeps
+# Streamlit's default. An avatar is the cheapest way to tell two voices apart
+# on a long page, and it survives any theme.
+AVATAR = {"user": None, "assistant": "🔎"}
+
+# Zero-height, invisible, and the only thing the stylesheet needs in order to
+# tell a question from an answer. See the note above CSS for why this is not
+# done with Streamlit's own class names.
+QUESTION_MARK = "<span class='ask-q' style='display:none'></span>"
 
 
 def number_citations(text: str) -> tuple[str, list[dict]]:
@@ -301,20 +398,36 @@ def _title_from(question: str) -> str:
 # Page
 # ---------------------------------------------------------------------------
 
+st.html(CSS)
+
 st.title("Ask AI")
 st.html(f"<div style='color:{MUTED};font-size:1rem;margin:-.5rem 0 .2rem;"
         f"max-width:70ch;line-height:1.55'>A conversation with this project's "
-        f"corpus. It answers from the 1,018 analysed records and cites every "
-        f"claim — and says so plainly when the data cannot answer.</div>")
+        f"corpus. Ask in your own words — it answers from the analysed records, "
+        f"cites every claim, and says so plainly when the data cannot answer.</div>")
 
-# The one caveat that binds every number this page can produce. It used to sit
-# inside the method expander; removing that expander removed the caveat with
-# it, leaving the page relying on the model to remember it every time.
-st.html(f"<div style='color:{MUTED};font-size:.8rem;margin:.5rem 0 .2rem;"
-        f"max-width:70ch;line-height:1.5;border-left:2px solid {HAIR};"
-        f"padding-left:.6rem'>Everything here counts what people <i>said</i> in "
-        f"public, not what shoppers <i>did</i>. Shares are shares of discussion — "
-        f"never drop-off or conversion rates.</div>")
+
+def _pill(text: str, dot: str = "") -> str:
+    """One fact about what this page is, small enough to read at a glance.
+
+    Three stacked muted paragraphs used to sit here — a description, a
+    limitation and a caveat — and a reader skipped all three. The standing
+    caveat is the one with a coloured dot, because it is the one that changes
+    how every answer on this page should be read.
+    """
+    mark = (f"<span style='display:inline-block;width:.45rem;height:.45rem;"
+            f"border-radius:50%;background:{dot};margin-right:.4rem;"
+            f"vertical-align:middle'></span>" if dot else "")
+    return (f"<span style='display:inline-block;font-size:.75rem;line-height:1.4;"
+            f"color:{MUTED};border:1px solid {HAIR};border-radius:999px;"
+            f"padding:.2rem .65rem;margin:.3rem .35rem 0 0'>{mark}{text}</span>")
+
+
+st.html("<div style='margin:.7rem 0 .3rem'>"
+        + _pill("<b>1,018</b> analysed records")
+        + _pill("every claim cited, back to a row or a record")
+        + _pill("shares of <b>discussion</b> — never drop-off or conversion", WARN)
+        + "</div>")
 
 status, detail = db.db_status()
 if status != "ok":
@@ -370,8 +483,9 @@ with st.sidebar:
 
 # ------------------------------------------------------------- transcript
 for msg in thread["messages"]:
-    with st.chat_message(msg["role"]):
+    with st.chat_message(msg["role"], avatar=AVATAR[msg["role"]]):
         if msg["role"] == "user":
+            st.html(QUESTION_MARK)
             st.markdown(msg["content"])
             continue
         if msg.get("restated"):
@@ -391,8 +505,14 @@ for msg in thread["messages"]:
 
 # --------------------------------------------------- the empty-thread state
 if not thread["messages"]:
-    st.html(f"<div style='font-weight:650;margin:1.4rem 0 .1rem'>"
-            f"Try one of these</div>")
+    st.html(
+        f"<div style='margin:1.8rem 0 .5rem'>"
+        f"<div style='font-size:1.08rem;font-weight:700'>Start anywhere</div>"
+        f"<div style='color:{MUTED};font-size:.88rem;line-height:1.5;max-width:66ch;"
+        f"margin-top:.15rem'>These six are the questions the engine was graded on, "
+        f"so they are the ones with a known-good answer. Anything else is fair game "
+        f"— and where the corpus cannot answer, it will tell you that rather than "
+        f"improvise.</div></div>")
     cols = st.columns(2)
     for i, q in enumerate(SUGGESTED):
         if cols[i % 2].button(q, key=f"sugg{i}", width="stretch"):
@@ -407,9 +527,10 @@ if question:
     reject = A.screen(question)                  # EC-CHAT-7, before any cost
     blocked = A.quota_blocked()                  # EC-OPS-3
     if reject or blocked:
-        with st.chat_message("user"):
+        with st.chat_message("user", avatar=AVATAR["user"]):
+            st.html(QUESTION_MARK)
             st.markdown(question)
-        with st.chat_message("assistant"):
+        with st.chat_message("assistant", avatar=AVATAR["assistant"]):
             st.info(reject or blocked)
         st.stop()
 
@@ -417,7 +538,8 @@ if question:
     if thread["title"] == "New chat":
         thread["title"] = _title_from(question)
 
-    with st.chat_message("user"):
+    with st.chat_message("user", avatar=AVATAR["user"]):
+        st.html(QUESTION_MARK)
         st.markdown(question)
 
     from openai import OpenAI
@@ -437,7 +559,7 @@ if question:
             paired.append({"question": pending_q, "answer": h["answer"]})
             pending_q = None
 
-    with st.chat_message("assistant"):
+    with st.chat_message("assistant", avatar=AVATAR["assistant"]):
         with st.spinner("Reading the question and pulling the evidence…"):
             answer, stream = A.converse(client, con, question, history=paired)
         A.record_question()

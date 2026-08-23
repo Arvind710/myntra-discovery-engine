@@ -1722,6 +1722,90 @@ flattering ones.**
 
 ---
 
+## Home becomes "How it works", and three smaller corrections (2026-08-23)
+
+### 1. Curated research: 8 items, and the page could not say so
+
+> *"In the Data Bank page — do we have any records from curated? If not, it
+> should say zero."*
+
+It has 8, and they were on the page: a bar of 8 beside a bar of 2,369, which is
+a hairline nobody can see, plus a note in prose. A reader asking a yes/no
+question could not answer it from the chart, which means the chart was not doing
+its job. The four **public** sources now own the chart — matching the prose that
+says four — and curated gets its own row with all three numbers stated:
+**8 items · 0 scored for relevance · 0 carrying a barrier**, the zeroes queried
+on every page load rather than implied by absence, plus what it is for (Ask AI's
+external-corroboration channel) and where to read all 8.
+
+### 2. Home is renamed and rebuilt around the method
+
+> *"Home should be renamed 'How it works' or something similar, because that's
+> what the page is about. All the mathematical analysis, techniques and process
+> used in each of the five moves should be mentioned. And the section that
+> summarises the discoveries should be readable, exactly stating what was
+> discovered."*
+
+The page now answers three questions in order — **what does it do**, **what did
+it find**, **how does it know** — and the nav, the entrypoint and the test that
+pins them all say *How it works*.
+
+**What it found** was one green line naming a step, a group and a barrier. It is
+now **six statements**, each one sentence with the number that makes it a claim:
+where it breaks (80%, 745 records, and the 6.6× under-reporting that would be
+needed to overturn it), who is *not* the problem (126 of 1,018 never intended to
+buy), who is stuck (392 people, 44% of the winnable), what to fix first (241
+records, first in 1,000 of 1,000 reweightings), what nobody asked for (5
+findings matching none of the 28 priors) and **where it is weakest** (κ 0.10 on
+the barrier the recommendation leans on). Two of the six count against the
+project, which is the point.
+
+**Inside each move — the method** is new: one block per move with what happens,
+the techniques as chips, and the check that catches it when it goes wrong.
+MinHash-within-author-only and why cross-author similarity may never be
+deduplicated; two-pass classification and verbatim evidence spans; blind
+clustering (embeddings → UMAP → HDBSCAN) as the only check on codebook
+blindness; the inversion threshold; deterministic segment derivation; the
+five-component score, the seeded ±30% Monte Carlo, leave-one-out, co-occurrence
+lift, and novelty by calibrated embedding distance. Then the three rules that
+hold across all five: the app never counts anything, every model call is logged
+with its cost, deterministic steps are seeded.
+
+**Every number on it is read from a table**, including the model names and the
+kappa values — a method page written in prose goes stale the first time the
+pipeline changes and nothing fails when it does. That caught its own bug
+immediately: the first draft said the corpus was cut to **1,199**, because
+`relevance.is_relevant = 1` counts the pool *before* the five low-yield
+subreddits were excluded. Every other page analyses **1,018**. Two numbers on
+one screen describing different corpora is a fault this project has shipped
+before; Home now uses Data Bank's definition.
+
+### 3. Ask AI got a face
+
+> *"Make the Ask AI page UI more aesthetically appealing."*
+
+A stylesheet scoped to the page: the question renders as a quiet accent-ruled
+line, the answer as a rounded card carrying its references and its cost footer,
+the six suggestions as left-aligned cards that lift on hover, the sidebar's own
+buttons kept compact, and the three stacked muted paragraphs at the top replaced
+by three pills — records, citations, and the standing proxy caveat with a
+coloured dot. The engine's 🔎 appears as the assistant's avatar.
+
+**And the trap that cost an hour.** The entire stylesheet was silently dropped:
+`st.html()` sanitises its input, and one CSS **comment** contained the literal
+text `<button>`. It saw a tag inside the comment and discarded the whole
+`<style>` block — every rule, no error, nothing in the console. Found by dumping
+every `<style>` in the DOM, confirming the block was absent, and bisecting it
+rule by rule until the comment was the only thing left. A second, smaller one
+followed: Streamlit puts `margin-bottom: -1rem` on the markdown container inside
+`st.chat_message`, which is invisible under its own padding and collapsed the
+restyled question to a 12px sliver with the text hanging out below. Both are now
+in `design-language.md` §7, along with the rule that made them findable at all:
+**a CSS selector that matches nothing fails silently, so check `getComputedStyle`
+in the browser before calling a style change done.**
+
+---
+
 ## Explicitly rejected
 
 Recorded so they don't quietly reappear as "optimisations":

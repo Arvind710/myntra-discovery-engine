@@ -40,7 +40,7 @@ st.set_page_config(page_title="Myntra Discovery Engine", page_icon="🔎",
 # appears here only once it is built, because a nav entry that leads nowhere
 # tells an evaluator the section exists.
 SECTIONS = [
-    st.Page(VIEWS / "home.py", title="Home", icon="🔎", default=True),
+    st.Page(VIEWS / "home.py", title="How it works", icon="🔎", default=True),
     st.Page(VIEWS / "data_bank.py", title="Data Bank", icon="🗄️"),
     st.Page(VIEWS / "analysis.py", title="Analysis", icon="📊"),
     st.Page(VIEWS / "insights.py", title="Insights", icon="💡"),

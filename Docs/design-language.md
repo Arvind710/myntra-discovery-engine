@@ -180,6 +180,26 @@ All found the hard way; all cost a deploy or a silent wrong render.
 - **`st.html()` strips `<svg>` and `<script>`**, keeps `<style>` and `id`.
   Anything vector is a **Plotly figure** (`shapes` + `annotations`), which also
   inherits the viewer's theme. Anything needing JS cannot be done.
+- **Never write an HTML tag inside a CSS comment.** `st.html()` sanitises what
+  it is given, sees the tag inside `/* … */`, and **silently drops the entire
+  `<style>` block** — every rule in it, with no error and no warning. A comment
+  reading `left-aligning the <button> alone does nothing` cost the whole Ask AI
+  stylesheet once; it was only found by dumping `document.querySelectorAll(
+  'style')` in the browser and bisecting rule by rule. Say "the button element".
+- **Streamlit puts `margin-bottom: -1rem` on the markdown container inside
+  `st.chat_message`.** Invisible under its own 1rem padding; it eats the bottom
+  of any tighter box and collapses the message to a sliver with the text hanging
+  out below. Zero it before restyling a chat bubble.
+- **Style hooks are `data-testid` and the `.stFoo` classes** — `stChatMessage`,
+  `stButton`, `stElementContainer`, `stVerticalBlock`, `stSidebar`. The
+  `st-emotion-cache-*` classes beside them are build hashes: never select on
+  one. Tell a chat question from an answer with a **marker element the view
+  renders itself** (`.ask-q` + `:has()`), not with Streamlit's internal classes,
+  so an upgrade cannot silently swap the two styles.
+- **A selector that matches nothing fails silently**, which makes CSS the
+  easiest place in this app to ship a change that does nothing. Check it in the
+  browser — `getComputedStyle` on the element you meant to style — before
+  calling it done.
 - **Plotly colour is stricter than CSS**: no 8-digit hex (`#E69F0022`), no
   bare-dot alpha (`rgba(…,.28)`). Use `rgba(r,g,b,0.14)`. Use `<b>` markup
   rather than `font.weight`.
@@ -208,6 +228,10 @@ anchor slugs from it. Change a step in one place.
 - Sub-links are **same-page fragments only**. Cross-page anchors land
   approximately: the browser applies the fragment before Streamlit finishes
   rendering. There is no fix, because `st.html` strips `<script>`.
+- The front door is titled **"How it works"**, not "Home": it carries the five
+  moves, what the engine found, and the technique inside each move. It is the
+  only page allowed to describe the pipeline; every number on it is still read
+  from the same tables the sections read.
 
 ---
 

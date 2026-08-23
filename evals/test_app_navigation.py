@@ -27,7 +27,7 @@ ENTRYPOINT = "app/Home.py"
 
 # The sections pinned by implementationplan.md §0.5, as (page path, title).
 SECTIONS = [
-    ("views/home.py", "Home"),
+    ("views/home.py", "How it works"),
     ("views/data_bank.py", "Data Bank"),
     ("views/analysis.py", "Analysis"),
     ("views/insights.py", "Insights"),

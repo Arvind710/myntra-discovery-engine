@@ -118,7 +118,22 @@ by_src = db.query("""
 # `curated` is a handful of hand-picked secondary research items, not a public
 # conversation source. Counting it made the page say "5 sources" two lines
 # above prose that says four.
-n_public = int((by_src["source"] != "curated").sum())
+#
+# It is also a bar of 8 next to a bar of 2,369, which is a hairline nobody can
+# see — so a reader asking "is there anything from curated at all?" could not
+# answer it from this page. The four public sources get the chart; curated gets
+# its own line, with its zeroes stated rather than implied by absence.
+public_src = by_src[by_src["source"] != "curated"]
+n_public = int(len(public_src))
+cur = db.query("""
+    SELECT (SELECT count(*) FROM records WHERE source = 'curated') AS collected,
+           (SELECT count(*) FROM relevance v JOIN records r
+              ON r.record_id = v.record_id WHERE r.source = 'curated') AS scored,
+           (SELECT count(*) FROM classifications c JOIN records r
+              ON r.record_id = c.record_id WHERE r.source = 'curated') AS classified
+""").iloc[0]
+n_curated, n_cur_scored = int(cur["collected"]), int(cur["scored"])
+n_cur_classified = int(cur["classified"])
 
 st.warning(S.PROXY_WARNING, icon="⚠️")
 
@@ -168,7 +183,7 @@ for col, value, label, sub in (
 st.caption(S.explain("authors"))
 
 heading("Where it came from")
-d = by_src.sort_values("n")
+d = public_src.sort_values("n")
 fig = go.Figure()
 fig.add_trace(go.Bar(
     x=d["n"], y=d["source"], orientation="h", marker_color=BLUE, name="records",
@@ -183,10 +198,29 @@ fig.update_layout(
     yaxis=dict(showgrid=False))
 st.plotly_chart(fig, width="stretch")
 
-note("<code>curated</code> is a handful of hand-picked secondary research items — "
-     "published articles and reports, not user conversation. They are never scored for "
-     "relevance and never counted in any barrier, which is why they drop out of the "
-     "waterfall below.")
+# The zeroes are queried, not asserted. If a curated item ever did get scored
+# or classified, this line would say so instead of quietly staying at nought.
+st.html(
+    f"<div style='border:1px solid {HAIR};border-left:4px solid {MUTED};"
+    f"border-radius:7px;padding:.7rem .9rem;margin:.6rem 0 .2rem'>"
+    f"<div style='display:flex;flex-wrap:wrap;gap:1.4rem;align-items:baseline'>"
+    f"<div><span style='font-size:1.35rem;font-weight:750'>{n_curated}</span>"
+    f"<span style='font-size:.86rem;margin-left:.4rem'>curated research items</span>"
+    f"</div>"
+    f"<div><span style='font-size:1.35rem;font-weight:750;color:{MUTED}'>"
+    f"{n_cur_scored}</span><span style='font-size:.86rem;color:{MUTED};"
+    f"margin-left:.4rem'>scored for relevance</span></div>"
+    f"<div><span style='font-size:1.35rem;font-weight:750;color:{MUTED}'>"
+    f"{n_cur_classified}</span><span style='font-size:.86rem;color:{MUTED};"
+    f"margin-left:.4rem'>carrying a barrier</span></div></div>"
+    f"<div style='font-size:.82rem;color:{MUTED};line-height:1.5;margin-top:.5rem'>"
+    f"A fifth source sits outside the chart above, deliberately. "
+    f"<code>curated</code> is hand-picked published research — usability studies "
+    f"and industry reports, not user conversation — so it is <b>never scored for "
+    f"relevance and never counted in any barrier, share or ranking</b>. Those two "
+    f"zeroes are queried on every page load, not assumed. It exists so <b>Ask AI</b> "
+    f"can corroborate or contradict what this corpus says against an outside "
+    f"source, and all {n_curated} are readable at the bottom of this page.</div></div>")
 
 st.info(
     "**Read this as a map of where people talk, not of who shops.** YouTube leads "

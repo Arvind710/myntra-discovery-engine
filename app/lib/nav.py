@@ -38,7 +38,9 @@ import streamlit as st
 
 # (module filename, title, icon, url_path, [(slug, label), ...])
 PAGES: list[tuple[str, str, str, str, list[tuple[str, str]]]] = [
-    ("home.py", "Home", "🔎", "", []),
+    # Named for what the page is about rather than for its position in a menu:
+    # it is the method, the findings and the map, and "Home" said none of that.
+    ("home.py", "How it works", "🔎", "", []),
     ("data_bank.py", "Data Bank", "🗄️", "data_bank", [
         ("what-was-read", "What was read"),
         ("how-much-counts", "How much of it counts"),
