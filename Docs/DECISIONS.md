@@ -1986,6 +1986,45 @@ whether the browser session had dropped its websocket while the script ran.
 
 ---
 
+## The follow-up, driven end to end (2026-08-23)
+
+> *"Ask a follow-up question and check the conversation flow."*
+
+Two questions on the deployed app: *"How much does fit and size uncertainty
+matter compared with price?"*, then **"And which of those two is easier to
+fix?"** typed into the follow-up bar.
+
+**The conversation itself works.** The follow-up restated as *"Which of the two
+barriers — fit & size uncertainty (C1) versus price & value uncertainty (C6) —
+is easier for an online fashion platform to fix?"*, so "those two" resolved
+against the previous turn rather than starting over. It answered in **14s for
+$0.016**, verified clean, and made an argument rather than a survey: price
+produces more *"I would have bought if…"* statements, but fit is the one
+solvable without money, so fit is the easier fix. The first answer took 13s for
+$0.017. Both landed with no verification warning.
+
+**Two defects the run exposed, neither visible from reading the code.**
+
+1. **The tilt was not tilting.** Question left and narrow, answer right and
+   wide — measured in the DOM, both boxes came back **1016px wide inside a
+   1016px parent**. Streamlit gives a chat message a full-width block, so a
+   margin cannot narrow it: the question's `margin-right: 22%` did nothing
+   visible and the answer's `margin-left: 8%` pushed it **out of its own
+   container** to the right. Fixed by setting an explicit width (76% / 92%) and
+   letting `margin: auto` do the aligning, with both going full width below
+   800px. The lesson is the one this app keeps relearning: **a CSS rule that
+   applies is not the same as a CSS rule that works** — check the geometry, not
+   the stylesheet.
+2. **The model kept inventing lead-in labels.** The contract forbade
+   "Numbers:", so it wrote **"The numbers:"**, then **"The clincher:"**, then
+   **"Limitation:"**. Forbidding a list of words teaches a model to find a word
+   not on the list. The rule is now about the SHAPE — never open a sentence or
+   paragraph with a short label and a colon, invented ones included — with
+   `Interpretation:` named as the single exception, because that one is not a
+   label but the contract's marker for an uncited reading.
+
+---
+
 ## Explicitly rejected
 
 Recorded so they don't quietly reappear as "optimisations":

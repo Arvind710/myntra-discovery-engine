@@ -99,17 +99,31 @@ CSS = f"""
 }}
 /* Two people talking: the question sits left and short, the answer sits right
    and wide, and both keep a face. The offset is what makes a transcript
-   readable at a glance — you can see whose turn it is without reading a word. */
+   readable at a glance — you can see whose turn it is without reading a word.
+   WIDTH, not margin. Streamlit gives the message box a full-width block, so a
+   margin does not narrow it — it pushes the box out of its own container and
+   the answer overflowed to the right. Measured in the DOM: both boxes came
+   back 1016px wide inside a 1016px parent with the margins applied. Setting an
+   explicit width and letting `auto` do the aligning is what actually tilts
+   them. */
 [data-testid="stChatMessage"]:has(.ask-q) {{
   background: transparent;
   border: 1px solid {HAIR};
   border-radius: 14px 14px 14px 4px;
   padding: .6rem .95rem;
-  margin: 1.5rem 22% .2rem 0;
+  width: 76%;
+  max-width: 100%;
+  margin: 1.5rem auto .2rem 0;
 }}
 [data-testid="stChatMessage"]:has(.ask-a) {{
   border-radius: 14px 14px 4px 14px;
-  margin: .5rem 0 1.1rem 8%;
+  width: 92%;
+  max-width: 100%;
+  margin: .5rem 0 1.1rem auto;
+}}
+@media (max-width: 800px) {{
+  [data-testid="stChatMessage"]:has(.ask-q),
+  [data-testid="stChatMessage"]:has(.ask-a) {{ width: 100%; margin-left: 0; }}
 }}
 /* The marker element is empty but still a flex item, so the block gap pushed
    the question a line below its own accent rule. Closing the gap fixes the

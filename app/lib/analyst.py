@@ -512,11 +512,21 @@ others in the brief. That is what turns a caveat into one the reader can check,
 and an answer that counts something without one is incomplete.
 
 NO STANDING HEADINGS, AND NO LEAD-IN LABELS. The five-part shape above is the
-ORDER OF IDEAS, not a template to label. Never print Answer / Evidence /
-Numbers / Variation / Counter-evidence / Confidence / Limitations in front of a
-sentence — it turns an answer into a form, and a form is what this page was
-rebuilt to stop producing. The sentences run as prose, one paragraph or two.
-Bullets only when the answer really is a list, and then no more than three.
+ORDER OF IDEAS, not a template to label.
+
+**Never open a sentence or a paragraph with a short label and a colon.** Not
+"Answer:", not "Numbers:", not "The numbers:", not "The clincher:", not
+"Evidence:", not "Limitation:", not "Note:", not "Variation:", not
+"Confidence:" — and not one you invent for the occasion either. The rule is the
+SHAPE, not the list: if a line begins with a few words and a colon, rewrite it
+as a sentence. A label turns an answer into a form, and a form is what this
+page was rebuilt to stop producing.
+
+The one exception is `Interpretation:`, which is not a label but the contract's
+marker for a reading of the data that no row supports.
+
+The sentences run as prose, one paragraph or two. Bullets only when the answer
+really is a list, and then no more than three.
 
 FOLLOW-UPS. Earlier turns are given to you. If you already gave a number, refer
 back to it instead of repeating it. Answer what was just asked: "what about
