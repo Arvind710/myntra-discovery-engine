@@ -169,6 +169,26 @@ at `.9rem`, denominator at `.76rem` `MUTED`. **Never put a share in Streamlit's
 chart only (`showticklabels=field == <first>`). Sorting each by its own field
 under shared labels is the bug that made Stuck Deciders read as 11.4×.
 
+**The chat page has two states, and only one header** (Ask AI, 2026-08-23).
+An empty thread is a single centred column — a `.68rem` letterspaced `ASK AI`
+kicker, the question at `1.9rem`, one line saying what the page does, the
+input, the prompt chips, then the standing caveat closing the block. A thread
+with messages gets one slim identity line above the transcript instead
+(`ASK AI · grounded in 1,018 analysed records · …`), rendered BEFORE the loop —
+the script runs top to bottom, and a header under the conversation is not a
+header. Never both: a left-aligned page title above a centred hero is two
+headers fighting, and the eye does not know where to start.
+
+**Question left, answer right** — `width: 76%` / `92%` with `margin: auto`
+doing the aligning, both full width below 800px. **Width, not margin**:
+Streamlit gives a chat message a full-width block, so a margin cannot narrow it
+— it pushes the box out of its own container instead.
+
+**`Interpretation:` always starts its own paragraph.** It is the boundary
+between what the rows say and what the analyst reads into them, so it has to be
+visible. `analyst.own_paragraph_for_interpretation()` guarantees it at render
+time, moving a line break and nothing else.
+
 ---
 
 ## 7. Streamlit and Plotly traps
