@@ -76,7 +76,6 @@ from lib import db, nav, story as S, verify as V
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
 ACCENT = "#0072B2"          # the app's default series colour, Okabe-Ito
-WARN = "#E69F00"
 
 # The page's own look, injected once. Every selector here was checked against
 # the rendered DOM before it was written — `data-testid="stChatMessage"` and
@@ -667,16 +666,6 @@ def _title_from(question: str) -> str:
 st.html(CSS)
 
 
-def _pill(text: str, dot: str = "") -> str:
-    """One fact about what this page is, small enough to read at a glance."""
-    mark = (f"<span style='display:inline-block;width:.45rem;height:.45rem;"
-            f"border-radius:50%;background:{dot};margin-right:.4rem;"
-            f"vertical-align:middle'></span>" if dot else "")
-    return (f"<span style='display:inline-block;font-size:.75rem;line-height:1.4;"
-            f"color:{MUTED};border:1px solid {HAIR};border-radius:999px;"
-            f"padding:.2rem .5rem;margin:.25rem .3rem 0 0'>{mark}{text}</span>")
-
-
 # WHY THERE IS NO PAGE HEADER HERE ANY MORE
 # -----------------------------------------
 # There were two of them, fighting. A left-aligned `st.title("Ask AI")` with a
@@ -847,10 +836,6 @@ else:
                 if col.button(chip, key=f"sugg{q[:18]}"):
                     st.session_state["pending"] = q
                     st.rerun()
-        st.html("<div style='text-align:center;margin:1.4rem 0 .2rem'>"
-                + _pill("shares of <b>discussion</b> — never drop-off or "
-                        "conversion", WARN)
-                + "</div>")
 
 question = typed or st.session_state.pop("pending", None)
 

@@ -10,7 +10,7 @@
 # the same push then dies with AttributeError on the deployed app while working
 # perfectly in a freshly started local one. Editing a requirements file is what
 # forces a real container restart. This cost one broken deploy on 2026-08-22.
-# rebuild-token: 2026-12-15-smooth
+# rebuild-token: 2026-12-15-nopill
 #
 # PINNED EXACTLY (2026-12-15). With `>=` floors, a Cloud rebuild pulls whatever
 # is newest: Streamlit 1.68 already breaks the labeller's password-gate test,
