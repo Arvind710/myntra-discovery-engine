@@ -716,7 +716,10 @@ if question:
         st.markdown(question)
 
     from openai import OpenAI
-    client = OpenAI(api_key=api_key, timeout=180.0)
+    # 60 s per request, with the SDK's default two retries. Normal calls finish
+    # in 5-15 s; on 2026-12-15 one request hung and, at the old 180 s timeout,
+    # the visitor waited 193 s before the retry answered in ~13 s.
+    client = OpenAI(api_key=api_key, timeout=60.0, max_retries=2)
     con = db.connection()
 
     # Only the turns before this one, and only what a follow-up needs: the
