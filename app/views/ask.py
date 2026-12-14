@@ -381,35 +381,158 @@ def resolve_references(refs: list[dict], answer) -> list[dict]:
                 shown = {k: v for k, v in row.items()
                          if not str(k).startswith("_") and k != "run_id"
                          and v is not None}
-                item["row"] = " · ".join(f"{k} {v}"
-                                         for k, v in list(shown.items())[:9])
+                item["pretty"] = humanise_row(ref["table"], shown)
         out.append(item)
     return out
+
+
+# ---------------------------------------------------------------- presentation
+# Display only. The verifier reads the RAW answer text, `Interpretation:` and
+# all, before any of this runs, so nothing here can loosen what it checks.
+
+INTERP_TAG = "Analyst's reading"
+
+_BOLD = re.compile(r"\*\*(.+?)\*\*")
+_ITAL = re.compile(r"(?<![\*\w])\*(?!\s)(.+?)(?<!\s)\*(?![\*\w])")
+_INTERP_PARA = re.compile(r"^\s*Interpretation:\s*", re.I)
+
+
+def _inline_md(text: str) -> str:
+    """The two inline marks an answer uses, as HTML: a paragraph rendered as a
+    raw HTML block is not parsed as markdown, so `**241**` would show stars."""
+    return _ITAL.sub(r"<i>\1</i>", _BOLD.sub(r"<b>\1</b>", text))
+
+
+def present_answer(rendered: str) -> str:
+    """Turn each `Interpretation:` paragraph into a labelled, visibly different
+    block, so evidence and the analyst's own reading cannot be confused at a
+    glance. Every other paragraph is left exactly as the model wrote it."""
+    out = []
+    for para in re.split(r"\n\s*\n", rendered or ""):
+        if _INTERP_PARA.match(para):
+            body = _inline_md(_INTERP_PARA.sub("", para, count=1).strip())
+            out.append(
+                f"<div style='border-left:3px solid {ACCENT};"
+                f"background:rgba(0,114,178,.07);border-radius:0 8px 8px 0;"
+                f"padding:.45rem .75rem;margin:.15rem 0 .9rem'>"
+                f"<div style='font-size:.66rem;font-weight:800;letter-spacing:.12em;"
+                f"text-transform:uppercase;color:{ACCENT};margin-bottom:.2rem'>"
+                f"{INTERP_TAG}</div>"
+                f"<div style='line-height:1.55'>{body}</div></div>")
+        else:
+            out.append(para)
+    return "\n\n".join(out)
+
+
+ANSWER_KEY = (
+    f"<div style='color:{MUTED};font-size:.74rem;margin:.1rem 0 .5rem'>"
+    f"<sup>[n]</sup> sentences are evidence, traced below · "
+    f"<span style='color:{ACCENT};font-weight:700'>{INTERP_TAG}</span> "
+    f"is inference from that evidence, not a measured fact</div>")
+
+SOURCE_NAME = {"reddit": "Reddit", "youtube": "YouTube", "play": "Google Play review",
+               "appstore": "App Store review", "curated": "Published research"}
+
+
+def _pct(x) -> str:
+    try:
+        return f"{float(x) * 100:.0f}%"
+    except (TypeError, ValueError):
+        return ""
+
+
+def _num(x) -> str:
+    try:
+        f = float(x)
+    except (TypeError, ValueError):
+        return str(x)
+    return f"{int(f):,}" if f == int(f) else f"{f:.2f}"
+
+
+def humanise_row(table: str, row: dict) -> str:
+    """One plain sentence for a cited analysis row, in place of a column dump.
+    Falls back to readable `name value` pairs for any table not listed."""
+    g = row.get
+    try:
+        if table == "analysis_code_prevalence":
+            return (f"{S.name(g('code'))}: <b>{_num(g('n'))} of {_num(g('denominator'))}</b> "
+                    f"records ({_pct(g('share'))}), from {_num(g('n_distinct_authors'))} "
+                    f"different people across {_num(g('n_sources'))} sources")
+        if table == "analysis_source_code":
+            return (f"On {SOURCE_NAME.get(g('source'), g('source'))}: {S.name(g('code'))} in "
+                    f"<b>{_num(g('n'))} of {_num(g('denominator'))}</b> records ({_pct(g('share'))})")
+        if table == "analysis_segment_code_v2":
+            return (f"{g('segment_name')}: {S.name(g('code'))} in <b>{_num(g('n'))} of "
+                    f"{_num(g('denominator'))}</b> records in that group ({_pct(g('share'))})")
+        if table == "analysis_cooccurrence":
+            return (f"{S.name(g('code_a'))} and {S.name(g('code_b'))} appear together in "
+                    f"<b>{_num(g('n_joint'))}</b> records — {float(g('lift')):.1f}× what "
+                    f"chance would give")
+        if table == "analysis_opportunity":
+            rank = f"ranked #{_num(g('rank'))}" if g("rank") not in (None, "") else "not ranked"
+            return (f"{S.name(g('code'))}: {rank}, opportunity score "
+                    f"<b>{float(g('score')):.2f}</b>, on {_num(g('n'))} records")
+        if table == "analysis_addressable":
+            return (f"{g('label')}: <b>{_num(g('n'))}</b> records "
+                    f"({_pct(g('share_of_corpus'))} of the corpus)")
+        if table == "analysis_method_flags":
+            return html.escape(str(g("statement") or ""))[:260]
+    except (TypeError, ValueError, KeyError):
+        pass
+    shown = [(k, v) for k, v in row.items()
+             if not str(k).startswith("_") and k != "run_id" and v is not None][:8]
+    return " · ".join(f"{str(k).replace('_', ' ')} {_num(v)}" for k, v in shown)
+
+
+_CARD = ("display:flex;gap:.6rem;align-items:flex-start;padding:.5rem 0;"
+         f"border-bottom:1px solid {HAIR}")
+_BADGE = (f"flex:none;min-width:1.7rem;text-align:center;font-size:.72rem;font-weight:700;"
+          f"color:{ACCENT};border:1px solid {ACCENT};border-radius:6px;padding:.05rem .25rem")
+_HEAD = (f"font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;"
+         f"color:{MUTED};margin:.7rem 0 .1rem")
 
 
 def render_references(resolved: list[dict]) -> None:
     if not resolved:
         return
-    with st.expander(f"Where this came from — {len(resolved)} references"):
-        st.caption("Every numbered claim above, traced to the row or the record "
-                   "it rests on. Record links open the original public post.")
-        for item in resolved:
-            if item["kind"] == "record":
-                head = f"**[{item['n']}]** {item.get('source', '')}"
-                if item.get("codes"):
-                    head += f" · coded as {item['codes']}"
-                if item.get("url"):
-                    head += f" · [open the original]({item['url']})"
-                st.markdown(head)
-                if item.get("quote"):
-                    st.markdown(f"> {item['quote']}")
-                elif item.get("detail"):
-                    st.caption(item["detail"])
-            else:
-                st.markdown(f"**[{item['n']}]** {item['label']} — "
-                            f"{item.get('detail', '')}")
-                if item.get("row"):
-                    st.caption(item["row"])
+    records = [i for i in resolved if i["kind"] == "record"]
+    rows = [i for i in resolved if i["kind"] != "record"]
+    title = (f"Where this came from — {len(records)} "
+             f"{'quote' if len(records) == 1 else 'quotes'} and {len(rows)} "
+             f"{'figure' if len(rows) == 1 else 'figures'}")
+    with st.expander(title):
+        if records:
+            parts = [f"<div style='{_HEAD}'>What people said</div>"]
+            for item in records:
+                src = SOURCE_NAME.get(item.get("source", ""), item.get("source", ""))
+                meta = [m for m in (src, item.get("codes") and f"tagged {item['codes']}") if m]
+                link = (f" · <a href='{html.escape(item['url'], quote=True)}' "
+                        f"target='_blank' rel='noopener'>open the original ↗</a>"
+                        if item.get("url") else "")
+                body = (f"<div style='font-style:italic;line-height:1.5'>"
+                        f"“{item['quote']}”</div>" if item.get("quote")
+                        else f"<div style='color:{MUTED}'>{item.get('detail', '')}</div>")
+                parts.append(
+                    f"<div style='{_CARD}'><span style='{_BADGE}'>{item['n']}</span>"
+                    f"<div style='min-width:0'>{body}<div style='color:{MUTED};"
+                    f"font-size:.76rem;margin-top:.2rem'>{' · '.join(meta)}{link}"
+                    f"</div></div></div>")
+            st.html("".join(parts))
+        if rows:
+            parts = [f"<div style='{_HEAD}'>The numbers behind it</div>"]
+            for item in rows:
+                line = item.get("pretty") or item.get("row") or item.get("detail", "")
+                parts.append(
+                    f"<div style='{_CARD}'><span style='{_BADGE}'>{item['n']}</span>"
+                    f"<div style='min-width:0'><div style='line-height:1.5'>{line}</div>"
+                    f"<div style='color:{MUTED};font-size:.76rem;margin-top:.15rem'>"
+                    f"{item['label']}</div></div></div>")
+            st.html("".join(parts))
+        st.caption("Every number is checked against these rows and every quote "
+                   "against its record before the answer is shown. Shares are of "
+                   "public discussion, never drop-off.")
+
+
 def _find_api_key() -> tuple[str, str]:
     """(key, where-it-came-from)."""
     import os
@@ -617,7 +740,9 @@ for msg in thread["messages"]:
         if msg.get("restated"):
             st.html(f"<div style='color:{MUTED};font-size:.78rem;"
                     f"margin-bottom:.4rem'>Understood as: {msg['restated']}</div>")
-        st.markdown(msg["content"], unsafe_allow_html=True)
+        st.markdown(present_answer(msg["content"]), unsafe_allow_html=True)
+        if "Interpretation:" in (msg["content"] or ""):
+            st.html(ANSWER_KEY)
         if missing_caveat(msg.get("problems")):
             st.html(CAVEAT_LINE)
         render_references(msg.get("refs") or [])
@@ -768,10 +893,13 @@ if question:
             acc += delta
             visible = _PARTIAL_CITE.sub("", acc)
             holder.markdown(
-                number_citations(A.own_paragraph_for_interpretation(visible))[0] + " ▌",
+                present_answer(number_citations(
+                    A.own_paragraph_for_interpretation(visible))[0]) + " ▌",
                 unsafe_allow_html=True)
         rendered, refs = number_citations(A.own_paragraph_for_interpretation(acc))
-        holder.markdown(rendered, unsafe_allow_html=True)
+        holder.markdown(present_answer(rendered), unsafe_allow_html=True)
+        if "Interpretation:" in rendered:
+            st.html(ANSWER_KEY)
         stage.update(label=f"Answered in {answer.seconds:.0f}s", state="complete")
         if missing_caveat(answer.report.problems() if answer.report else []):
             st.html(CAVEAT_LINE)
