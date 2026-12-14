@@ -139,7 +139,6 @@ myntra-discovery-engine/
 │   └── embeddings.npy              # LOCAL ONLY, gitignored
 ├── prompts/                        # versioned prompt templates
 ├── Docs/
-│   ├── Myntra Project Description.pdf          # the assignment
 │   ├── Myntra Project's Current solution .pdf  # the original blueprint
 │   ├── problemstatement.md
 │   ├── architecture.md

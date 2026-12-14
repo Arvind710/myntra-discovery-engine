@@ -1,0 +1,21 @@
+name: keep-awake
+
+# Streamlit Community Cloud sleeps an app after a period without visitors, and
+# a sleeping app greets a first-time visitor with a "wake it up" button and a
+# ~40 s wait. This opens the app once a day so it is usually already awake.
+on:
+  schedule:
+    - cron: "17 3 * * *"   # daily, 08:47 IST
+  workflow_dispatch:
+
+jobs:
+  wake:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install playwright==1.55.0 && python -m playwright install --with-deps chromium
+      - run: python scripts/keep_awake.py

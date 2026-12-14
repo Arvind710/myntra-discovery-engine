@@ -10,10 +10,14 @@
 # the same push then dies with AttributeError on the deployed app while working
 # perfectly in a freshly started local one. Editing a requirements file is what
 # forces a real container restart. This cost one broken deploy on 2026-08-22.
-# rebuild-token: 2026-08-23-p
-streamlit>=1.40
-pandas>=2.2
-plotly>=5.24
-rank-bm25>=0.2.2
-openai>=1.60
-PyYAML>=6.0
+# rebuild-token: 2026-12-15-pin
+#
+# PINNED EXACTLY (2026-12-15). With `>=` floors, a Cloud rebuild pulls whatever
+# is newest: Streamlit 1.68 already breaks the labeller's password-gate test,
+# which passes on 1.61.1. These are the versions every gate ran on.
+streamlit==1.61.1
+pandas==3.0.5
+plotly==6.9.0
+rank-bm25==0.2.2
+openai==3.3.0
+PyYAML==6.0.3
