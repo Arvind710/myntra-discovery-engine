@@ -18,5 +18,10 @@ jobs:
       # stack in requirements-pipeline.txt is not needed: the suite checks the
       # committed corpus and the app, it does not re-run the pipeline.
       - run: pip install -r requirements.txt pytest==9.1.1 numpy==2.3.5 datasketch==2.0.0
-      # needs_api tests make paid OpenAI calls and never run in CI.
+      # needs_api tests make paid OpenAI calls and never run in CI. The Ask AI
+      # render tests still need *a* key to be present, or the page shows its
+      # "not configured" notice instead of the chat. A placeholder is enough
+      # and cannot spend anything: no test in this run calls the API.
       - run: python -m pytest -m "not needs_api"
+        env:
+          OPENAI_API_KEY: sk-ci-placeholder-not-a-real-key
