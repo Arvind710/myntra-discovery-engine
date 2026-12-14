@@ -27,6 +27,12 @@ MODEL_RATES: dict[str, dict[str, float]] = {
     "gpt-4.1":                {"in": 2.00, "cached_in": 0.50,  "out": 8.00},
     "gpt-4.1-mini":           {"in": 0.40, "cached_in": 0.10,  "out": 1.60},
     "text-embedding-3-small": {"in": 0.02, "cached_in": 0.02,  "out": 0.00},
+    # Ask AI since 2026-12-15 (gpt-5 / gpt-5-mini were shut down 2026-12-11).
+    # Standard short-context rates from developers.openai.com/api/docs/pricing,
+    # read 2026-12-15. No cached rate recorded, so cached input is priced as
+    # fresh input: the running total errs high, never low.
+    "gpt-6.2-sol":            {"in": 2.00, "out": 10.00},
+    "gpt-6.1-terra":          {"in": 1.00, "out": 5.00},
 }
 
 # The classification model. architecture.md §6.2 and DECISIONS.md both refuse

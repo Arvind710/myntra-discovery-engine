@@ -46,8 +46,19 @@ from lib import verify as V
 
 PROMPT_VERSION = "analyst_v1"
 
-PLANNER_MODEL = "gpt-5-mini"
-SYNTHESIS_MODEL = "gpt-5"
+PLANNER_MODEL = "gpt-6.1-terra"
+SYNTHESIS_MODEL = "gpt-6.2-sol"
+
+# MODEL CHANGE, 2026-12-15. OpenAI shut down gpt-5 and gpt-5-mini in the API on
+# 2026-12-11 and Ask AI returned 404 on every question. These are the
+# replacements OpenAI's deprecations page names for each (gpt-5 -> gpt-6.2-sol,
+# gpt-5-mini -> gpt-6.1-terra), a newer generation of both. The P4 gate
+# (evals/reports/gate_P4_20260821.md) was measured on the OLD pair and was NOT
+# re-run on these, by decision: its numbers describe gpt-5 / gpt-5-mini. The
+# deterministic half — routing registry, minimum-n floor, injection fence and
+# the verifier that rejects uncited numbers and misattributed quotes — is code,
+# runs on every answer regardless of model, and is still covered by the
+# offline tests. The measurements below are history from the old models.
 
 # Measured on one comparative question, same brief, 2026-08-21:
 #   gpt-5      medium   $0.0593   84s
@@ -71,7 +82,8 @@ SYNTHESIS_MODEL = "gpt-5"
 # reasoning budget was being spent on structure the contract now forbids.
 # Revert to "low" if answers start reading as a list of facts rather than an
 # argument: that is what the extra reasoning was buying.
-SYNTHESIS_EFFORT = "minimal"
+# gpt-6.2-sol has no "minimal" (or "none"); "low" is its lightest setting.
+SYNTHESIS_EFFORT = "low"
 
 # Measured 2026-08-23 on the same comparative question, planner only:
 #   low      9.0s   $0.00169
@@ -80,7 +92,8 @@ SYNTHESIS_EFFORT = "minimal"
 # closer to the words actually asked. Four seconds is a quarter of the wait
 # before the first token appears, and the planner's job — extraction into a
 # fixed schema — is the one job where reasoning depth buys least.
-PLANNER_EFFORT = "minimal"
+# gpt-6.1-terra has no "minimal"; "none" is the nearest equivalent.
+PLANNER_EFFORT = "none"
 
 # Per-session and per-day question caps (EC-OPS-3). The URL is public and the
 # key is Arvind's; one crawler is enough to empty a balance mid-evaluation.
