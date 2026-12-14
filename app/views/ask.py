@@ -750,7 +750,13 @@ with st.sidebar:
 # be a title, a paragraph and a row of pills. A reader mid-conversation needs
 # to know what is answering them and on what basis; they do not need it in
 # 2rem type.
-if thread["messages"]:
+# Known here, before anything is drawn, so the first answer's run draws the
+# same header the finished transcript will. Without it the header appeared
+# only after the closing rerun and shoved the whole answer down a line —
+# the "jerk" at the end of a first answer.
+_in_flight_early = bool(st.session_state.get("pending")
+                        or st.session_state.get("ask_first"))
+if thread["messages"] or _in_flight_early:
     st.html(f"<div style='display:flex;flex-wrap:wrap;align-items:baseline;"
             f"gap:.5rem;border-bottom:1px solid {HAIR};padding-bottom:.55rem;"
             f"margin:0 0 1.1rem'>"
@@ -767,6 +773,10 @@ for msg in thread["messages"]:
             st.markdown(msg["content"])
             continue
         st.html(ANSWER_MARK)
+        # Mirrors the live turn's (by then emptied) status slot, so the element
+        # tree is identical before and after the closing rerun and Streamlit
+        # updates the answer in place instead of rebuilding it.
+        st.empty()
         if msg.get("restated"):
             st.html(f"<div style='color:{MUTED};font-size:.78rem;"
                     f"margin-bottom:.4rem'>Understood as: {msg['restated']}</div>")
@@ -897,8 +907,12 @@ if question:
         # silence for five seconds is the thing a first-time reader reads as a
         # broken page. `st.status` keeps the label visible and swaps it as the
         # work moves on, so the page is always saying what it is doing.
-        stage = st.status(f"Reading your question and pulling the evidence · "
-                          f"usually {TYPICAL_SECONDS} in total", expanded=False)
+        # In a slot, so it can be removed once the answer is in: the finished
+        # transcript has no status box, and leaving one here made the page
+        # jump up by its height on the closing rerun.
+        stage_slot = st.empty()
+        stage = stage_slot.status(f"Reading your question and pulling the evidence · "
+                                  f"usually {TYPICAL_SECONDS} in total", expanded=False)
         answer, stream = A.converse(client, con, question, history=paired)
         A.record_question()
         stage.update(label="Writing the answer…", state="running")
@@ -930,7 +944,7 @@ if question:
         holder.markdown(present_answer(rendered), unsafe_allow_html=True)
         if "Interpretation:" in rendered:
             st.html(ANSWER_KEY)
-        stage.update(label=f"Answered in {answer.seconds:.0f}s", state="complete")
+        stage_slot.empty()
         if missing_caveat(answer.report.problems() if answer.report else []):
             st.html(CAVEAT_LINE)
 
