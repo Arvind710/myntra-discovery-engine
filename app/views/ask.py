@@ -403,24 +403,48 @@ def _inline_md(text: str) -> str:
     return _ITAL.sub(r"<i>\1</i>", _BOLD.sub(r"<b>\1</b>", text))
 
 
+_SENTENCE = re.compile(
+    r".+?(?:[.!?…][\"”’)]*|$)(?:\s*<sup>\[\d+\]</sup>)*(?=\s+|$)", re.S)
+_CITED = re.compile(r"<sup>\[\d+\]</sup>")
+
+
+def _reading_block(text: str) -> str:
+    return (f"<div style='border-left:3px solid {ACCENT};"
+            f"background:rgba(0,114,178,.07);border-radius:0 8px 8px 0;"
+            f"padding:.45rem .75rem;margin:.15rem 0 .9rem'>"
+            f"<div style='font-size:.66rem;font-weight:800;letter-spacing:.12em;"
+            f"text-transform:uppercase;color:{ACCENT};margin-bottom:.2rem'>"
+            f"{INTERP_TAG}</div>"
+            f"<div style='line-height:1.55'>{_inline_md(text)}</div></div>")
+
+
 def present_answer(rendered: str) -> str:
-    """Turn each `Interpretation:` paragraph into a labelled, visibly different
-    block, so evidence and the analyst's own reading cannot be confused at a
-    glance. Every other paragraph is left exactly as the model wrote it."""
+    """Show the analyst's own reading as a labelled block, apart from evidence.
+
+    An `Interpretation:` paragraph often carries cited facts as well as the
+    reading itself ("...doesn't validate it. Doubts about fabric ranked highest,
+    with 241 records [1]."). Boxing the whole paragraph would label evidence as
+    inference, so it is split by sentence: uncited sentences go in the reading
+    block, cited ones render as ordinary evidence, in the order written. Every
+    other paragraph is left exactly as the model wrote it."""
     out = []
     for para in re.split(r"\n\s*\n", rendered or ""):
-        if _INTERP_PARA.match(para):
-            body = _inline_md(_INTERP_PARA.sub("", para, count=1).strip())
-            out.append(
-                f"<div style='border-left:3px solid {ACCENT};"
-                f"background:rgba(0,114,178,.07);border-radius:0 8px 8px 0;"
-                f"padding:.45rem .75rem;margin:.15rem 0 .9rem'>"
-                f"<div style='font-size:.66rem;font-weight:800;letter-spacing:.12em;"
-                f"text-transform:uppercase;color:{ACCENT};margin-bottom:.2rem'>"
-                f"{INTERP_TAG}</div>"
-                f"<div style='line-height:1.55'>{body}</div></div>")
-        else:
+        if not _INTERP_PARA.match(para):
             out.append(para)
+            continue
+        body = _INTERP_PARA.sub("", para, count=1).strip()
+        runs: list[tuple[bool, list[str]]] = []
+        for sent in (m.group(0).strip() for m in _SENTENCE.finditer(body)):
+            if not sent:
+                continue
+            cited = bool(_CITED.search(sent))
+            if runs and runs[-1][0] == cited:
+                runs[-1][1].append(sent)
+            else:
+                runs.append((cited, [sent]))
+        for cited, sents in runs:
+            text = " ".join(sents)
+            out.append(text if cited else _reading_block(text))
     return "\n\n".join(out)
 
 
@@ -475,8 +499,14 @@ def humanise_row(table: str, row: dict) -> str:
         if table == "analysis_addressable":
             return (f"{g('label')}: <b>{_num(g('n'))}</b> records "
                     f"({_pct(g('share_of_corpus'))} of the corpus)")
+        if table == "analysis_segment_recommendation":
+            pick = " — the group the engine recommends building for" if g("recommended") else ""
+            return (f"{g('segment_name')}: <b>{_num(g('n'))}</b> records, "
+                    f"{_pct(g('share'))} of the addressable discussion{pick}")
         if table == "analysis_method_flags":
-            return html.escape(str(g("statement") or ""))[:260]
+            # Shown whole (the longest is ~430 characters): a limitation cut
+            # off mid-word reads as a fault in the page, not in the data.
+            return html.escape(str(g("statement") or "").replace(" -- ", " — "))
     except (TypeError, ValueError, KeyError):
         pass
     shown = [(k, v) for k, v in row.items()
