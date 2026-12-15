@@ -59,33 +59,49 @@ JOURNEY = [
     ("4", "Adds to bag", "Taps Add to Bag or Buy Now"),
     ("5", "Places the order", "Payment succeeds: the goal is met"),
 ]
-cells = []
+# A 28-unit grid: each step is 4 units wide, each gap 2. Row 1 holds the steps
+# with an arrow in each gap; from the middle of every arrow a line drops into
+# row 2, where that drop-off's card hangs, 4 units wide and centred on the gap.
+grid = []
 for i, (num, name, sub) in enumerate(JOURNEY):
-    cells.append(
-        f"<div style='flex:1;min-width:92px;border:1px solid {HAIR};border-radius:7px;"
-        f"padding:.55rem .6rem'><div style='font-size:.64rem;font-weight:800;"
-        f"letter-spacing:.1em;color:{MUTED}'>STEP {num}</div>"
-        f"<div style='font-weight:700;font-size:.92rem;margin:.1rem 0 .2rem'>{name}</div>"
-        f"<div style='font-size:.76rem;color:{MUTED};line-height:1.35'>{sub}</div></div>")
+    c0 = 1 + i * 6
+    grid.append(
+        f"<div style='grid-row:1;grid-column:{c0} / span 4;border:1px solid {HAIR};"
+        f"border-radius:8px;padding:.55rem .6rem'>"
+        f"<div style='font-size:.62rem;font-weight:800;letter-spacing:.1em;"
+        f"color:{MUTED}'>STEP {num}</div>"
+        f"<div style='font-weight:750;font-size:.92rem;margin:.1rem 0 .2rem'>{name}</div>"
+        f"<div style='font-size:.75rem;color:{MUTED};line-height:1.35'>{sub}</div></div>")
     if i < len(S.STAGE_ORDER):
         s_ = S.STAGE_ORDER[i]
+        col = S.STAGE_COLOUR[s_]
         spec = S.stages()[s_]
+        # the arrow to the next step, with the branch line falling from its middle
+        grid.append(
+            f"<div style='grid-row:1;grid-column:{c0 + 4} / span 2;position:relative'>"
+            f"<div style='position:absolute;left:4px;right:4px;top:50%;"
+            f"border-top:2px solid {MUTED}'></div>"
+            f"<div style='position:absolute;right:0;top:50%;transform:translateY(-52%);"
+            f"color:{MUTED};font-size:.9rem;line-height:1'>▶</div>"
+            f"<div style='position:absolute;left:50%;top:50%;bottom:-14px;"
+            f"border-left:2px dashed {col}'></div></div>")
         quiet = s_ in ("A", "B")
-        cells.append(
-            f"<div style='flex:1;min-width:92px;align-self:stretch;"
-            f"border-top:4px solid {S.STAGE_COLOUR[s_]};padding:.45rem .1rem 0'>"
-            f"<div style='font-size:.64rem;font-weight:800;letter-spacing:.1em;"
-            f"color:{S.STAGE_COLOUR[s_]}'>DROP-OFF {s_}</div>"
-            f"<div style='font-weight:700;font-size:.88rem;margin:.1rem 0 .2rem'>"
+        grid.append(
+            f"<div style='grid-row:2;grid-column:{c0 + 3} / span 4;margin-top:14px;"
+            f"border:1px solid {HAIR};border-top:4px solid {col};border-radius:6px;"
+            f"padding:.45rem .55rem;background:rgba(128,128,128,0.04)'>"
+            f"<div style='font-size:.62rem;font-weight:800;letter-spacing:.1em;"
+            f"color:{col}'>▼ DROP-OFF {s_}</div>"
+            f"<div style='font-weight:750;font-size:.88rem;margin:.1rem 0 .15rem'>"
             f"{spec['title']}</div>"
-            f"<div style='font-size:.74rem;color:{MUTED};line-height:1.35'>"
+            f"<div style='font-size:.72rem;color:{MUTED};line-height:1.35'>"
             f"{spec.get('metric', '')}</div>"
-            + (f"<div style='display:inline-block;font-size:.62rem;padding:.05rem .35rem;"
-               f"border:1px solid {HAIR};border-radius:3px;color:{MUTED};"
-               f"margin-top:.3rem'>quiet: rarely posted about</div>" if quiet else "")
+            + (f"<div style='font-size:.62rem;color:{MUTED};margin-top:.25rem'>"
+               f"<i>quiet: rarely posted about</i></div>" if quiet else "")
             + "</div>")
-st.html("<div style='display:flex;flex-wrap:wrap;gap:.35rem;margin:.5rem 0 .3rem'>"
-        + "".join(cells) + "</div>")
+st.html("<div style='overflow-x:auto'><div style='display:grid;"
+        "grid-template-columns:repeat(28,minmax(0,1fr));column-gap:0;"
+        "min-width:760px;margin:.6rem 0 .4rem'>" + "".join(grid) + "</div></div>")
 
 note("<b>Quiet drop-offs:</b> nobody posts about forgetting a wishlist, so A and B are "
      "under-reported by nature. The prioritisation check at the end of this page tests "

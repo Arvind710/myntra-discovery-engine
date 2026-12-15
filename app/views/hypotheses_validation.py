@@ -50,8 +50,6 @@ hyp = hyp.assign(_o=hyp["confidence"].map(order).fillna(3)).sort_values(
     ["_o", "supporting_n"], ascending=[True, False]).reset_index(drop=True)
 survey_md = (ART / "survey_instrument.md").read_text() if (ART / "survey_instrument.md").exists() else ""
 guide_md = (ART / "interview_guide.md").read_text() if (ART / "interview_guide.md").exists() else ""
-in_survey = set(re.findall(r"\*\*(HYP-\d+)\*\*", survey_md))
-in_guide = set(re.findall(r"### (HYP-\d+)", guide_md))
 
 ui.step_header(
     5, "Primary research handoff: what to test, and how",
@@ -99,11 +97,20 @@ BADGE = {"high": (OK, "WELL EVIDENCED"), "medium": (WARN, "MODERATE"),
          "low": (BAD, "THIN: A LEAD")}
 
 
-def _chip(text: str, on: bool) -> str:
-    col = BLUE if on else HAIR
-    return (f"<span style='font-size:.66rem;font-weight:700;border:1px solid {col};"
-            f"color:{BLUE if on else MUTED};border-radius:999px;padding:.05rem .45rem;"
-            f"margin-right:.3rem'>{'✓ ' if on else ''}{text}</span>")
+def _tested_by(falsifier: str) -> str:
+    """What the disproof itself needs, read from its own wording."""
+    f = falsifier.lower()
+    if "survey" in f:
+        return "Survey"
+    if "think" in f and "aloud" in f.replace("‑", "-").replace("-", " "):
+        return "Think-aloud sessions"
+    return "Interviews"
+
+
+def _tag(text: str) -> str:
+    return (f"<span style='font-size:.66rem;font-weight:800;letter-spacing:.06em;"
+            f"color:{BLUE};border:1px solid {BLUE};border-radius:999px;"
+            f"padding:.05rem .5rem'>TESTED BY: {text.upper()}</span>")
 
 
 cards = []
@@ -127,8 +134,7 @@ for _, h in hyp.iterrows():
         f"<div style='font-size:.83rem;line-height:1.45;margin-top:.15rem'>"
         f"<span style='color:{BAD};font-weight:700'>Disproved if:</span> "
         f"{h['falsifier']}</div>"
-        f"<div style='margin-top:.2rem'>{_chip('Survey', hid in in_survey)}"
-        f"{_chip('Interview', hid in in_guide)}</div>"
+        f"<div style='margin-top:.2rem'>{_tag(_tested_by(str(h['falsifier'])))}</div>"
         f"<details><summary style='font-size:.74rem;color:{MUTED};cursor:pointer'>"
         f"Full hypothesis</summary><div style='font-size:.79rem;color:{MUTED};"
         f"line-height:1.45;margin-top:.2rem'>{F.rename_text(head)}"
@@ -136,10 +142,11 @@ for _, h in hyp.iterrows():
 st.html("<div style='display:grid;grid-template-columns:repeat(auto-fill,"
         "minmax(320px,1fr));gap:.6rem;margin:.4rem 0 .5rem'>" + "".join(cards)
         + "</div>")
-note("Written by a model from the barrier tables; the counts are derived, never written "
-     "by the model. ✓ marks the instrument that carries a question for it. The two "
-     "thin hypotheses without one (late fees, a static wishlist) are leads for later "
-     "rounds.")
+n_int = sum(_tested_by(str(f)) != "Survey" for f in hyp["falsifier"])
+note(f"Written by a model from the barrier tables; the counts are derived, never written "
+     f"by the model. {n_int} of {len(hyp)} disproofs need interviews (or think-aloud "
+     f"sessions): they test a cause, which only a conversation can reach. One needs the "
+     f"survey. The survey's own job is different: how many shoppers each barrier stops.")
 
 
 # ================================================================ 5.3 survey
@@ -167,8 +174,8 @@ SURVEY = [
     ("CORE", "Q5", "What would have had to be true for you to buy it that day?",
      "The counterfactual: what would have unblocked it."),
     ("HYPOTHESES", "H", "One agree/disagree item per hypothesis, stating the cause, not "
-     "the outcome", "For HYP-01, 02, 03, 04, 07. Disagreement is the informative "
-     "answer."),
+     "the outcome", "Supporting evidence for HYP-01, 02, 03, 04, 07. Only HYP-03's "
+     "disproof rests on the survey; the rest are settled in interviews."),
 ]
 rows = "".join(
     f"<div style='padding:.5rem .7rem;border-top:1px solid {HAIR};font-size:.62rem;"
@@ -191,8 +198,9 @@ note("<b>Analysis plan, fixed before fielding:</b> report every result by segmen
 
 # ============================================================ 5.4 interviews
 section(4, "Interview guide: why each shopper stopped",
-        "5–6 interviews, 40 minutes, recruiting Undecided Buyers. Establishes the cause, "
-        "which a survey cannot. A good interview is one where a hypothesis dies.",
+        "5–6 interviews, 40 minutes, recruiting Undecided Buyers. Most disproofs are "
+        "tested here: interviews establish the cause, which a survey cannot. A good "
+        "interview is one where a hypothesis dies.",
         BLUE, slug="interviews")
 
 FLOW = [

@@ -57,7 +57,9 @@ def _redirect(target: str):
 SECTIONS += [
     st.Page(_redirect("data_collection.py"), title="Data Bank", url_path="data_bank"),
     st.Page(_redirect("journey_mapping.py"), title="Analysis", url_path="analysis"),
-    st.Page(_redirect("pain_points.py"), title="Insights", url_path="insights"),
+    st.Page(_redirect("barriers.py"), title="Insights", url_path="insights"),
+    st.Page(_redirect("barriers.py"), title="Pain points", url_path="pain_points"),
+    st.Page(_redirect("overview.py"), title="Methods", url_path="methods"),
 ]
 
 # WHY THE BUILT-IN NAV IS HIDDEN

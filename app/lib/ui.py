@@ -113,4 +113,4 @@ def step_footer(step: int) -> None:
         n = nav.STEPS[step + 1]
         box.page_link(str(VIEWS / n["file"]), label=f"Step {step + 1} · {n['name']} →")
     else:
-        box.page_link(str(VIEWS / "methods.py"), label="Methods & limitations →")
+        box.page_link(str(VIEWS / "ask.py"), label="Ask AI →")

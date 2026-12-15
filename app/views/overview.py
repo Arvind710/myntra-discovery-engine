@@ -3,7 +3,7 @@ their key numbers, what was found, and where to go.
 
 Rewritten from the old "How it works" page (2026-12-15): the five moves are
 now the five numbered research steps, each card links to its page, and the
-per-step method blocks moved to Methods & limitations.
+per-step method blocks were later removed at the user's request.
 """
 
 import json
@@ -22,11 +22,15 @@ st.title("Why don't Myntra shoppers buy what they wishlist?")
 st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .6rem;"
         f"max-width:76ch;line-height:1.55'>Myntra's goal is to raise the share of "
         f"shoppers who buy a wishlisted item within 30 days, without discounts. This "
-        f"study finds the problem to solve: it reads 12,002 public posts, maps them "
-        f"onto the wishlist journey, picks the drop-off where people stop, finds who "
-        f"stops there and the barriers (pain points) that stop them, then hands primary "
-        f"research the hypotheses to test, with a survey and an interview guide."
-        f"</div>")
+        f"study gives problem discovery its <b>direction</b>. From 12,002 public posts "
+        f"it narrows where to look (the drop-off where shoppers stop), who to look at "
+        f"(the segment stuck there) and what to probe first (the barriers, ranked on "
+        f"evidence). It then hands primary research the hypotheses to test, with a "
+        f"survey and an interview guide.</div>")
+st.html(f"<div style='color:{MUTED};font-size:.92rem;margin:0 0 .6rem;max-width:76ch;"
+        f"line-height:1.5'>It does not frame the problem; the survey and interviews do. "
+        f"What it adds is structure and evidence for the decisions before them, and "
+        f"for prioritising the roadmap after.</div>")
 st.markdown("**Secondary research at scale, not a dashboard.** No Myntra data is "
             "used. Every number traces back to a public post you can open.")
 
@@ -135,7 +139,7 @@ KEY = {
     "data_collection.py": "12,002 public posts → 1,018 analysed",
     "journey_mapping.py": "80% of the talk is about C · Did not add to bag",
     "user_segmentation.py": "6 groups; target: Undecided Buyers",
-    "pain_points.py": "33 barriers; Material truth ranks first",
+    "barriers.py": "33 barriers; Material truth ranks first",
     "hypotheses_validation.py": "8 hypotheses to test, with a survey and an interview guide",
     "ask.py": "Ask the corpus anything; every claim cited",
 }
@@ -166,6 +170,4 @@ for start in range(0, len(ordered), 2):
                                  f"{label}</span>" for _slug, label in subs)
                        + "</div>" if subs else ""))
 
-st.html(f"<div style='margin-top:1rem;font-size:.84rem;color:{MUTED}'>How each step "
-        f"works, how far its labels can be trusted, and what the data cannot tell you: "
-        f"<b>Methods &amp; limitations</b> in the sidebar.</div>")
+

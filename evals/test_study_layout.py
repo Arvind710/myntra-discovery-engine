@@ -3,7 +3,7 @@
 - every sidebar sub-link has an anchor on its page (a link that scrolls nowhere
   is worse than no link);
 - the validation data is aggregates only: no names, ages, IDs or free text;
-- pages say "barrier"; "pain point" appears only where it is introduced;
+- pages say "barrier", never "pain point";
 - no page still points the reader at a page that no longer exists.
 """
 from __future__ import annotations
@@ -69,10 +69,9 @@ def _display_strings(path: Path) -> str:
                     and id(n) not in doc_nodes)
 
 
-def test_pages_say_barrier_and_pain_point_only_where_introduced():
-    """'Barrier' is the study's word. 'Pain point' appears only where the term is
-    introduced: step 4's title and first section, and the Overview's intro."""
-    allowed = {"pain_points.py": 2, "overview.py": 1}
+def test_pages_say_barrier_never_pain_point():
+    """'Barrier' is the study's word, on every page (user, 2026-12-15)."""
+    allowed: dict[str, int] = {}
     for f in VIEWS.glob("*.py"):
         if f.name == "ask.py":
             continue

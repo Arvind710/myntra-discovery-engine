@@ -844,8 +844,8 @@ number it reports is a count of discussion rather than a measure of behaviour.
 - In parallel, records were clustered with no sight of the codebook, so themes
   could emerge that the codebook did not anticipate.
 - The classifier was validated against 108 records labelled by hand. Those
-  results, including the two thresholds that FAIL, are published in full under
-  Methods & limitations → Label reliability.
+  results, including the two thresholds that FAIL, are published in full in
+  the repository's evaluation reports (evals/reports).
 - Answers here are assembled by choosing from a fixed set of queries, retrieving
   verbatim records, deliberately retrieving evidence AGAINST the emerging
   answer, and then checking every number and quote in the finished text against

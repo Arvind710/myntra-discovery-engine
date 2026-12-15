@@ -64,13 +64,13 @@ section = ui.sectioner(4, colour=ACCENT)
 globals().update(pagedata.analysis())
 globals().update(pagedata.insights())
 
-ui.step_header(4, "Pain points (barriers): what stops Undecided Buyers, and what to solve first",
+ui.step_header(4, "Barrier prioritisation: what stops Undecided Buyers, and what to solve first",
                f"<b>{F.name_of(lead_code)}</b> ranks first: {int(lead_row['n'].iloc[0]):,} records, " f"and first in {top_hold:.1%} of {n_draws:,} random re-weightings.")
 
 # ============================================================== PART 4
 section(1, f"Barriers at {S.stage_ref(lead)}: what stops a saved item from being "
            f"bought",
-        "A barrier (pain point) is what stops a saved item from being bought. Each bar "
+        "A barrier is what stops a saved item from being bought. Each bar "
         "is one, in shoppers' own words. Grey = fewer than 30 records: shown, not ranked.",
         "#CC79A7", slug="barriers")
 
@@ -597,7 +597,7 @@ if not ins.empty:
         note("A model wrote each insight from the analysis tables. Every insight cites "
              "the rows it rests on, and every number in it was matched against that "
              "row before it was stored; insights failing either check were rejected. "
-             "Counts are in the P3 gate report on <b>Methods &amp; limitations</b>.")
+             "Counts are in the P3 gate report in the repository (evals/reports).")
         note("<b>NEW</b> means not anticipated by the 28 expectations written down "
              "before any data was read (in the problem statement, not the hypotheses "
              "handed over on step 5). Each insight was compared against all 28 by text similarity, "

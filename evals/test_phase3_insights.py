@@ -429,7 +429,7 @@ def test_insights_page_renders_the_sliders_and_the_ranking(corpus):
     os.chdir(ROOT)
     try:
         at = AppTest.from_file(str(ROOT / "app" / "Home.py"), default_timeout=180)
-        at.switch_page("views/pain_points.py")
+        at.switch_page("views/barriers.py")
         at.run()
         assert not at.exception, at.exception[0].value
         assert len(at.slider) == len(COMPONENTS), (
@@ -457,7 +457,7 @@ def test_moving_a_weight_slider_actually_changes_the_score(corpus):
     os.chdir(ROOT)
     try:
         at = AppTest.from_file(str(ROOT / "app" / "Home.py"), default_timeout=240)
-        at.switch_page("views/pain_points.py")
+        at.switch_page("views/barriers.py")
         at.run()
         before = at.dataframe[0].value["score"].tolist()
         # Zero every weight except solvability: a different question entirely,

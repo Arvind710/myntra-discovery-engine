@@ -77,65 +77,82 @@ else:
     n_root = sum(seg_by_id.values())
     C = S.STAGE_COLOUR["C"]
 
-    # The deck's decision tree, with the engine's counts on it. Built as an
-    # HTML grid rather than a chart: st.html strips <svg>, and a grid reflows
-    # on a narrow screen where a fixed-size Plotly drawing does not.
-    def q(num: str, text: str) -> str:
-        return (f"<div style='border:1px dashed {MUTED};border-radius:7px;"
-                f"padding:.45rem .7rem;text-align:center;font-size:.86rem'>"
-                f"<span style='color:{MUTED};font-weight:800;font-size:.66rem;"
-                f"letter-spacing:.1em'>◆ {num}</span><br><b>{text}</b></div>")
+    # The deck's decision tree, with the engine's counts on it, drawn as a tree:
+    # nested lists, with the connector lines made by CSS borders. st.html strips
+    # <svg>, but keeps a <style> block. Each branch's width is weighted by how
+    # many groups sit under it, so the four leaves under "Yes" get room.
+    LINE = "rgba(128,128,128,0.55)"
+    css = f"""<style>
+    .segtree ul {{ display:flex; justify-content:center; padding:18px 0 0;
+                   margin:0; position:relative; }}
+    .segtree li {{ list-style:none; text-align:center; position:relative;
+                   padding:18px 4px 0; display:flex; flex-direction:column;
+                   align-items:center; min-width:0; }}
+    .segtree li::before, .segtree li::after {{ content:''; position:absolute; top:0;
+                   right:50%; width:50%; height:18px; border-top:1.5px solid {LINE}; }}
+    .segtree li::after {{ right:auto; left:50%; border-left:1.5px solid {LINE}; }}
+    .segtree li:only-child::before, .segtree li:only-child::after {{ display:none; }}
+    .segtree li:only-child {{ padding-top:0; }}
+    .segtree li:first-child::before, .segtree li:last-child::after {{ border:0; }}
+    .segtree li:last-child::before {{ border-right:1.5px solid {LINE}; }}
+    .segtree ul ul::before {{ content:''; position:absolute; top:0; left:50%;
+                   height:18px; border-left:1.5px solid {LINE}; }}
+    .segtree > ul {{ padding-top:0; }}
+    .segtree .edge {{ font-size:.6rem; font-weight:800; letter-spacing:.08em;
+                   color:{MUTED}; margin:-2px 0 4px; min-height:1.1em; }}
+    .segtree .q {{ border:1.5px dashed {MUTED}; border-radius:8px; padding:.4rem .7rem;
+                   font-size:.84rem; max-width:300px; }}
+    .segtree .leaf {{ border:1px solid {HAIR}; border-radius:8px; padding:.5rem .55rem;
+                   text-align:left; width:100%; max-width:220px; }}
+    </style>"""
 
-    def ans(text: str) -> str:
-        return (f"<div style='text-align:center;font-size:.62rem;font-weight:800;"
-                f"letter-spacing:.1em;color:{MUTED};margin:.45rem 0 .25rem'>"
-                f"↓ {text}</div>")
+    def q(num: str, text: str, count: str = "") -> str:
+        return (f"<div class='q'>{count}<span style='color:{MUTED};font-weight:800;"
+                f"font-size:.64rem;letter-spacing:.1em'>◆ {num}</span><br>"
+                f"<b>{text}</b></div>")
 
     def leaf(sid: int, mark: str, blurb: str) -> str:
         name = F.SEGMENTS[sid][0]
         n = seg_by_id.get(sid, 0)
         target = sid == F.TARGET_SEGMENT
-        edge = C if target else HAIR
-        tag = (f"<span style='float:right;font-size:.6rem;font-weight:800;"
-               f"letter-spacing:.1em;color:{C}'>TARGET</span>" if target else "")
-        return (f"<div style='border:{'2px' if target else '1px'} solid {edge};"
-                f"border-radius:7px;padding:.55rem .65rem;flex:1;"
-                f"background:{'rgba(230,159,0,0.10)' if target else 'transparent'}'>"
-                f"{tag}<div style='font-weight:750;font-size:.93rem'>{mark} {name}</div>"
-                f"<div style='font-size:1.05rem;font-weight:750;margin:.15rem 0'>{n:,}"
-                f"<span style='font-size:.74rem;color:{MUTED};font-weight:400'> · "
+        style = (f" style='border:2px solid {C};background:rgba(230,159,0,0.10)'"
+                 if target else "")
+        tag = (f"<div style='font-size:.58rem;font-weight:800;letter-spacing:.1em;"
+               f"color:{C}'>TARGET</div>" if target else "")
+        return (f"<div class='leaf'{style}>{tag}"
+                f"<div style='font-weight:750;font-size:.88rem'>{mark} {name}</div>"
+                f"<div style='font-size:1rem;font-weight:750;margin:.1rem 0'>{n:,}"
+                f"<span style='font-size:.72rem;color:{MUTED};font-weight:400'> · "
                 f"{n / max(n_root, 1):.0%}</span></div>"
-                f"<div style='font-size:.77rem;color:{MUTED};line-height:1.4'>{blurb}"
+                f"<div style='font-size:.74rem;color:{MUTED};line-height:1.35'>{blurb}"
                 f"</div></div>")
 
-    span = lambda n, body: (f"<div style='grid-column:span {n};display:flex;"
-                            f"flex-direction:column'>{body}</div>")
-    st.html(
-        f"<div style='display:grid;grid-template-columns:repeat(4,minmax(0,1fr));"
-        f"gap:.35rem .6rem;margin:.6rem 0 .4rem'>"
-        + span(4, f"<div style='text-align:center;font-size:.86rem;color:{MUTED}'>"
-                  f"Wishlisters in the data · <b>{n_root:,}</b> analysed records</div>")
-        + span(4, q("Q1", "Is there an intent to purchase?"))
-        + span(1, ans("NO") + leaf(1, "①", "Saved as reference or inspiration. Buying "
-                                           "was never the point."))
-        + span(1, ans("NOT ANY MORE") + leaf(2, "②", "Meant to buy once. Bought it "
-                                                     "elsewhere, or the want faded."))
-        + span(2, ans("YES") + f"<div style='flex:1;border-left:1px dashed {MUTED};"
-                  f"margin-left:50%'></div>")
-        + span(4, q("Q2", "Is the purchase waiting on a future event?"))
-        + span(2, ans("YES — A SALE, AN OCCASION, A SALARY DATE")
-               + q("Q3", "Has the buying decision been made?"))
-        + span(2, ans("NO — COULD BUY TODAY")
-               + q("Q3", "Has the buying decision been made?"))
-        + span(1, ans("YES") + leaf(5, "⑤", "Waiting for the trigger, not for an "
-                                            "answer."))
-        + span(1, ans("NO") + leaf(6, "⑥", "Two blockers at once: timing has to clear "
-                                           "before the doubt matters."))
-        + span(1, ans("YES") + leaf(3, "③", "Nothing unresolved. Whatever stopped them "
-                                            "sits in checkout, not in the decision."))
-        + span(1, ans("NO") + leaf(4, "④", "They want it, they could buy it today, and "
-                                           "something specific is still in the way."))
-        + "</div>")
+    def li(edge: str, body: str, kids: str = "", grow: int = 1) -> str:
+        return (f"<li style='flex:{grow} 1 0'><div class='edge'>{edge}</div>{body}"
+                + (f"<ul>{kids}</ul>" if kids else "") + "</li>")
+
+    today = (li("YES", leaf(3, "③", "Nothing unresolved. Whatever stopped them sits "
+                                     "in checkout, not in the decision."))
+             + li("NO", leaf(4, "④", "They want it, could buy it today, and something "
+                                     "specific is still in the way.")))
+    later = (li("YES", leaf(5, "⑤", "Waiting for the trigger, not for an answer."))
+             + li("NO", leaf(6, "⑥", "Two blockers at once: timing has to clear before "
+                                     "the doubt matters.")))
+    q2_kids = (li("YES: A SALE, AN OCCASION, PAYDAY",
+                  q("Q3", "Has the buying decision been made?"), later, grow=2)
+               + li("NO: COULD BUY TODAY",
+                    q("Q3", "Has the buying decision been made?"), today, grow=2))
+    q1_kids = (li("NO", leaf(1, "①", "Saved as reference or inspiration. Buying was "
+                                     "never the point."))
+               + li("NOT ANY MORE", leaf(2, "②", "Meant to buy once. Bought it "
+                                                  "elsewhere, or the want faded."))
+               + li("YES", q("Q2", "Is the purchase waiting on a future event?"),
+                    q2_kids, grow=4))
+    root = q("Q1", "Is there an intent to purchase?",
+             f"<div style='font-size:.74rem;color:{MUTED}'>{n_root:,} analysed "
+             f"records</div>")
+    st.html(css + "<div class='segtree' style='margin:.6rem 0 .6rem;overflow-x:auto'>"
+            f"<ul>{li('', root, q1_kids)}</ul></div>")
 
     verdict(f"<b>Undecided Buyers are high-intent, soon-to-buy wishlisters held by "
             f"indecision</b> ({target_n:,}, {target_n / max(n_root, 1):.0%}, the largest "

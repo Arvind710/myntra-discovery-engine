@@ -473,7 +473,8 @@ if not flags.empty:
     heading("What this data cannot be asked to answer", top="1.8rem")
     st.html(f"<div style='color:{MUTED};font-size:.88rem;margin:-.2rem 0 .5rem'>"
             f"{len(flags)} limits on the collected data, recorded by the pipeline. The "
-            f"full list is on <b>Methods &amp; limitations</b>.</div>")
+            f"pipeline also records limits on the method itself, in the repository's "
+            f"evals/reports.</div>")
     limits.table(flags)
 
 
