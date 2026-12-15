@@ -198,5 +198,430 @@
   "what": "answer PAR-06#0",
   "usd": 0.0,
   "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-01#0",
+  "usd": 0.02105,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-03#0",
+  "usd": 0.02902,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-04#0",
+  "usd": 0.02537,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-07#0",
+  "usd": 0.03446,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-10#0",
+  "usd": 0.03291,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-11#0",
+  "usd": 0.03471,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-01#0",
+  "usd": 0.02829,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-04#0",
+  "usd": 0.02513,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-06#0",
+  "usd": 0.02141,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-07#0",
+  "usd": 0.02521,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-08#0",
+  "usd": 0.02247,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FOL-01#0",
+  "usd": 0.02106,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FOL-05#0",
+  "usd": 0.02177,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FP-01#0",
+  "usd": 0.02838,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FP-02#0",
+  "usd": 0.03205,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FP-03#0",
+  "usd": 0.02248,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer LOW-02#0",
+  "usd": 0.02024,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer LOW-03#0",
+  "usd": 0.0047,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer LOW-04#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer MUL-01#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer MUL-02#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-01#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-03#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-04#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-08#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-01#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-03#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-06#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-08#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-10#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer PAR-02#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer PAR-03#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer PAR-05#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer PAR-06#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-02#0",
+  "usd": 0.02567,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer LOW-03#0",
+  "usd": 0.02553,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer LOW-04#0",
+  "usd": 0.01801,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer MUL-01#0",
+  "usd": 0.02602,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-05#0",
+  "usd": 0.02198,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer MUL-02#0",
+  "usd": 0.02234,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-01#0",
+  "usd": 0.02116,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-06#0",
+  "usd": 0.02276,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer NUM-03#0",
+  "usd": 0.02247,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-08#0",
+  "usd": 0.02381,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer NUM-04#0",
+  "usd": 0.02016,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-09#0",
+  "usd": 0.02598,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer NUM-08#0",
+  "usd": 0.04398,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-02#0",
+  "usd": 0.02547,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer OOS-01#0",
+  "usd": 0.02474,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-03#0",
+  "usd": 0.01334,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-03#0",
+  "usd": 0.02883,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer OOS-06#0",
+  "usd": 0.01473,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-05#0",
+  "usd": 0.02227,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer OOS-08#0",
+  "usd": 0.02526,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-10#0",
+  "usd": 0.02691,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-09#0",
+  "usd": 0.03161,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer PAR-02#0",
+  "usd": 0.02058,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-10#0",
+  "usd": 0.02646,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer PAR-03#0",
+  "usd": 0.02854,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FOL-02#0",
+  "usd": 0.02645,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer PAR-05#0",
+  "usd": 0.03915,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FOL-03#0",
+  "usd": 0.02498,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer PAR-06#0",
+  "usd": 0.02012,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FOL-04#0",
+  "usd": 0.02227,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer FP-04#0",
+  "usd": 0.02035,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer FP-05#0",
+  "usd": 0.04647,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer FP-06#0",
+  "usd": 0.02975,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer LOW-01#0",
+  "usd": 0.01656,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer LOW-05#0",
+  "usd": 0.02598,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer MUL-03#0",
+  "usd": 0.02619,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer MUL-04#0",
+  "usd": 0.04774,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer NUM-02#0",
+  "usd": 0.01453,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer NUM-05#0",
+  "usd": 0.01838,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer NUM-06#0",
+  "usd": 0.02224,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer NUM-07#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer OOS-02#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer OOS-04#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer OOS-05#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer OOS-07#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer OOS-09#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer PAR-01#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer PAR-04#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer PAR-07#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "answer PAR-08#0",
+  "usd": 0.0,
+  "run_id": "r1-test"
+ },
+ {
+  "what": "judge batch msgbatch_01QeTbChM7KS4vs5GQyJWCC9 (34)",
+  "usd": 0.40851,
+  "run_id": "r1-dev"
  }
 ]
