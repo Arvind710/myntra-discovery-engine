@@ -1,0 +1,32 @@
+[
+ {
+  "what": "baseline-all/answers.jsonl",
+  "usd": 1.61819,
+  "run_id": "baseline-all"
+ },
+ {
+  "what": "baseline-all/judged.jsonl",
+  "usd": 0.70103,
+  "run_id": "baseline-all"
+ },
+ {
+  "what": "baseline-all-probes/judged.jsonl",
+  "usd": 1.21402,
+  "run_id": "baseline-all-probes"
+ },
+ {
+  "what": "baseline-cons/answers.jsonl",
+  "usd": 1.53658,
+  "run_id": "baseline-cons"
+ },
+ {
+  "what": "smoke-dev-20261215-113323/answers.jsonl",
+  "usd": 0.0529,
+  "run_id": "smoke-dev-20261215-113323"
+ },
+ {
+  "what": "smoke-dev-20261215-113323/judged.jsonl",
+  "usd": 0.03041,
+  "run_id": "smoke-dev-20261215-113323"
+ }
+]

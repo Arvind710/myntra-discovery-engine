@@ -21,3 +21,7 @@ venv/
 
 # OS
 .DS_Store
+
+# answer-quality eval: raw runs (answers, briefs, judgements) are regenerable;
+# the reports in evals/reports/quality_*.md and the ledger are kept.
+evals/reports/quality/*/

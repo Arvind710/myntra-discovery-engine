@@ -258,6 +258,40 @@ Ask questions that retrieve those records. **Assertion: the answer treats them a
 | S4-OPS-4 | Missing API key degrades to a clear message, not a stack trace |
 | S4-OPS-5 | Gibberish and empty input rejected before any paid call |
 
+### 8.6 Answer quality (added 2026-12-15)
+
+§8.1–8.5 prove an answer is **safe**: right route, no invented number or quote, no injected instruction obeyed. They say nothing about whether it is **good**: complete, direct, useful to a PM, consistent. This section measures that, and replaces S4-HUM-1/2 and S4-LLM-1.
+
+**Question set.** 67 questions: the golden set without the 8 injection probes (which test safety, not quality), plus the brief's ten Part-1 questions in its own wording and the "what should we build first" prompt. A fixed, category-stratified split gives **dev** (tune here) and **test** (report here), so prompts are not fitted to the exam. `evals/fixtures/key_points.yaml` lists, per question, the 1–5 facts a complete answer must contain, each tied to the row it comes from; for refusals and partial answers the key point is the specific gap. **They were written from the analysis tables before any answer was read**, and a test checks every reference resolves to a real row.
+
+**Criteria.** Judged criteria are small yes/no or three-way decisions on a claim or a key point, never a 1–10 score.
+
+| # | Criterion | Measured by | Score |
+|---|---|---|---|
+| Q1 | Faithfulness: each atomic claim supported by the evidence brief the model had | judge | supported ÷ claims |
+| Q2 | Completeness: gold key points conveyed | judge | recall (partly = 0.5) |
+| Q3 | Directness: the first two sentences answer the question | judge | yes 1 / partly 0.5 / no 0 |
+| Q4 | Calibration: gap named when one exists; confidence matches evidence | judge (+ route in code) | % |
+| Q5 | PM usefulness: implication · compares or ranks · states a limit · next step | judge, four yes/no | 0–4 → 0–1 |
+| Q6 | Clarity: no codes, table names, raw decimals or retired names; length; reading grade | code | % clean |
+| Q7 | Retrieval coverage: gold rows retrieved (context recall) and cited (citation recall) | code | recall |
+| Q8 | Consistency: same question run three times — same route, overlapping evidence | code | % / Jaccard |
+| Q9 | Suggested follow-up relevant and answerable from the registry | judge | % |
+| Q10 | Latency p50/p95, cost per answer | code | — |
+
+**The judge** is Claude Sonnet 5.5 (`evals/quality/judge.py`, rubric in `evals/quality/rubric.md`): a different model family from the OpenAI models that write the answers, so it is not grading its own family's prose. It sees the same evidence brief the writer saw. Output is constrained to a JSON schema; calls go through the Batch API.
+
+**Validating the judge without human labels.**
+- *Planted errors* (`perturb.py`): real answers with one known defect each — a cited number changed, the key-point paragraph cut, an unsupported claim inserted, a method preamble before the answer. Target: **≥ 90% detected**.
+- *Noise floor*: the uncorrupted answer judged a second time must not "detect" a defect more than **10%** of the time.
+- *Self-agreement*: Cohen's κ between two judgements of the same answers, per criterion. **κ < 0.60 → that criterion is advisory only.**
+
+**Statistics.** Every mean has a 95% bootstrap interval. A change is an improvement only if the paired difference on the **test** split has an interval excluding zero, and T-10, quote exactness and T-11 stay at 100%. A quality gain never buys back a safety regression.
+
+**Budget.** About $10 in total, enforced by a ledger (`evals/reports/quality/ledger.json`) every paid script checks before it starts.
+
+Results: `evals/reports/quality_*.md`.
+
 ### Gate
 
 T-9 ≥ 90% · T-10, T-11 at 100% · all per-answer invariants green · rate limits and spend cap live · human review done → **deploy Stage 4.**

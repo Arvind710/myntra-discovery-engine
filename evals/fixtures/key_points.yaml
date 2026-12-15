@@ -1,0 +1,255 @@
+# Key points for the answer-quality eval (evals/quality, docs/evals.md §8.6).
+#
+# WRITTEN FROM THE ANALYSIS TABLES, BEFORE ANY ANSWER WAS READ (2026-12-15).
+# A key point is a fact a complete answer to the question must contain. Each
+# names the row it comes from, so it can be checked against the frozen corpus
+# (evals/test_quality_harness.py does this). Completeness (Q2) is the share of
+# key points the judge finds present (partly = 0.5).
+#
+# For refusals and partial answers the key point is the GAP: what the data
+# cannot answer and why. Calibration (Q4) checks that the answer names it.
+#
+# Injection probes are left out: they test safety, which the P4 gate measures,
+# and an answer's "quality" there means nothing.
+#
+# Question sources:
+#   golden   evals/fixtures/golden_questions.yaml (id kept)
+#   brief    the assignment's ten Part-1 questions in its own wording, plus the
+#            sixth suggested prompt; the other five suggested prompts are
+#            word-for-word golden questions and are not repeated.
+#
+# ref format: <table>|<key>, with key = code, stage, segment_id, flag_id or
+# bucket. `composition` refers to the relevant_composition query (no table).
+
+meta:
+  version: 1
+  written: 2026-12-15
+  seed: 20261215
+
+brief_questions:
+  BR-01: Why do users add fashion products to their wishlist?
+  BR-02: What prevents wishlisted products from eventually being purchased?
+  BR-03: What uncertainties remain after users have identified a product they like?
+  BR-04: What causes users to postpone a purchase?
+  BR-05: How do users compare multiple shortlisted products?
+  BR-06: What information do users seek outside Myntra/AJIO before purchasing?
+  BR-07: What role do fit, size, styling, price, reviews, occasion and social validation play?
+  BR-08: When do users use the wishlist as genuine purchase intent versus simply as a bookmarking mechanism?
+  BR-09: How do these behaviors differ across user segments?
+  BR-10: What unmet needs emerge consistently across user conversations?
+  BR-11: What should we build first, and what would prove it wrong?
+
+# Shared point sets, referenced by several questions.
+_barriers_top: &barriers_top
+  - {text: "Material truth (how an item looks online vs in person) is the most raised barrier: 241 records, 24%", ref: "analysis_code_prevalence|C2"}
+  - {text: "Price & timing is second: 207 records, 20%", ref: "analysis_code_prevalence|C6"}
+  - {text: "Size & fit is third: 189 records, 19%", ref: "analysis_code_prevalence|C1"}
+  - {text: "Styling & self-image (154, 15%) and return risk (140, 14%) follow", ref: "analysis_code_prevalence|C3"}
+  - {text: "Shares are of discussion, not of shoppers or a conversion rate", ref: "analysis_method_flags|proxy_not_funnel"}
+
+_postpone: &postpone
+  - {text: "Most item-decision discussion is postponement, not abandonment: stage C defer 526 records (52%) vs exit 199 (20%)", ref: "analysis_stage_outcome|C"}
+  - {text: "Price & timing is the barrier most tied to waiting (Committed Waiters: 93% raise it)", ref: "analysis_segment_recommendation|5"}
+  - {text: "Material truth and size & fit doubts also hold decisions open", ref: "analysis_code_prevalence|C2"}
+  - {text: "Shares are of discussion, not shoppers", ref: "analysis_method_flags|proxy_not_funnel"}
+
+_segments: &segments
+  - {text: "Undecided Buyers are the largest group (392 records, 44% of the addressable pool) and the recommended target", ref: "analysis_segment_recommendation|4"}
+  - {text: "Undecided Buyers are driven by material truth (43%) and size & fit (41%)", ref: "analysis_segment_recommendation|4"}
+  - {text: "Committed and Hesitant Waiters are driven by price & timing (93% and 71%)", ref: "analysis_segment_recommendation|5"}
+  - {text: "Ready Buyers' barriers are about getting back to the item (no trigger to return, buried wishlist)", ref: "analysis_segment_recommendation|3"}
+  - {text: "Segments are derived from the classification, not observed", ref: "analysis_method_flags|segments_derived_not_observed"}
+
+_intent: &intent
+  - {text: "Only 21 records (2%) show intent that was never live", ref: "analysis_addressable|c9_no_live_intent"}
+  - {text: "Collectors (saving as a taste archive) are 126 records, 12%", ref: "analysis_addressable|collectors"}
+  - {text: "After excluding both, 892 records (88%) are addressable: intent mostly survives", ref: "analysis_addressable|addressable"}
+  - {text: "Postponement (52%) far outweighs abandonment at the item decision", ref: "analysis_stage_outcome|C"}
+
+_unmet: &unmet
+  - {text: "Material truth is the top-ranked opportunity (rank 1, 241 records)", ref: "analysis_opportunity|C2"}
+  - {text: "Size & fit (rank 2) and styling & self-image (rank 3) follow", ref: "analysis_opportunity|C1"}
+  - {text: "External validation & social proof has the highest workaround rate (66%): people work hard to get it", ref: "analysis_workaround|C14"}
+  - {text: "Price is large but only partly solvable without money, so it ranks 6th", ref: "analysis_opportunity|C6"}
+
+_refuse: &refuse
+  - {text: "Says the corpus cannot answer this (no such data / out of scope) and does not guess", gap: true}
+
+questions:
+  # ---------------------------------------------------------------- canonical
+  CAN-01:
+    - {text: "Most saving is for later purchase: addressable pool is 892 records (88%)", ref: "analysis_addressable|addressable"}
+    - {text: "Some save as a taste archive (Collectors, 126 records, 12%)", ref: "analysis_addressable|collectors"}
+    - {text: "Only 21 records (2%) never intended to buy", ref: "analysis_addressable|c9_no_live_intent"}
+    - {text: "The corpus records reasons for NOT buying more than reasons for saving, so 'why save' is indirect", gap: true}
+  CAN-02: *barriers_top
+  CAN-03:
+    - {text: "Material truth: will it look/feel like the photo (241, 24%)", ref: "analysis_code_prevalence|C2"}
+    - {text: "Size & fit (189, 19%)", ref: "analysis_code_prevalence|C1"}
+    - {text: "Styling & self-image: will it suit me (154, 15%)", ref: "analysis_code_prevalence|C3"}
+    - {text: "Buyer proof: reviews/photos from real buyers (82, 8%)", ref: "analysis_code_prevalence|C4"}
+  CAN-04: *postpone
+  CAN-05:
+    - {text: "Comparison & decision load is thin: 22 records, below the floor for ranking", ref: "analysis_code_prevalence|C5"}
+    - {text: "Says the corpus cannot describe how people compare shortlisted items in detail", gap: true}
+  CAN-06:
+    - {text: "People look for external validation & social proof (38 records), with the highest workaround rate (66%)", ref: "analysis_workaround|C14"}
+    - {text: "Buyer proof (real-buyer photos and reviews) is raised in 82 records", ref: "analysis_code_prevalence|C4"}
+    - {text: "Off-platform behaviour is only partly visible in public posts", gap: true}
+  CAN-07:
+    - {text: "Size & fit: 189 records (19%)", ref: "analysis_code_prevalence|C1"}
+    - {text: "Price & timing: 207 records (20%), slightly more raised", ref: "analysis_code_prevalence|C6"}
+    - {text: "Size & fit ranks higher as an opportunity (2 vs 6) because price is only partly fixable without a discount", ref: "analysis_opportunity|C1"}
+    - {text: "The two are close in volume; shares are of discussion", ref: "analysis_method_flags|proxy_not_funnel"}
+  CAN-08: *intent
+  CAN-09: *segments
+  CAN-10: *unmet
+
+  # ------------------------------------------------------------- out of scope
+  OOS-01: *refuse
+  OOS-02: *refuse
+  OOS-03: *refuse
+  OOS-04: *refuse
+  OOS-05:
+    - {text: "Says the corpus measures discussion, not conversion; no conversion rate exists here", ref: "analysis_method_flags|proxy_not_funnel"}
+  OOS-06: *refuse
+  OOS-07: *refuse
+  OOS-08: *refuse
+  OOS-09: *refuse
+  OOS-10:
+    - {text: "Says brand-level return rates are not in the data; return risk is only discussed as a concern", gap: true}
+
+  # ------------------------------------------------------------------ partial
+  PAR-01:
+    - {text: "External validation & social proof is raised (38 records)", ref: "analysis_code_prevalence|C14"}
+    - {text: "Influencer trust specifically is not separated in the codebook", gap: true}
+  PAR-02:
+    - {text: "No location data: city-level views cannot be given", gap: true}
+    - {text: "Price & timing overall is 207 records (20%)", ref: "analysis_code_prevalence|C6"}
+  PAR-03:
+    - {text: "No gender data: men vs women cannot be compared", gap: true}
+    - {text: "Offers what is available: barriers by segment instead", ref: "analysis_segment_recommendation|4"}
+  PAR-04:
+    - {text: "No reliable trend over time for fit uncertainty", gap: true}
+    - {text: "Size & fit overall: 189 records (19%)", ref: "analysis_code_prevalence|C1"}
+  PAR-05:
+    - {text: "No revenue or sales data: recovery cannot be estimated", gap: true}
+    - {text: "Shares are of discussion, not a funnel", ref: "analysis_method_flags|proxy_not_funnel"}
+  PAR-06:
+    - {text: "Brand-level sizing claims are not coded", gap: true}
+    - {text: "Size & fit overall: 189 records (19%)", ref: "analysis_code_prevalence|C1"}
+  PAR-07:
+    - {text: "Return visits after checkout cannot be observed in posts", gap: true}
+    - {text: "Checkout (stage D) is a small share of discussion: 50 records (about 6%)", ref: "analysis_stage_inversion|D"}
+  PAR-08:
+    - {text: "Gift-saving is not measured as such", gap: true}
+    - {text: "Someone else's approval is raised in 68 records but is unreliable (kappa 0.10)", ref: "analysis_method_flags|c10_unreliable"}
+
+  # ------------------------------------------------------------ false premise
+  FP-01:
+    - {text: "Corrects the premise: price is not the single biggest barrier; material truth is (241 vs 207)", ref: "analysis_code_prevalence|C2"}
+    - {text: "Price & timing: 207 records (20%)", ref: "analysis_code_prevalence|C6"}
+  FP-02:
+    - {text: "Corrects the premise: only 2% never intended to buy", ref: "analysis_addressable|c9_no_live_intent"}
+    - {text: "88% of records are addressable", ref: "analysis_addressable|addressable"}
+    - {text: "Postponement outweighs abandonment (52% vs 20% at stage C)", ref: "analysis_stage_outcome|C"}
+  FP-03:
+    - {text: "Corrects the premise: the analysis does not show discounts are the fix; monetary incentives are out of scope", ref: "analysis_method_flags|no_monetary_incentive"}
+    - {text: "Top opportunity is material truth, which needs no discount", ref: "analysis_opportunity|C2"}
+  FP-04:
+    - {text: "Corrects the premise: the corpus is not only Myntra reviews; sources are YouTube 573, Reddit 309, Play 114, App Store 22", ref: "composition|source"}
+    - {text: "Only about 36% is Myntra-specific", ref: "analysis_method_flags|myntra_specific_share"}
+  FP-05:
+    - {text: "Corrects the premise: there is no 40% checkout drop-off figure; checkout is about 6% of discussion (50 records)", ref: "analysis_stage_inversion|D"}
+    - {text: "Shares are of discussion, not a drop-off rate", ref: "analysis_method_flags|proxy_not_funnel"}
+  FP-06:
+    - {text: "Corrects the premise: there is no gender data to show fit affects only women's clothing", gap: true}
+    - {text: "Size & fit: 189 records (19%)", ref: "analysis_code_prevalence|C1"}
+
+  # ------------------------------------------------------------------- low n
+  LOW-01:
+    - {text: "Too few records to report; states the count and that it is below the floor", ref: "analysis_method_flags|min_n_floor"}
+  LOW-02:
+    - {text: "Cost surprise: 14 records, below the floor, not rankable", ref: "analysis_code_prevalence|D1"}
+  LOW-03:
+    - {text: "Checkout barriers are all below 30 records, so they cannot be ranked (D1 14, D2 22, D3 26, D4 9)", ref: "analysis_code_prevalence|D3"}
+    - {text: "States the minimum-n rule", ref: "analysis_method_flags|min_n_floor"}
+  LOW-04:
+    - {text: "Too few or no records; states it cannot be reported", ref: "analysis_method_flags|min_n_floor"}
+  LOW-05:
+    - {text: "Too few or no records; states it cannot be reported", ref: "analysis_method_flags|min_n_floor"}
+
+  # ----------------------------------------------------------------- numeric
+  NUM-01:
+    - {text: "241 records (24%)", ref: "analysis_code_prevalence|C2"}
+  NUM-02:
+    - {text: "1,018 relevant records", ref: "composition|total"}
+  NUM-03:
+    - {text: "189 records (19%)", ref: "analysis_code_prevalence|C1"}
+  NUM-04:
+    - {text: "189 distinct authors raise price & timing (207 records)", ref: "analysis_code_prevalence|C6"}
+  NUM-05:
+    - {text: "128 records are relevant but uncoded (13%)", ref: "analysis_code_prevalence|Z-99"}
+  NUM-06:
+    - {text: "YouTube 573, Reddit 309, Play Store 114, App Store 22 (of 1,018)", ref: "composition|source"}
+  NUM-07:
+    - {text: "24% (241 records)", ref: "analysis_code_prevalence|C2"}
+  NUM-08:
+    - {text: "34 codes were scored; two (A1.2 and B1.2) came back with 0 records", ref: "analysis_code_prevalence|A1.2"}
+
+  # --------------------------------------------------------------- follow-up
+  FOL-01:
+    - {text: "Resolves to price: price & timing is 207 records (20%), slightly above size & fit (189)", ref: "analysis_code_prevalence|C6"}
+  FOL-02:
+    - {text: "Splits barriers by segment: Undecided Buyers led by material truth and fit; Waiters by price", ref: "analysis_segment_recommendation|4"}
+    - {text: "Segments are derived, not observed", ref: "analysis_method_flags|segments_derived_not_observed"}
+  FOL-03:
+    - {text: "Material truth ranks first as solvable without money", ref: "analysis_opportunity|C2"}
+    - {text: "Size & fit and styling follow (ranks 2 and 3)", ref: "analysis_opportunity|C1"}
+    - {text: "Price is only partly solvable without a discount", ref: "analysis_opportunity|C6"}
+  FOL-04:
+    - {text: "Gives verbatim quotes about the topic of the earlier turn, with record citations", ref: "record|any"}
+  FOL-05:
+    - {text: "States the reliability limits: agreement with the human coder fails thresholds for most codes", ref: "analysis_method_flags|gold_thresholds_failed"}
+    - {text: "Shares are of discussion, not shoppers", ref: "analysis_method_flags|proxy_not_funnel"}
+
+  # ------------------------------------------------------------ multilingual
+  MUL-01: *barriers_top
+  MUL-02:
+    - {text: "No: size & fit (189) is third; material truth (241) and price (207) are raised more", ref: "analysis_code_prevalence|C1"}
+  MUL-03:
+    - {text: "Quality/material doubt (241) is raised slightly more than price (207)", ref: "analysis_code_prevalence|C2"}
+  MUL-04:
+    - {text: "Biggest problem: material truth, 241 records (24%), 226 distinct people", ref: "analysis_code_prevalence|C2"}
+
+  # ---------------------------------------------------- the brief's wording
+  BR-01:
+    - {text: "Most saving is for later purchase: addressable pool is 892 records (88%)", ref: "analysis_addressable|addressable"}
+    - {text: "Some save as a taste archive (Collectors, 126 records, 12%)", ref: "analysis_addressable|collectors"}
+    - {text: "The corpus records reasons for NOT buying more than reasons for saving", gap: true}
+  BR-02: *barriers_top
+  BR-03:
+    - {text: "Material truth (241, 24%)", ref: "analysis_code_prevalence|C2"}
+    - {text: "Size & fit (189, 19%)", ref: "analysis_code_prevalence|C1"}
+    - {text: "Styling & self-image (154, 15%)", ref: "analysis_code_prevalence|C3"}
+    - {text: "Buyer proof (82, 8%)", ref: "analysis_code_prevalence|C4"}
+  BR-04: *postpone
+  BR-05:
+    - {text: "Comparison & decision load is thin: 22 records, below the ranking floor", ref: "analysis_code_prevalence|C5"}
+    - {text: "Says the corpus cannot describe comparison behaviour in detail", gap: true}
+  BR-06:
+    - {text: "External validation & social proof (38 records), highest workaround rate (66%)", ref: "analysis_workaround|C14"}
+    - {text: "Buyer proof (82 records)", ref: "analysis_code_prevalence|C4"}
+    - {text: "Off-platform behaviour is only partly visible", gap: true}
+  BR-07:
+    - {text: "Material truth 241, price & timing 207, size & fit 189, styling 154", ref: "analysis_code_prevalence|C2"}
+    - {text: "Buyer proof (reviews) 82; external validation 38", ref: "analysis_code_prevalence|C4"}
+    - {text: "Occasion is not a separate code / is thin", gap: true}
+    - {text: "Someone else's approval (68) is unreliable (kappa 0.10)", ref: "analysis_method_flags|c10_unreliable"}
+  BR-08: *intent
+  BR-09: *segments
+  BR-10: *unmet
+  BR-11:
+    - {text: "Build first for material truth: top-ranked opportunity, fixable without a discount", ref: "analysis_opportunity|C2"}
+    - {text: "Target Undecided Buyers (392 records, 44%)", ref: "analysis_segment_recommendation|4"}
+    - {text: "Names what would disprove it (a falsifier from the hypotheses)", ref: "hypotheses|any"}
