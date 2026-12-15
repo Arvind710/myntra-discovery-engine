@@ -3,8 +3,7 @@
 - every sidebar sub-link has an anchor on its page (a link that scrolls nowhere
   is worse than no link);
 - the validation data is aggregates only: no names, ages, IDs or free text;
-- reader-facing pages say "pain point", and "barrier" survives only on
-  Methods & limitations, where it is the method's own word;
+- pages say "barrier"; "pain point" appears only where it is introduced;
 - no page still points the reader at a page that no longer exists.
 """
 from __future__ import annotations
@@ -70,13 +69,22 @@ def _display_strings(path: Path) -> str:
                     and id(n) not in doc_nodes)
 
 
-def test_reader_pages_say_pain_point_not_barrier():
-    for f in ("overview.py", "data_collection.py", "journey_mapping.py",
-              "user_segmentation.py", "pain_points.py", "hypotheses_validation.py"):
-        text = _display_strings(VIEWS / f)
-        # the one regex that parses the pipeline's stored rationale is allowed
-        assert len(re.findall(r"\bbarriers?\b(?! are solvable)", text, re.I)) == 0, \
-            f"{f} still says 'barrier' to the reader"
+def test_pages_say_barrier_and_pain_point_only_where_introduced():
+    """'Barrier' is the study's word. 'Pain point' appears only where the term is
+    introduced: step 4's title and first section, and the Overview's intro."""
+    allowed = {"pain_points.py": 2, "overview.py": 1}
+    for f in VIEWS.glob("*.py"):
+        if f.name == "ask.py":
+            continue
+        text = _display_strings(f)
+        n = len(re.findall(r"\bpain[ -]points?\b", text, re.I))
+        assert n <= allowed.get(f.name, 0), f"{f.name} says 'pain point' {n} times"
+
+
+def test_journey_uses_the_deck_drop_off_names():
+    from lib import story as S
+    assert [S.stage_title(s) for s in S.STAGE_ORDER] == [
+        "Did not come back", "Could not find it", "Did not add to bag", "Did not pay"]
 
 
 def test_no_page_points_at_a_retired_page():

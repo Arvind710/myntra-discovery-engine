@@ -838,7 +838,7 @@ number it reports is a count of discussion rather than a measure of behaviour.
   browsable on the study's Data collection page (step 1).
 - Each record was scored for relevance, then classified against a frozen
   codebook of 34 barrier codes across four journey stages (the app calls them
-  "pain points" for readers; use that word in answers). Every code
+  "barriers", and the four stages are drop-offs A-D). Every code
   assignment carries an evidence span checked to be an exact substring of the
   original text.
 - In parallel, records were clustered with no sight of the codebook, so themes

@@ -107,8 +107,11 @@ def step_footer(step: int) -> None:
         left.page_link(str(VIEWS / p["file"]), label=f"← Step {step - 1} · {p['name']}")
     else:
         left.page_link(str(VIEWS / "overview.py"), label="← Overview")
+    st.html("<style>.st-key-next_step [data-testid='stPageLink']{display:flex;"
+            "justify-content:flex-end}</style>")
+    box = right.container(key="next_step")
     if step + 1 in nav.STEPS:
         n = nav.STEPS[step + 1]
-        right.page_link(str(VIEWS / n["file"]), label=f"Step {step + 1} · {n['name']} →")
+        box.page_link(str(VIEWS / n["file"]), label=f"Step {step + 1} · {n['name']} →")
     else:
-        right.page_link(str(VIEWS / "methods.py"), label="Methods & limitations →")
+        box.page_link(str(VIEWS / "methods.py"), label="Methods & limitations →")

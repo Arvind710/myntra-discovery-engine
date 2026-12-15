@@ -16,29 +16,30 @@
 # §5.3-§5.6, and each code's `question` and `boundary_note` in codebook_v1.yaml.
 # Nothing here introduces a claim the codebook does not already make.
 
+# Stage titles follow the submitted deck's drop-off names (2026-12-15).
 version: v1
 keyed_on: engine_code
 
 stages:
   A:
-    title: Coming back
-    user_situation: They saved something and never returned to the list.
+    title: Did not come back
+    user_situation: Saved an item and never opened the wishlist again.
     question: Does anything bring them back?
     metric: Share of wishlist-adders who open the wishlist within 30 days
     note: >
       Under-detected by construction. Forgetting produces no complaint, so a low
       count here is not evidence that this stage is small.
   B:
-    title: Finding it again
-    user_situation: They opened the list but could not get to the item.
+    title: Could not find it
+    user_situation: Opened the wishlist but could not get to the item.
     question: Is the list usable once you are in it?
     metric: Share of wishlist-openers who click into the item they came for
     note: >
       Also quiet. People rarely post about a list being hard to scroll; they just
       search for the item again instead.
   C:
-    title: Deciding on the item
-    user_situation: They found the item, opened it, and did not add it to the bag.
+    title: Did not add to bag
+    user_situation: Found the item, looked at it, and did not add it to the bag.
     question: What doubt is left unresolved?
     metric: Share of item-viewers who add to bag
     note: >
@@ -46,8 +47,8 @@ stages:
       whether a person has resolved their doubts is what separates one segment
       from another.
   D:
-    title: Checking out
-    user_situation: They added it to the bag and did not pay.
+    title: Did not pay
+    user_situation: Added it to the bag and never placed the order.
     question: What broke between the bag and the payment?
     metric: Share of add-to-bag users who complete the purchase
 

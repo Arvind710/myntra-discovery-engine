@@ -1,9 +1,9 @@
-"""Step 4 · Pain-point prioritisation: what stops people at the chosen step,
-which pain point to solve first, and whether that ranking survives other
+"""Step 4 · Barrier prioritisation: what stops people at the chosen step,
+which barrier to solve first, and whether that ranking survives other
 weights and an independent clustering.
 
 Moved from Analysis part 4 and Insights parts 2-3, 'what it found on its
-own' and the remaining insights (2026-12-15). 'Pain point' here means what
+own' and the remaining insights (2026-12-15). 'Barrier' here means what
 stops a saved item from being bought; the codebook calls them barriers.
 """
 
@@ -41,7 +41,7 @@ COMPONENTS = ["prevalence", "intensity", "defer_share",
 # Each slider's explanation comes from the shared vocabulary layer, so the same
 # words describe the same metric wherever it appears in the app.
 COMPONENT_HELP = {
-    "prevalence": "How much of the addressable conversation raises this pain point, "
+    "prevalence": "How much of the addressable conversation raises this barrier, "
                   "scaled against the largest. " + S.explain("share"),
     "intensity": S.explain("workaround"),
     "defer_share": S.explain("defer"),
@@ -64,15 +64,15 @@ section = ui.sectioner(4, colour=ACCENT)
 globals().update(pagedata.analysis())
 globals().update(pagedata.insights())
 
-ui.step_header(4, "Pain-point prioritisation: what to solve first",
+ui.step_header(4, "Pain points (barriers): what stops Undecided Buyers, and what to solve first",
                f"<b>{F.name_of(lead_code)}</b> ranks first: {int(lead_row['n'].iloc[0]):,} records, " f"and first in {top_hold:.1%} of {n_draws:,} random re-weightings.")
 
 # ============================================================== PART 4
-section(1, f"Pain points at {S.stage_title(lead).lower()}: what stops a saved item "
-           f"from being bought",
-        "Pain points here means what stops a saved item from being bought. Each bar is "
-        "one, in shoppers' own words. Grey = fewer than 30 records: shown, not ranked.",
-        "#CC79A7", slug="pain-points")
+section(1, f"Barriers at {S.stage_ref(lead)}: what stops a saved item from being "
+           f"bought",
+        "A barrier (pain point) is what stops a saved item from being bought. Each bar "
+        "is one, in shoppers' own words. Grey = fewer than 30 records: shown, not ranked.",
+        "#CC79A7", slug="barriers")
 
 shown = prev[(prev["stage"] == lead) & (prev["n"] > 0) & (prev["code"] != "Z-99")].copy()
 if shown.empty:
@@ -133,7 +133,7 @@ else:
     if not sub.empty:
         st.html(f"<div style='font-weight:700;margin:1.4rem 0 .1rem'>Inside the biggest "
                 f"one — “{S.voice(big)}”</div>")
-        note("A pain point's headline number does not tell you what to build; this split "
+        note("A barrier's headline number does not tell you what to build; this split "
              "does. A record can carry more than one, so these add to more than 100%.")
         d2 = sub.copy().sort_values("n")
         d2["what"] = d2["subcode"].map(
@@ -145,7 +145,7 @@ else:
                           for s in d2["subcode"]],
             text=[f" {v:.0%}  ({int(n):,})" for v, n in zip(d2["share"], d2["n"])],
             textposition="outside", cliponaxis=False,
-            hovertemplate="<b>%{y}</b><br>%{x:.0%} of this pain point<extra></extra>"))
+            hovertemplate="<b>%{y}</b><br>%{x:.0%} of this barrier<extra></extra>"))
         fig.update_layout(
             height=100 + 34 * len(d2), margin=dict(l=10, r=10, t=10, b=10),
             plot_bgcolor="rgba(0,0,0,0)", showlegend=False,
@@ -172,17 +172,17 @@ else:
         co = co[(co["code_a"].map(S.stage_of) == lead)
                 & (co["code_b"].map(S.stage_of) == lead)].head(3)
     if not co.empty:
-        st.html(f"<div style='font-weight:700;margin:1.4rem 0 .1rem'>Pain points that "
+        st.html(f"<div style='font-weight:700;margin:1.4rem 0 .1rem'>Barriers that "
                 f"travel together</div>")
         note("Each card compares two rates. <b>The top bar</b> is how often the people "
-             "who raised the first pain point <i>also</i> raised the second. <b>The bottom "
-             "bar</b> is how often anyone in the corpus raises that second pain point at "
-             "all. When the top bar is several times the bottom one, the two pain points "
+             "who raised the first barrier <i>also</i> raised the second. <b>The bottom "
+             "bar</b> is how often anyone in the corpus raises that second barrier at "
+             "all. When the top bar is several times the bottom one, the two barriers "
              "are travelling together rather than turning up side by side by accident — "
              "which usually means <b>one compound problem with one fix</b>. That ratio "
              "between the two bars is what the rest of this app calls <i>lift</i>. The "
              "three shown are the pairings with the widest gap, not the ones that come "
-             "up most often — two very common pain points land together a lot by accident.")
+             "up most often — two very common barriers land together a lot by accident.")
 
         def _rate_bar(pct: float, of_max: float, colour: str, label: str) -> str:
             """One rate, drawn to the same scale as its neighbour so the two bars
@@ -227,12 +227,12 @@ else:
 # it is a defence rather than a finding — but kept in the page, because a
 # barrier list assembled after the fact would be worthless and the only proof
 # that this one was not is the list itself.
-with st.expander("All 33 pain points (the list was fixed before the data was read)"):
+with st.expander("All 33 barriers (the list was fixed before the data was read)"):
     note("Committed to the repository with a version string and a date <b>before "
          "collection</b>. That is the defence against finding what you expected to "
          "find: the engine cannot invent a category mid-analysis to fit a result it "
-         "likes. Pain points that turned out to have no evidence are still shown, greyed — "
-         "a pain point nobody mentions is a result; a pain point never <i>checked</i> would "
+         "likes. Barriers that turned out to have no evidence are still shown, greyed — "
+         "a barrier nobody mentions is a result; a barrier never <i>checked</i> would "
          "be a hole.")
 
     def _barrier(code: str, n: int) -> str:
@@ -248,7 +248,7 @@ with st.expander("All 33 pain points (the list was fixed before the data was rea
     for col, stg in zip(st.columns([1, 1, 2, 1]), S.STAGE_ORDER):
         with col:
             st.html(f"<div style='border-top:4px solid {S.STAGE_COLOUR[stg]};"
-                    f"padding-top:.45rem;font-weight:700'>{S.stage_title(stg)}</div>"
+                    f"padding-top:.45rem;font-weight:700'>{S.stage_ref(stg)}</div>"
                     f"<div style='color:{MUTED};font-size:.74rem;margin-bottom:.5rem'>"
                     f"{stage_n.get(stg, 0):,} records</div>")
             rs = prev[prev["stage"] == stg].sort_values("n", ascending=False)
@@ -271,7 +271,7 @@ with st.expander("All 33 pain points (the list was fixed before the data was rea
 n_ranked = int(((opp["excluded"] == 0) & (opp["rank"].notna())).sum())
 
 section(2, f"Prioritisation: {F.name_of(lead_code)} ranks first",
-        f"{n_ranked} pain points have enough evidence to rank. Each is scored 0–1 on "
+        f"{n_ranked} barriers have enough evidence to rank. Each is scored 0–1 on "
         f"five criteria: <b>how often it comes up</b>, <b>workaround effort</b>, "
         f"<b>would-have-bought signals</b>, <b>fixable without a discount</b>, and "
         f"<b>evidence strength</b>.",
@@ -310,9 +310,9 @@ st.plotly_chart(
     width="stretch")
 note("<b>The longest bar is the answer</b> — bar length is the score at the weights "
      "you have set, and each coloured slice is how much one of the five questions "
-     "contributed to it. So the length says <i>which pain point wins</i> and the colours "
+     "contributed to it. So the length says <i>which barrier wins</i> and the colours "
      "say <i>what it won on</i>. Only the top nine are drawn; the full table is under "
-     "the chart. Pain points under 30 records are scored but never ranked — a handful of "
+     "the chart. Barriers under 30 records are scored but never ranked — a handful of "
      "comments cannot settle which problem is bigger.")
 
 # Robust to the WEIGHTS and robust to the LABELLING are different claims, and
@@ -363,7 +363,7 @@ if not price_live.empty and len(ranked):
             f"its job.** It scores **{float(pr['prevalence']):.2f}** on *how often it "
             f"comes up* — near the top — but only "
             f"**{float(pr['solvable_without_money']):.2f}** on *fixable without a "
-            f"discount*, because the assignment forbids monetary remedies. One low "
+            f"discount*, because the research scope rules out monetary remedies. One low "
             f"slice out of five is enough to move it down "
             f"{price_rank - size_rank} places. That is a statement about what this "
             f"project is allowed to build, not a claim that price does not matter — "
@@ -391,7 +391,7 @@ if lead_code and not lead_row.empty:
     strong = [c for c in COMPONENTS if float(lr[c]) >= 0.70]
     weakest = min(COMPONENTS, key=lambda c: float(lr[c]))
     verdict(f"<b>Solve first: {F.name_of(lead_code)}</b> (“{S.voice(lead_code)}”): "
-            f"{int(lr['n']):,} records, the biggest single pain point, no price change "
+            f"{int(lr['n']):,} records, the biggest single barrier, no price change "
             f"needed, and <b>0.70 or better on "
             f"{_WORD.get(len(strong), len(strong))} of the five</b> criteria. Its "
             f"weakest is "
@@ -406,7 +406,7 @@ section(3, "Sensitivity analysis: does the ranking survive different weights?",
         f"{n_draws:,} times, each weight moved at random by up to ±30%.",
         OK, slug="how-sure")
 
-note(f"Each re-run re-sorts all {n_ranked} pain points with the same scores and "
+note(f"Each re-run re-sorts all {n_ranked} barriers with the same scores and "
      f"different emphasis, and records where each one lands.")
 
 if sens.empty:
@@ -480,7 +480,7 @@ else:
                    dtick=1, range=[0.4, float(d["p95_rank"].max()) + 0.6]),
         yaxis=dict(showgrid=False))
     st.plotly_chart(fig, width="stretch")
-    note("Each bar spans the <b>5th to the 95th percentile</b> of where that pain point "
+    note("Each bar spans the <b>5th to the 95th percentile</b> of where that barrier "
          "landed — the band it stayed inside on 90% of the draws — and the dot is its "
          "average rank. A bare dot means the same rank on essentially every draw, "
          "however the weights were set. That is the strongest form this evidence can "
@@ -504,133 +504,125 @@ else:
                 "is a tie, and the interviews are the tiebreak rather than a "
                 "formality.", WARN)
 
-note("This tests the <b>pain-point</b> ranking. The matching test for the journey "
+note("This tests the <b>barrier</b> ranking. The matching test for the journey "
      "step (how much under-reporting would change it) is the prioritisation check in "
      "<b>Step 2 · Journey mapping</b>.")
 
 
-# ================================================= what it found on its own
-# What the engine found that nobody told it to look for. This is the answer to
-# "did it mine anything, or confirm a hunch at some expense?", so it belongs in
-# the argument rather than in an appendix.
-#
-# It used to be a bold line — "And 5 things nobody asked it to look for" — sunk
-# at the bottom of part 5, and a reader arriving at it could not tell what they
-# were looking at: nobody asked WHOM, to look for WHAT, and how would anyone
-# know? It is now a section of its own, with the comparison that makes it mean
-# something (28 hypotheses, written before the data was read) stated first, and
-# each card labelled with the KIND of thing it is in words rather than with the
-# pipeline's one-word `kind` field.
-KIND_LABEL = {
-    "structure":     "TWO PAIN POINTS THAT BEHAVE AS ONE",
-    "absence":       "SOMETHING THAT IS NOT THERE",
-    "contradiction": "TWO THINGS THAT DO NOT GO TOGETHER",
-    "segment":       "SOMETHING TRUE OF ONE GROUP",
-    "prevalence":    "SOMETHING ABOUT HOW OFTEN",
-    "method":        "SOMETHING ABOUT THE METHOD",
+# ================================================================ insights
+# The stored insight statements are the audit trail: model-written, every
+# number checked against the row it cites, never hand-edited. They carry raw
+# code ids and ratios, so each gets a plain headline here (display only) and
+# the stored statement sits underneath as the detail.
+HEADLINE = {
+    "INS-01": ("How barriers connect", "Material doubt and buyer proof come together",
+               "People doubting the fabric are 2.7× likelier to also want proof from "
+               "real buyers. Fixing one means fixing both."),
+    "INS-02": ("How barriers connect", "Fit doubts often bring in someone else's approval",
+               "2.9× likelier together; the approval side is coded with lower "
+               "confidence."),
+    "INS-08": ("How barriers connect", "Sizing is one moment, several barriers",
+               "Posts about sizing spill into approval, styling and material doubts."),
+    "INS-09": ("How barriers connect", "Quality, price, fit and risk blend into one decision",
+               "A cluster of posts found without the barrier list ties six barriers "
+               "together."),
+    "INS-12": ("How barriers connect", "Return worry goes with quality doubt, not price",
+               "Return risk is twice as likely alongside material doubt, and rarer than "
+               "chance alongside price."),
+    "INS-03": ("Who", "Undecided Buyers: material doubt and fit, almost equally",
+               "Material truth in 43% of their posts, Size & fit in 41%."),
+    "INS-04": ("Who", "Hesitant Waiters wait on price and value",
+               "Price & timing in 71% of their posts; quality doubt in 55%."),
+    "INS-05": ("Behaviour", "Shoppers leave Myntra to verify items",
+               "Two in three who need outside proof use a workaround to get it."),
+    "INS-06": ("Behaviour", "Checkout blockers name their own fix",
+               "About a third of checkout complaints say exactly what would have "
+               "unblocked them (small bases)."),
+    "INS-14": ("Behaviour", "At the decision drop-off, intent mostly survives",
+               "Posts that defer the purchase outnumber posts that abandon it, 52% to "
+               "20%: a large pool that can still be won."),
+    "INS-07": ("Where", "Price complaints are inflated by app-store reviews",
+               "Price & timing is 53% of Play Store posts against 24% on Reddit: partly "
+               "a source effect."),
+    "INS-10": ("What is missing", "Two expected wishlist problems never came up",
+               "No post mentions a reverse-chronological list or a missing change "
+               "signal."),
+    "INS-11": ("Confirms", "The chosen drop-off holds under under-reporting",
+               "The same check as step 2's prioritisation check."),
+    "INS-13": ("Confirms", "Material truth ranks first under any weighting",
+               "The same result as the sensitivity analysis above."),
 }
-# The stored statements are printed verbatim — they are the audit trail and
-# must not drift — which means they carry raw code ids against this app's rule
-# that the plain name leads. Same resolution as the method flags on Analysis:
-# name the barriers first, in the shopper's words, and let the statement follow.
-CODE_IN_TEXT = re.compile(r"\b([ABCD]\d{1,2}(?:\.\d)?)\b")
+GROUP_ORDER = ["How barriers connect", "Who", "Behaviour", "Where", "What is missing",
+               "Confirms"]
 
-
-def _barriers_in(statement: str) -> list[str]:
-    seen: list[str] = []
-    for code in CODE_IN_TEXT.findall(statement):
-        if S.voice(code) and code not in seen:
-            seen.append(code)
-    return seen
-
-
-def _barriers_named(codes: list[str], limit: int = 3) -> str:
-    if not codes:
-        return ""
-    shown = " · ".join(f"“{S.voice(c)}”" for c in codes[:limit])
-    return shown + (" · …" if len(codes) > limit else "")
-
-
-def _kind_label(kind: str, codes: list[str]) -> str:
-    """The pipeline's `kind` is one word for a family of shapes. "structure"
-    covers both a pair that travels together and a cluster that cuts across
-    several codes, and labelling the second "two barriers that behave as one"
-    over a card that names four of them is worse than no label at all."""
-    if kind == "structure" and len(codes) > 2:
-        return "ONE SHOPPER MOMENT, SEVERAL PAIN POINTS"
-    return KIND_LABEL.get(kind, kind.upper())
-
-
-ins = db.query("SELECT * FROM insights ORDER BY novelty DESC, insight_id")
+ins = db.query("SELECT * FROM insights ORDER BY insight_id")
 if not ins.empty:
-    novel = ins[ins["novelty"] == 1]
-    section(4, f"Unprompted findings: {len(novel)} patterns no hypothesis predicted",
-            "28 hypotheses were written down before any data was read. These patterns "
-            "match none of them: evidence the study discovered something rather than "
-            "only confirming what was expected. One comes from clustering the posts "
-            "without the pain-point list.",
-            ACCENT, slug="found-on-its-own")
-    for start in range(0, len(novel), 2):
-        for col, (_, i) in zip(st.columns(2), list(novel.iterrows())[start:start + 2]):
-            codes = _barriers_in(str(i["statement"]))
-            named = _barriers_named(codes)
-            col.html(
+    n_new = int((ins["novelty"] == 1).sum())
+    section(4, f"Insights: {len(ins)} patterns in the barrier data",
+            "What the barrier data shows beyond the ranking: which barriers come "
+            "together, who raises what, and what people do about it. "
+            f"<b>NEW</b> marks the {n_new} that nobody expected before the data was read.",
+            ACCENT, slug="insights")
+    ins = ins.assign(_g=ins["insight_id"].map(
+        lambda i: GROUP_ORDER.index(HEADLINE.get(i, ("Confirms",))[0])))
+    for g, rows_ in ins.sort_values(["_g", "insight_id"]).groupby("_g", sort=True):
+        heading(GROUP_ORDER[int(g)])
+        cards = []
+        for _, i in rows_.iterrows():
+            _, title, plain = HEADLINE.get(i["insight_id"],
+                                           ("", str(i["statement"])[:80], ""))
+            new_chip = (f"<span style='font-size:.6rem;font-weight:800;letter-spacing:"
+                        f".1em;color:{ACCENT};border:1px solid {ACCENT};border-radius:3px;"
+                        f"padding:.02rem .3rem;margin-left:.4rem'>NEW</span>"
+                        if int(i["novelty"]) == 1 else "")
+            cites = "; ".join(f"{c['table']}[{c['key']}]"
+                              for c in json.loads(i["cites"] or "[]"))
+            cards.append(
                 f"<div style='border:1px solid {HAIR};border-radius:7px;"
-                f"padding:.75rem .9rem;height:100%;min-height:210px'>"
-                f"<div style='font-size:.66rem;letter-spacing:.1em;color:{ACCENT};"
-                f"font-weight:700'>"
-                f"{_kind_label(str(i['kind']), codes)}</div>"
-                + (f"<div style='font-size:.85rem;font-weight:650;line-height:1.35;"
-                   f"margin-top:.35rem'>{named}</div>" if named else "")
-                + f"<div style='font-size:.87rem;line-height:1.45;margin:.35rem 0 .4rem;"
-                f"color:{MUTED}'>{i['statement']}</div>"
-                f"<div style='font-size:.82rem;line-height:1.4'>"
-                f"<b>So what:</b> {i['so_what']}</div></div>")
-    with st.expander("How a finding earned the word “new”"):
-        note("Every insight was embedded against all 28 pre-registered hypotheses, with "
-             "the similarity line <b>calibrated against a control set of deliberate "
-             "restatements</b> rather than chosen. The filter produced a shortlist; "
-             "these verdicts were then made by hand, because similarity separates a "
-             "methodological claim from a pain point hypothesis by form, not by content. "
-             "The first version of that filter was broken and returned a flattering "
-             "answer — how it was nearly wrong is in the P3 gate report on "
-             "<b>Methods &amp; limitations</b>.")
+                f"padding:.65rem .8rem'>"
+                f"<div style='font-weight:700;font-size:.93rem;line-height:1.35'>"
+                f"{title}{new_chip}</div>"
+                f"<div style='font-size:.84rem;line-height:1.45;margin:.25rem 0'>{plain}"
+                f"</div>"
+                f"<details style='margin-top:.35rem'><summary style='font-size:.74rem;"
+                f"color:{MUTED};cursor:pointer'>As stored, with its source</summary>"
+                f"<div style='font-size:.78rem;color:{MUTED};line-height:1.45;"
+                f"margin-top:.2rem'>{F.rename_text(str(i['statement']))}<br>"
+                f"<b>So what:</b> {F.rename_text(str(i['so_what']))}<br>"
+                f"<i>{i['insight_id']} · cites {cites}</i></div></details></div>")
+        st.html("<div style='display:grid;grid-template-columns:repeat(auto-fill,"
+                "minmax(300px,1fr));gap:.55rem;margin:.2rem 0 .4rem'>"
+                + "".join(cards) + "</div>")
+    with st.expander("How these were produced and checked"):
+        note("A model wrote each insight from the analysis tables. Every insight cites "
+             "the rows it rests on, and every number in it was matched against that "
+             "row before it was stored; insights failing either check were rejected. "
+             "Counts are in the P3 gate report on <b>Methods &amp; limitations</b>.")
+        note("<b>NEW</b> means not anticipated by the 28 expectations written down "
+             "before any data was read (in the problem statement, not the hypotheses "
+             "on step 5). Each insight was compared against all 28 by text similarity, "
+             "then the shortlist was checked by hand.")
+        note("Two insights (Material truth ranks first) quote the score as 0.819 and "
+             "99.6% of weightings, written before a 2026-08-23 rescore. The table now "
+             "reads 0.825 and 100%; the claim is unchanged, and the text is left as "
+             "written rather than edited by hand.")
 
 
-section(5, "Other findings",
-        "Pain points that were scored but not ranked, and everything else the data "
-        "supports.", ACCENT, slug="other-findings")
+section(5, "Barriers too thin to rank",
+        "Every barrier that was scored but has fewer than 30 posts, with the reason "
+        "it is not ranked.", ACCENT, slug="other-findings")
 
-with st.expander("Scored but not ranked — every pain point that did not make the cut"):
-    excl = opp[(opp["excluded"] == 1) | (opp["rank"].isna())].copy()
-    if excl.empty:
-        st.info("Every scored pain point is ranked.")
-    else:
+excl = opp[(opp["excluded"] == 1) | (opp["rank"].isna())].copy()
+if excl.empty:
+    st.info("Every scored barrier is ranked.")
+else:
+    with st.expander(f"{len(excl)} barriers scored but not ranked"):
         excl["voice"] = excl["code"].map(S.voice)
-        lines = ["| pain point | records | why it is not ranked |", "|---|---|---|"]
+        lines = ["| barrier | posts | why it is not ranked |", "|---|---|---|"]
         for _, e in excl.sort_values("n", ascending=False).iterrows():
-            lines.append(f"| “{e['voice']}” | {int(e['n'])} | {e['exclusion_reason']} |")
+            lines.append(f"| {F.name_of(e['code'])}: “{e['voice']}” | {int(e['n'])} | "
+                         f"{e['exclusion_reason']} |")
         st.markdown("\n".join(lines))
-
-with st.expander("Everything else the corpus supports, beyond the five above"):
-    if not ins.empty:
-        for _, i in ins[ins["novelty"] == 0].iterrows():
-            st.markdown(f"**{i['insight_id']} · {i['kind']}** — {i['statement']}")
-            st.caption(f"So what: {i['so_what']} · cites " + "; ".join(
-                f"`{c['table']}[{c['key']}]`" for c in json.loads(i["cites"])))
-    note("Every insight cites a materialised analysis row, and every number in it was "
-         "matched against that row before it was stored. Insights that failed either "
-         "check were rejected, given one repair attempt, and rejected again if they "
-         "still failed — the rejection counts are in the P3 gate report on Methods &amp; limitations.")
-    # These sentences are the model's and are not hand-edited, so when a number
-    # underneath one of them moves, the app says so rather than quietly
-    # correcting the text. This is the only insight that quotes the score.
-    note("One caveat on the insight about the opportunity score: its figures (score "
-         "0.819, top rank in 0.996 of draws) were written <b>before</b> the "
-         "2026-08-23 rescore that removed the circular component. The row now reads "
-         "<b>0.825</b> and <b>1.000</b> — the claim is unchanged and slightly "
-         "stronger, and both figures stay inside the verifier's tolerance. The "
-         "sentence is left as the model wrote it rather than edited by hand.")
 
 
 ui.step_footer(4)

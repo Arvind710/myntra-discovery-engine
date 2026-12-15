@@ -11,7 +11,7 @@ import pandas as pd
 import plotly.graph_objects as go
 import streamlit as st
 
-from lib import charts, db, framework as F, story as S, nav, ui, pagedata
+from lib import limits, charts, db, framework as F, story as S, nav, ui, pagedata
 
 MUTED, HAIR = ui.MUTED, ui.HAIR
 OK, WARN, BAD = ui.OK, ui.WARN, ui.BAD
@@ -29,19 +29,9 @@ RELIABILITY = {
 }
 
 st.title("Methods & limitations")
-st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .6rem;max-width:76ch;line-height:1.55'>How each step of the study works, how far its labels can be trusted, and what this kind of data cannot tell you. Here the pain points are called by their method name, <b>barriers</b>: the list of 33 is the study's <b>barrier codebook</b>.</div>")
+st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .6rem;max-width:76ch;line-height:1.55'>How each step of the study works, how far its labels can be trusted, and what this kind of data cannot tell you. The list of 33 barriers is the study's <b>codebook</b>, fixed before any data was read.</div>")
 
 globals().update(pagedata.analysis())
-
-# The five method blocks, labelled by the study step each belongs to. The
-# prioritisation check is the last part of step 2.
-MOVES = [
-    ("Data collection", "STEP 1", "#0072B2"),
-    ("Journey mapping", "STEP 2", "#56B4E9"),
-    ("Prioritisation check", "STEP 2", "#E69F00"),
-    ("User segmentation", "STEP 3", "#009E73"),
-    ("Pain-point prioritisation", "STEP 4", "#CC79A7"),
-]
 
 st.html(nav.anchor("how-each-step-works"))
 # ------------------------------------------------------------ how it knows
@@ -70,7 +60,7 @@ def _facts() -> dict:
     f["models"] = [str(m) for m in models["model"].tolist()]
     inv = db.query("SELECT stage, inversion_factor FROM analysis_stage_inversion "
                    "WHERE inversion_factor IS NOT NULL ORDER BY inversion_factor")
-    f["inversions"] = [(S.stage_title(str(r["stage"])),
+    f["inversions"] = [(S.stage_ref(str(r["stage"])),
                         float(r["inversion_factor"])) for _, r in inv.iterrows()]
     k = db.query("SELECT code, kappa FROM analysis_gold_agreement WHERE measurable = 1 "
                  "ORDER BY kappa DESC")
@@ -94,158 +84,129 @@ def _chips(items: list[str]) -> str:
         f"margin:.25rem .3rem 0 0'>{x}</span>" for x in items)
 
 
-def method(i: int, what: str, techniques: list[str], check: str) -> None:
-    title, kicker, colour = MOVES[i - 1]
-    st.html(
-        f"<div style='border:1px solid {HAIR};border-left:4px solid {colour};"
-        f"border-radius:8px;padding:.85rem 1rem;margin:.55rem 0'>"
-        f"<div style='display:flex;align-items:baseline;gap:.6rem;flex-wrap:wrap'>"
-        f"<span style='font-size:.66rem;font-weight:800;letter-spacing:.14em;"
-        f"color:{colour}'>{kicker}</span>"
-        f"<span style='font-weight:750;font-size:1.05rem'>{title}</span></div>"
-        f"<div style='font-size:.92rem;line-height:1.55;margin:.35rem 0 .1rem;"
-        f"max-width:82ch'>{what}</div>"
-        f"<div style='margin:.4rem 0 .1rem'>{_chips(techniques)}</div>"
-        f"<div style='font-size:.81rem;color:{MUTED};line-height:1.5;"
-        f"margin-top:.55rem;max-width:82ch'><b>How it is checked:</b> {check}</div>"
-        f"</div>")
+_kappa_best = (FACTS.get("kappa") or [("", 0)])[0]
+_kappa_worst = (FACTS.get("kappa") or [("", 0)])[-1]
+_inv_line = ", ".join(f"{name} {factor:.1f}×" for name, factor in FACTS.get("inversions", []))
+_models = ", ".join(f"<code>{m}</code>" for m in FACTS.get("models", []))
 
+# One row per study step: what happens, the techniques (folded), and the check
+# that would catch it going wrong. Numbers come from FACTS, read from tables.
+ROWS = [
+    ("STEP 1", "Data collection", "#0072B2",
+     f"<b>{FACTS.get('collected', 0):,}</b> posts, comments and reviews from Reddit, "
+     f"YouTube, Google Play and the App Store. Each was judged one at a time against a "
+     f"relevance rule written down before collection.",
+     ["exact-hash dedupe across sources", "near-dedupe within one author only",
+      "repeats across authors kept as consensus", "personal data scrubbed",
+      "Hinglish and Devanagari kept", "LLM relevance judgement, one record at a time",
+      "yield measured per query and subreddit"],
+     "A human hand-labelled a random sample without seeing the machine's call: "
+     "implied recall near 45%, reported. Low-yield subreddits were dropped only after "
+     "their yield was measured."),
+    ("STEPS 2 & 4", "Labelling", "#56B4E9",
+     f"A codebook of 4 drop-offs and <b>33 barriers</b>, frozen before any record was "
+     f"read. <b>{FACTS.get('labels', 0):,} labels</b> in two passes: drop-off, then "
+     f"barrier. Every label quotes the post.",
+     ["pre-registered, version-stamped codebook", "two-pass classification",
+      "verbatim quote required per label", "residual bucket for misses",
+      "sub-codes inside the largest barriers",
+      f"blind clustering: embeddings → UMAP → HDBSCAN, {FACTS.get('clusters', 0)} "
+      f"clusters"],
+     f"{FACTS.get('spans', 0):,} of {FACTS.get('labels', 0):,} quotes verified word for "
+     f"word. Agreement with a human coder per barrier (κ): best "
+     f"“{S.voice(_kappa_best[0])}” {_kappa_best[1]:.2f}, worst "
+     f"“{S.voice(_kappa_worst[0])}” {_kappa_worst[1]:.2f}. The blind clusters are the "
+     f"one view not shaped by the codebook."),
+    ("STEP 2", "Journey mapping", "#E69F00",
+     "Each label sits at one drop-off, giving the share of talk per drop-off. A and B "
+     "are quiet by nature, so the ranking is tested: how much under-reporting would "
+     "flip it?",
+     ["share of talk per drop-off, never a drop-off rate",
+      "inversion threshold: under-reporting needed to flip the answer",
+      "fragile below 3×", "per-source divergence"],
+     f"Computed and drawn on the chart: {_inv_line}. All past 3×, so the chosen "
+     f"drop-off holds."),
+    ("STEP 3", "User segmentation", "#009E73",
+     f"<b>{FACTS.get('segments', 0)} groups</b> from three yes/no questions the labels "
+     f"already answer: intent, timing, decision. No model call.",
+     ["deterministic rules", "‘not decided’ = any unresolved doubt at drop-off C",
+      "lift per group", "lift kept out of the score"],
+     "100% coverage, against 6.6% for an earlier split by stated motive, which people "
+     "rarely post."),
+    ("STEP 4", "Barrier prioritisation", "#CC79A7",
+     f"Five components, each scaled 0–1, with adjustable weights. The ranking is re-run "
+     f"<b>{FACTS.get('draws', 0):,} times</b> with the weights shifted "
+     f"±{FACTS.get('perturbation', 0):.0%}.",
+     ["prevalence", "workaround effort", "surviving intent",
+      "fixable without a discount", "evidence strength",
+      "leave-one-out per component", "co-occurrence lift with a support floor"],
+     "Seeded, so it reproduces exactly. Nothing under 30 posts is ranked. Every number "
+     "in a generated insight is checked against the row it cites."),
+    ("STEP 5", "Hypotheses & validation", "#D55E00",
+     "Six hypotheses formed from the barrier evidence, tested with the target segment "
+     "through a survey and five interviews.",
+     ["survey: 46 responses", "5 semi-structured interviews",
+      "instruments generated from the engine's hypotheses, by template"],
+     "Small samples: they test direction, not size. Only totals are stored."),
+]
 
-st.html(f"<div style='margin:2rem 0 .2rem'>"
+st.html(f"<div style='margin:1.4rem 0 .3rem'>"
         f"<div style='font-size:1.3rem;font-weight:750'>How each step works</div>"
         f"<div style='color:{MUTED};font-size:.9rem;max-width:74ch;line-height:1.5'>"
-        f"What actually happens, the technique that does it, and the check that "
-        f"catches it when it goes wrong. Nothing here is a black box: every model "
-        f"call is recorded with its cost, and every deterministic step re-runs to "
-        f"the same numbers.</div></div>")
+        f"What happens, and the check that would catch it going wrong.</div></div>")
+cells = []
+for kicker, name, colour, what, tech, check in ROWS:
+    chips = "".join(
+        f"<span style='display:inline-block;font-size:.72rem;border:1px solid {HAIR};"
+        f"border-radius:999px;padding:.1rem .5rem;margin:.2rem .25rem 0 0'>{t}</span>"
+        for t in tech)
+    cells.append(
+        f"<div style='padding:.7rem .8rem;border-top:1px solid {HAIR};"
+        f"border-left:4px solid {colour}'><div style='font-size:.62rem;font-weight:800;"
+        f"letter-spacing:.1em;color:{colour}'>{kicker}</div>"
+        f"<div style='font-weight:750;font-size:.95rem'>{name}</div></div>"
+        f"<div style='padding:.7rem .8rem;border-top:1px solid {HAIR};font-size:.86rem;"
+        f"line-height:1.5'>{what}<details style='margin-top:.3rem'><summary "
+        f"style='font-size:.76rem;color:{MUTED};cursor:pointer'>Techniques</summary>"
+        f"{chips}</details></div>"
+        f"<div style='padding:.7rem .8rem;border-top:1px solid {HAIR};font-size:.83rem;"
+        f"line-height:1.5;color:{MUTED}'>{check}</div>")
+head = (f"padding:.45rem .8rem;font-size:.66rem;font-weight:800;letter-spacing:.1em;"
+        f"color:{MUTED};border-top:1px solid {HAIR}")
+st.html(f"<div style='display:grid;grid-template-columns:minmax(150px,.8fr) 2.2fr 1.8fr;"
+        f"border:1px solid {HAIR};border-top:none;border-radius:8px;overflow:hidden;"
+        f"margin:.3rem 0'><div style='{head}'>STEP</div><div style='{head}'>WHAT "
+        f"HAPPENS</div><div style='{head}'>HOW IT IS CHECKED</div>"
+        + "".join(cells) + "</div>")
 
-_kappa_line = ", ".join(f"“{S.voice(c)}” κ {k:.2f}" for c, k in FACTS.get("kappa", [])[:1])
-_worst = (FACTS.get("kappa") or [("", 0)])[-1]
-_inv_line = ", ".join(f"{name} {factor:.1f}×" for name, factor in FACTS.get("inversions", []))
+st.html(f"<div style='display:grid;grid-template-columns:repeat(auto-fit,"
+        f"minmax(220px,1fr));gap:.6rem;margin:.9rem 0 .3rem'>"
+        + "".join(f"<div style='border-top:3px solid {HAIR};padding:.45rem .1rem 0'>"
+                  f"<div style='font-weight:700;font-size:.88rem'>{t}</div>"
+                  f"<div style='font-size:.8rem;color:{MUTED};line-height:1.45'>{d}</div>"
+                  f"</div>" for t, d in (
+            ("The app never counts anything",
+             "Every figure is a SELECT from a table the pipeline wrote in a recorded "
+             "run, so no two pages can disagree."),
+            ("Every model call is logged",
+             f"With its stage, model and estimated cost (see Pipeline below). Models: "
+             f"{_models}."),
+            ("Deterministic steps are seeded",
+             "They re-run to the same numbers, so a change can be told apart from "
+             "noise.")))
+        + "</div>")
 
-method(
-    1,
-    f"<b>{FACTS.get('collected', 0):,} comments, posts and reviews</b> collected from four "
-    f"public sources — Reddit, YouTube, Google Play and the App Store — then cut to "
-    f"the <b>{FACTS.get('relevant', 0):,}</b> that bear on saving and buying at all. The "
-    f"cut is the expensive part: every record is judged one at a time against a "
-    f"relevance rule that was written down <i>before</i> collection started.",
-    ["exact-hash dedupe across sources",
-     "MinHash near-dedupe <b>within one author only</b>",
-     "cross-author similarity kept as consensus, never deleted",
-     "personal data scrubbed to typed placeholders",
-     "Hinglish and Devanagari detected and kept",
-     "LLM relevance judgement, one record at a time",
-     "per-query and per-subreddit yield measured"],
-    "A human coder hand-labelled a random sample without seeing what the machine "
-    "decided. Implied recall came out near 45% on that sample — <b>reported, not "
-    "buried</b> — and five low-yield subreddits were dropped only after their yields "
-    "were measured. Cross-author duplication is the one thing the deduplicator is "
-    "forbidden to touch: fifty people saying “sizes run small” is the finding, not "
-    "noise.")
-
-method(
-    2,
-    f"Wishlisting is split into the four steps a saved item must survive, and "
-    f"<b>33 named barriers</b> beneath them — a codebook frozen and committed to the "
-    f"repository before a single record was read, so the engine cannot invent a "
-    f"category mid-analysis to fit a result it likes. "
-    f"<b>{FACTS.get('labels', 0):,} labels</b> were assigned in two passes.",
-    ["pre-registered codebook, version-stamped",
-     "two-pass classification: journey step, then barrier",
-     "every label must carry a verbatim quote from the record",
-     "residual bucket for anything the codebook misses",
-     "sub-codes inside the largest themes",
-     f"<b>blind clustering</b> — embeddings → UMAP → HDBSCAN, "
-     f"{FACTS.get('clusters', 0)} clusters",
-     "clusters reconciled against the codebook"],
-    f"<b>{FACTS.get('spans', 0):,} of {FACTS.get('labels', 0):,} evidence quotes verified "
-    f"word-for-word</b> against the record they came from. Agreement with the human "
-    f"coder is measured per barrier with Cohen's κ and published even where it fails "
-    f"— best {_kappa_line}, worst “{S.voice(_worst[0])}” κ {_worst[1]:.2f}. The blind "
-    f"clustering exists for one reason: it is the only view of this corpus not shaped "
-    f"by the codebook, so it is the only thing that can catch a barrier nobody "
-    f"thought to list.")
-
-method(
-    3,
-    "Every barrier is sorted back onto the step it belongs to, which says where the "
-    "conversation actually is. That alone would be a trap — two of the four steps are "
-    "silent by construction, because nobody posts about forgetting — so the ranking "
-    "is <b>attacked before it is used</b>: how far would a quiet step have to be "
-    "under-reported before it overtook the leader?",
-    ["share of conversation per step (never a drop-off rate)",
-     "inversion threshold — the under-reporting needed to flip the answer",
-     "a step is flagged fragile below 3×",
-     "per-source divergence, to catch a platform artefact",
-     "platform-mechanical barriers scored on Myntra-specific counts only"],
-    f"The threshold is computed, not asserted, and drawn on the chart rather than "
-    f"described beside it: {_inv_line}. Nothing here is a funnel — a record can raise "
-    f"barriers at more than one step, so these are shares of what is <i>talked "
-    f"about</i>, and the app refuses to draw a shape that would suggest otherwise.")
-
-method(
-    4,
-    f"Inside the chosen step, every person falls into one of <b>{FACTS.get('segments', 0)} "
-    f"groups</b> — not by a second opinion laid over the data, but by three questions "
-    f"the classification has already answered: is there intent, is it soon or later, "
-    f"and is the doubt resolved? A voiced doubt <i>is</i> an undecided decision.",
-    ["deterministic decision rules — no model call, no guessing at motive",
-     "“not decided” = any unresolved barrier at the decision step",
-     "lift per group: how much more often a group raises a barrier",
-     "the circularity in that lift stated, and kept out of the score"],
-    "Coverage is <b>100%</b> of the corpus. The segmentation it replaced asked "
-    "<i>why did you save this?</i> — a motive people rarely state in public — and "
-    "reached 6.6% coverage with a heavy bias towards the one motive that does get "
-    "said aloud. Deriving the groups from answers the classifier had already given "
-    "is what fixed it.")
-
-method(
-    5,
-    f"Each barrier is scored on five components, every one scaled to 0–1 so the "
-    f"weights mean what they say, and the weights are exposed as sliders rather than "
-    f"hard-coded. Then the whole ranking is re-run <b>{FACTS.get('draws', 0):,} times</b> "
-    f"with the weights perturbed ±{FACTS.get('perturbation', 0):.0%} to see whether the "
-    f"order was ever really about the weights.",
-    ["five components: prevalence, workaround effort, surviving intent, "
-     "fixable-without-discount, evidence strength",
-     f"Monte Carlo — {FACTS.get('draws', 0):,} seeded draws at "
-     f"±{FACTS.get('perturbation', 0):.0%}",
-     "leave-one-out: the ranking with each component zeroed in turn",
-     "co-occurrence lift and PMI, with a minimum-support floor",
-     "hypotheses with a stated falsifier; counts derived, never written by a model",
-     "novelty by embedding distance, threshold calibrated on a control set"],
-    "Every number in a generated insight is re-checked against the row it cites; a "
-    "claim that does not match is rejected, given one repair attempt, and rejected "
-    "again if it still fails. The Monte Carlo is seeded, so the whole scoring stage "
-    "reproduces exactly on a re-run — and nothing below a 30-record floor is ever "
-    "ranked, however good its score looks.")
-
-_models = ", ".join(f"<code>{m}</code>" for m in FACTS.get("models", []))
-st.html(
-    f"<div style='border-top:1px solid {HAIR};margin:1.2rem 0 0;padding-top:.8rem;"
-    f"font-size:.84rem;color:{MUTED};line-height:1.6;max-width:84ch'>"
-    f"<b>Three rules hold across every step.</b> "
-    f"<b>The app never counts anything.</b> Every figure on every page is a "
-    f"<code>SELECT</code> from a table the pipeline materialised during a recorded "
-    f"run, so no page can quietly disagree with another. "
-    f"<b>Every model call is logged</b> with its stage, its model and its estimated "
-    f"cost — the whole list is under <i>Pipeline, models and cost</i> below. Models "
-    f"used: {_models}. "
-    f"<b>Deterministic steps are seeded</b> and re-run to the same numbers, which is "
-    f"how a change to the scoring can be told apart from noise.</div>")
 
 # ============================================================== the checks
-ui.section("CHECKS", "Quality checks at a glance",
-           "Everything a sceptic should check, kept in the app so it is never only in "
-           "a repository.")
+ui.section("CHECKS", "Quality checks",
+           "How far the labels can be trusted, and whether a source skews the result.")
 
 a, b, c, d = st.columns(4)
 a.metric("Relevant records", f"{denom:,}")
 # Z-99 is the residual bucket, not a barrier. Counting it made this read
 # "32 of 34" against a page that says 33 everywhere else.
 real = prev[prev["code"] != "Z-99"]
-b.metric("Barriers (pain points) with evidence", f"{int((real['n'] > 0).sum())} of {len(real)}")
+b.metric("Barriers with evidence", f"{int((real['n'] > 0).sum())} of {len(real)}")
 z = prev[prev["code"] == "Z-99"]
 if not z.empty:
     c.metric("Relevant but unmatched", f"{float(z['share'].iloc[0]):.1%}")
@@ -283,24 +244,6 @@ with st.expander("Label reliability: machine vs human coder (κ)"):
                 f"The weakest of these sits under the sharpest claim in the project, and "
                 f"every page that leans on it says so. It is carried into the interviews "
                 f"as a question, never quoted as a finding.</div>")
-
-st.html(nav.anchor("cannot-tell"))
-with st.expander("What this data can't tell you"):
-    st.markdown("""
-- **Two steps are under-detected by construction.** Forgetting produces no complaint, so
-  a low count for *Coming back* is not evidence that it is small. That is the whole
-  reason the prioritisation check in Step 2 exists.
-- **A human agreed with the pipeline on 19 of 30 randomly drawn records** (63%, 95% CI
-  45–78%). Every disagreement fell on a record the filter **rejected**; all 9 it accepted
-  were confirmed. What is in this corpus belongs here — the open question is what is missing.
-- **The relevance rule is deliberately narrow**, excluding post-purchase satisfaction and
-  order/refund complaints. Admitting those would raise the material-quality and
-  returns-trust counts more than the others, so **the ranking is conditional on that rule.**
-- **Only ~36% of the corpus is Myntra-specific.** Platform-mechanical barriers are ranked
-  on their Myntra-specific count, not the pooled one.
-- **Reddit was collected through a third-party service** after its API proved unavailable.
-  Disclosed rather than hidden.
-""")
 
 st.html(nav.anchor("source-bias"))
 with st.expander("Source bias check: is a barrier an artefact of where it was found?"):
@@ -347,38 +290,17 @@ if gates:
 
 
 # ===================================================== registered limitations
-ui.section("LIMITS", "Registered limitations",
-           "The caveats that bind the findings, printed as the pipeline recorded them "
-           "so they cannot drift from what the analysis did.", BAD,
+ui.section("LIMITS", "Limitations: what the findings cannot claim",
+           "Recorded by the pipeline as it ran, so they cannot drift from what the "
+           "analysis did. Read every finding against them.", BAD,
            slug="registered-limits")
 
-flags = db.query("SELECT flag_id, scope, applies_to, severity, statement, basis "
-                 "FROM analysis_method_flags "
-                 "ORDER BY CASE severity WHEN 'binding' THEN 0 ELSE 1 END, flag_id")
+flags = db.query("SELECT flag_id, severity, statement, basis FROM analysis_method_flags "
+                 "ORDER BY CASE severity WHEN 'binding' THEN 0 WHEN 'important' THEN 1 "
+                 "ELSE 2 END, flag_id")
 if not flags.empty:
-    for _, f in flags.iterrows():
-        binding = str(f["severity"]) == "binding"
-        col = BAD if binding else WARN
-        # The statements are printed verbatim so they cannot drift from what the
-        # pipeline recorded — which means they carry raw code ids, against this
-        # app's rule that the plain name leads. Resolved by naming the barrier
-        # first rather than by rewriting the statement.
-        lead_in = ""
-        if str(f["scope"]) == "code":
-            try:
-                codes = [c for c in json.loads(f["applies_to"] or "[]") if S.voice(c)]
-            except (ValueError, TypeError):
-                codes = []
-            if codes:
-                lead_in = ("<b>" + " · ".join(f"“{S.voice(c)}”" for c in codes)
-                           + "</b><br>")
-        st.html(
-            f"<div style='display:flex;gap:.7rem;margin:.5rem 0;align-items:flex-start'>"
-            f"<span style='flex:0 0 auto;font-size:.62rem;font-weight:800;"
-            f"letter-spacing:.1em;color:{col};border:1px solid {col};border-radius:3px;"
-            f"padding:.1rem .35rem;margin-top:.15rem'>"
-            f"{str(f['severity']).upper()}</span>"
-            f"<span style='font-size:.86rem;line-height:1.5'>{lead_in}{f['statement']}"
-            f"<span style='color:{MUTED};font-size:.76rem'> — {f['basis']}</span>"
-            f"</span></div>")
-
+    limits.table(flags)
+note("<b>Also disclosed:</b> a human agreed with the relevance filter on 19 of 30 "
+     "randomly drawn records (63%, 95% CI 45–78%); every disagreement was a record the "
+     "filter rejected, and all 9 it accepted were confirmed. Reddit was collected "
+     "through a third-party service after its API proved unavailable.")

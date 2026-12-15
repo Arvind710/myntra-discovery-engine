@@ -23,9 +23,9 @@ st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .6rem;"
         f"max-width:76ch;line-height:1.55'>Myntra's goal is to raise the share of "
         f"shoppers who buy a wishlisted item within 30 days, without discounts. This "
         f"study finds the problem to solve: it reads 12,002 public posts, maps them "
-        f"onto the shopping journey, picks the step where people get stuck, finds who "
-        f"is stuck there and why, then checks the answer with a survey and "
-        f"interviews.</div>")
+        f"onto the wishlist journey, picks the drop-off where people stop, finds who "
+        f"stops there and the barriers (pain points) that stop them, then tests the "
+        f"reasons with a survey and interviews.</div>")
 st.markdown("**Secondary research at scale, not a dashboard.** No Myntra data is "
             "used. Every number traces back to a public post you can open.")
 
@@ -48,10 +48,10 @@ def findings() -> list[tuple[str, str, str, str, str]]:
         total = sum(per.get(s, 0) for s in S.STAGE_ORDER) or 1
         lead = max(S.STAGE_ORDER, key=lambda s: per.get(s, 0))
         out.append((
-            "STEP WHERE SHOPPERS GET STUCK",
+            "DROP-OFF WHERE SHOPPERS STOP",
             f"{per.get(lead, 0) / total:.0%}",
-            f"of the talk is about <b>one</b> of the four steps: "
-            f"<b>{S.stage_title(lead)}</b>",
+            f"of the talk is about <b>one</b> of the four drop-offs: "
+            f"<b>{S.stage_ref(lead)}</b>",
             f"{per.get(lead, 0):,} records — tested, not just the loudest",
             S.STAGE_COLOUR["C"]))
 
@@ -75,7 +75,7 @@ def findings() -> list[tuple[str, str, str, str, str]]:
         out.append((
             "TARGET SEGMENT",
             f"{int(r['n']):,}",
-            f"<b>{r['segment_name']}</b> — they want it, they want it soon, and one "
+            f"<b>{F.rename_text(str(r['segment_name']))}</b> — they want it, they want it soon, and one "
             f"doubt is in the way",
             f"{float(r['share']):.0%} of the people who still intend to buy",
             "#009E73"))
@@ -84,7 +84,7 @@ def findings() -> list[tuple[str, str, str, str, str]]:
     if not opp.empty:
         o = opp.iloc[0]
         out.append((
-            "TOP PAIN POINT",
+            "TOP BARRIER",
             f"{int(o['n']):,}",
             f"records name it: <b>{F.name_of(str(o['code']))}</b>, "
             f"“{S.voice(str(o['code']))}”",
@@ -99,7 +99,7 @@ def findings() -> list[tuple[str, str, str, str, str]]:
         out.append((
             "VALIDATED",
             f"{n / c['base']:.0%}",
-            "of surveyed shoppers most wanted the <b>photo-to-real gap</b> cleared",
+            "of surveyed shoppers most wanted <b>H1, the digital–real gap</b>, cleared",
             f"survey {v['survey']['responses']} responses · all {v['interviews']['n']} "
             f"interviewees checking the fabric",
             "#D55E00"))
@@ -136,10 +136,10 @@ if found:
 # cannot disagree.
 KEY = {
     "data_collection.py": "12,002 public posts → 1,018 analysed",
-    "journey_mapping.py": "80% of the talk is about deciding on the item",
+    "journey_mapping.py": "80% of the talk is about C · Did not add to bag",
     "user_segmentation.py": "6 groups; target: Undecided Buyers",
-    "pain_points.py": "33 pain points; Material truth ranks first",
-    "hypotheses_validation.py": "8 hypotheses; survey + 5 interviews confirm the top pain point",
+    "pain_points.py": "33 barriers; Material truth ranks first",
+    "hypotheses_validation.py": "6 hypotheses; survey + 5 interviews support H1 Digital–real gap",
     "ask.py": "Ask the corpus anything; every claim cited",
 }
 QUESTION = {info["file"]: info["question"] for info in nav.STEPS.values()}

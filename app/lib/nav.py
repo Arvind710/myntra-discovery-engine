@@ -64,25 +64,25 @@ PAGES: list[tuple[str, str, str | None, str, list[tuple[str, str]]]] = [
         ("who-its-about", "Who can be converted"),
         ("who-to-build-for", "Target segment"),
     ]),
-    ("pain_points.py", "4 · Pain-point prioritisation", None, "pain_points", [
-        ("pain-points", "Pain points at step C"),
+    ("pain_points.py", "4 · Barrier prioritisation", None, "pain_points", [
+        ("barriers", "Barriers at drop-off C"),
         ("what-to-solve", "Prioritisation"),
         ("how-sure", "Sensitivity analysis"),
-        ("found-on-its-own", "Unprompted findings"),
-        ("other-findings", "Other findings"),
+        ("insights", "Insights"),
+        ("other-findings", "Too thin to rank"),
     ]),
     ("hypotheses_validation.py", "5 · Hypotheses & validation", None, "hypotheses_validation", [
-        ("hypotheses", "Hypotheses"),
-        ("research-plan", "Research plan"),
-        ("validation", "Validation"),
+        ("problem", "Problem statement"),
+        ("hypotheses", "Hypotheses H1–H6"),
+        ("research-plan", "Validation method"),
+        ("validation", "Results"),
     ]),
     ("methods.py", "Methods & limitations", "🧪", "methods", [
         ("how-each-step-works", "How each step works"),
         ("label-reliability", "Label reliability"),
-        ("cannot-tell", "What the data can't tell you"),
         ("source-bias", "Source bias check"),
-        ("registered-limits", "Registered limitations"),
         ("pipeline", "Pipeline, models and cost"),
+        ("registered-limits", "Limitations"),
     ]),
     # "Ask AI" rather than "Ask": a first-time reader should be able to tell
     # from the nav that they can talk to something here. No sub-sections — a
@@ -100,24 +100,26 @@ STEPS: dict[int, dict] = {
         "method": "Secondary research at scale: public posts from four sources, "
                   "filtered for relevance against criteria fixed before collection."},
     2: {"name": "Journey mapping", "file": "journey_mapping.py",
-        "question": "Where between saving an item and buying it do shoppers get "
-                    "stuck?",
-        "method": "Journey mapping: every relevant post tagged against 33 pain "
-                  "points fixed before any data was read, then a check that the "
-                  "busiest step is not just the loudest."},
+        "question": "Where between saving an item and buying it do shoppers drop "
+                    "off?",
+        "method": "Journey mapping: the wishlist journey drawn as five steps with "
+                  "four drop-offs between them; every relevant post placed at the "
+                  "drop-off it describes, the drop-offs ranked by volume, then a "
+                  "check that the busiest one is not just the loudest."},
     3: {"name": "User segmentation", "file": "user_segmentation.py",
         "question": "Who is stuck at that step, and which group should we build for?",
         "method": "Segmentation by three yes/no questions (intent, timing, "
                   "decision), covering every record; target chosen on four tests."},
-    4: {"name": "Pain-point prioritisation", "file": "pain_points.py",
-        "question": "What stops them, and which pain point should be solved first?",
-        "method": "Pain-point mapping, then a weighted score on five criteria, "
-                  "tested with 1,000 random re-weightings and a cross-check by "
-                  "unsupervised clustering."},
+    4: {"name": "Barrier prioritisation", "file": "pain_points.py",
+        "question": "What stops them, and which barrier should be solved first?",
+        "method": "Every post at the drop-off coded against 33 barriers fixed "
+                  "before any data was read, then a weighted score on five criteria, "
+                  "tested with 1,000 random re-weightings."},
     5: {"name": "Hypotheses & validation", "file": "hypotheses_validation.py",
-        "question": "Does the answer hold up outside this data?",
-        "method": "Testable hypotheses, each with the result that would disprove "
-                  "it, checked against a survey and user interviews."},
+        "question": "Why don't Undecided Buyers add a saved item to the bag, and "
+                    "does the answer hold outside this data?",
+        "method": "Six hypotheses formed from the secondary research, tested with "
+                  "the target segment through a survey and user interviews."},
 }
 
 MUTED = "#8a8a8a"

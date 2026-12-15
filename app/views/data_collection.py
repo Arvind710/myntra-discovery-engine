@@ -36,7 +36,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
-from lib import charts, db, story as S, nav, ui
+from lib import limits, charts, db, story as S, nav, ui
 
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
@@ -102,36 +102,9 @@ n_curated, n_cur_scored = int(cur["collected"]), int(cur["scored"])
 n_cur_classified = int(cur["classified"])
 
 ui.step_header(
-    1, f"Data collection: {collected:,} public posts → {relevant:,} relevant → "
-       f"{analysed:,} analysed",
+    1, f"Data collection: {collected:,} public posts → {analysed:,} analysed",
     f"<b>{analysed:,}</b> of {collected:,} public posts are about saving and buying "
     f"and are analysed in every later step. No Myntra data is used.")
-
-# ------------------------------------------------------------- the chain
-CHAIN = [
-    (f"<b>{collected:,}</b> records read", f"from {n_public} public sources", BLUE),
-    (f"Only <b>{analysed:,}</b> bear on<br>the question", "the rest are about something "
-     "else", "#E69F00"),
-    ("<b>One stated rule</b><br>decided which", "written down before collection", "#CC79A7"),
-    (f"<b>{excluded_n:,}</b> set aside,<br>none deleted", "every removal has a logged "
-     "reason", "#56B4E9"),
-    ("The weak spot is<br><b>measured</b>", "untargeted scraping yields a quarter as "
-     "much", BAD),
-]
-cards = []
-for i, (headline, foot, colour) in enumerate(CHAIN, 1):
-    cards.append(
-        f"<div style='flex:1;min-width:150px;border-top:4px solid {colour};"
-        f"padding:.55rem .5rem .1rem 0'>"
-        f"<div style='font-size:.64rem;letter-spacing:.12em;color:{MUTED};"
-        f"font-weight:700'>{i}</div>"
-        f"<div style='font-size:.95rem;line-height:1.35;margin:.15rem 0 .3rem'>{headline}</div>"
-        f"<div style='font-size:.76rem;color:{MUTED};line-height:1.35'>{foot}</div></div>")
-arrow = (f"<div style='align-self:center;color:{MUTED};font-size:1.4rem;"
-         f"padding:0 .25rem'>&rsaquo;</div>")
-st.html("<div style='display:flex;flex-wrap:wrap;gap:.25rem;margin:.8rem 0 .2rem'>"
-        + arrow.join(cards) + "</div>")
-
 
 # ============================================================== PART 1
 section(1, "Sources: Reddit, YouTube, Play Store and App Store reviews",
@@ -181,12 +154,12 @@ st.html(
     f"margin-left:.4rem'>scored for relevance</span></div>"
     f"<div><span style='font-size:1.35rem;font-weight:750;color:{MUTED}'>"
     f"{n_cur_classified}</span><span style='font-size:.86rem;color:{MUTED};"
-    f"margin-left:.4rem'>carrying a pain point</span></div></div>"
+    f"margin-left:.4rem'>carrying a barrier</span></div></div>"
     f"<div style='font-size:.82rem;color:{MUTED};line-height:1.5;margin-top:.5rem'>"
     f"A fifth source sits outside the chart above, deliberately. "
     f"<code>curated</code> is hand-picked published research — usability studies "
     f"and industry reports, not user conversation — so it is <b>never scored for "
-    f"relevance and never counted in any pain point, share or ranking</b>. Those two "
+    f"relevance and never counted in any barrier, share or ranking</b>. Those two "
     f"zeroes are queried on every page load, not assumed. It exists so <b>Ask AI</b> "
     f"can corroborate or contradict what this corpus says against an outside "
     f"source, and all {n_curated} are readable at the bottom of this page.</div></div>")
@@ -221,7 +194,7 @@ steps = [
      "judged one by one against the inclusion criteria (1.3), with the reason stored"),
     ("Five low-yield subreddits", -(relevant - analysed), "relative",
      "general and city forums that produced almost nothing on topic"),
-    ("Analysed", analysed, "total", "the only records carrying a journey step and a pain point"),
+    ("Analysed", analysed, "total", "the only records carrying a journey step and a barrier"),
 ]
 fig = go.Figure(go.Waterfall(
     orientation="v",
@@ -352,11 +325,6 @@ if SAMPLE.exists():
             f"toward price/value and delivery-and-trust subject matter. Recorded as a "
             f"limitation rather than repaired, because repairing it means re-running the "
             f"whole analysis.", icon="⚠️")
-        if hr.get("interpretation", "").startswith("PENDING"):
-            note("One caveat on the caveat, from the reviewer's own note: a mark of "
-                 "<i>wrong</i> may mean the record <b>is</b> relevant, or that it should "
-                 "not be in the data at all. The two have different implications "
-                 "and the review UI did not persist enough detail to separate them.")
 
 
 # ============================================================== PART 4
@@ -457,7 +425,7 @@ if not yield_df.empty:
             f"collection is ever re-run.", BAD)
 
 with st.expander("Every search term, and how well it worked"):
-    note("A pain point that only ever appears under one search term may be an artefact of "
+    note("A barrier that only ever appears under one search term may be an artefact of "
          "that term rather than a fact about shoppers. The listings marked "
          "<code>play/</code> and <code>appstore/</code> used no search at all — they "
          "take the newest reviews in order, which is why they yield so little.")
@@ -498,21 +466,15 @@ st.info(
 
 # The corpus-level caveats, read from the table the pipeline writes so they
 # cannot drift from what the analysis actually did.
-flags = db.query("""SELECT statement, basis, severity FROM analysis_method_flags
+flags = db.query("""SELECT flag_id, statement, basis, severity FROM analysis_method_flags
                     WHERE scope = 'corpus'
                     ORDER BY CASE severity WHEN 'binding' THEN 0 ELSE 1 END""")
 if not flags.empty:
-    heading("What this corpus cannot be asked to answer", top="1.8rem")
-    for _, f in flags.iterrows():
-        col = BAD if str(f["severity"]) == "binding" else WARN
-        st.html(
-            f"<div style='display:flex;gap:.7rem;margin:.5rem 0;align-items:flex-start'>"
-            f"<span style='flex:0 0 auto;font-size:.62rem;font-weight:800;"
-            f"letter-spacing:.1em;color:{col};border:1px solid {col};border-radius:3px;"
-            f"padding:.1rem .35rem;margin-top:.15rem'>{str(f['severity']).upper()}</span>"
-            f"<span style='font-size:.86rem;line-height:1.5'>{f['statement']}"
-            f"<span style='color:{MUTED};font-size:.76rem'> — {f['basis']}</span>"
-            f"</span></div>")
+    heading("What this data cannot be asked to answer", top="1.8rem")
+    st.html(f"<div style='color:{MUTED};font-size:.88rem;margin:-.2rem 0 .5rem'>"
+            f"{len(flags)} limits on the collected data, recorded by the pipeline. The "
+            f"full list is on <b>Methods &amp; limitations</b>.</div>")
+    limits.table(flags)
 
 
 # ========================================================== read it yourself

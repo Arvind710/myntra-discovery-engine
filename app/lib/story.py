@@ -55,6 +55,11 @@ def stage_title(stage: str) -> str:
     return stages().get(stage, {}).get("title", stage)
 
 
+def stage_ref(stage: str) -> str:
+    """'C · Did not add to bag': the deck's letter and drop-off name together."""
+    return f"{stage} · {stage_title(stage)}"
+
+
 def stage_of(code: str) -> str:
     return "Z" if str(code).startswith("Z") else str(code)[0]
 
@@ -199,7 +204,7 @@ SEGMENT_DERIVATION = (
     "2. **Soon, or later?** — waiting on a price, a restock or an occasion "
     "means later.\n"
     "3. **Have they decided?** — and this is the link to the journey: *any "
-    "unresolved doubt from* **Deciding on the item** *means they have not "
+    "unresolved doubt at* **C · Did not add to bag** *means they have not "
     "decided.* A voiced doubt IS an undecided decision.\n\n"
     "That is why the groups below are a re-cut of the same evidence rather than "
     "a new opinion, and why coverage is 100% where an earlier motivation-based "
