@@ -17,7 +17,7 @@ VIEWS = Path(__file__).resolve().parent
 MUTED, HAIR = ui.MUTED, ui.HAIR
 
 st.html(f"<div style='font-size:.7rem;font-weight:800;letter-spacing:.16em;"
-        f"color:{ui.BLUE};margin:0 0 .3rem'>A PROBLEM-DISCOVERY STUDY</div>")
+        f"color:{ui.BLUE};margin:0 0 .3rem'>AI-POWERED PRODUCT DISCOVERY</div>")
 st.title("Why don't Myntra shoppers buy what they wishlist?")
 st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .6rem;"
         f"max-width:76ch;line-height:1.55'>Myntra's goal is to raise the share of "

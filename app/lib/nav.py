@@ -158,7 +158,7 @@ def render(current_url_path: str, views_dir) -> None:
         st.html(_css())
         st.html(
             f"<div style='font-size:.66rem;font-weight:800;letter-spacing:.16em;"
-            f"color:{MUTED};margin:.2rem 0 .5rem'>THE STUDY</div>")
+            f"color:{MUTED};margin:.2rem 0 .5rem'>PRODUCT DISCOVERY</div>")
 
         for filename, title, icon, url_path, subs in PAGES:
             is_current = (url_path == current_url_path)
