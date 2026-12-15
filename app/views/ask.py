@@ -536,8 +536,7 @@ def render_references(resolved: list[dict]) -> None:
                     f"{item['label']}</div></div></div>")
             st.html("".join(parts))
         st.caption("Every number is checked against these rows and every quote "
-                   "against its record before the answer is shown. Shares are of "
-                   "public discussion, never drop-off.")
+                   "against its record before the answer is shown.")
 
 
 def _find_api_key() -> tuple[str, str]:
@@ -643,6 +642,55 @@ def _title_from(question: str) -> str:
 
 st.html(CSS)
 
+# NO JUMPING TO THE BOTTOM
+# ------------------------
+# A page with `st.chat_input` in it gets Streamlit's stick-to-bottom scroller
+# (`stAppScrollToBottomContainer`): whenever the page grows while the reader is
+# at the bottom, it animates the scroll down to the new bottom. So a reader who
+# had just started on an answer was thrown to the end of it when the evidence
+# expander arrived on the closing rerun, and opening the expander threw them to
+# the last figure. There is no option to turn it off.
+#
+# The scroller moves the page by writing `scrollTop`. This script refuses that
+# write on the one container when it would move the page DOWN, which leaves the
+# reader's own scrolling (wheel, touch, keys, scrollbar — none of them use that
+# setter) and any scroll back to the top untouched. In its place it does the one
+# scroll a chat page should do: when a new question appears, bring it to the
+# top of the view, so the answer streams in below it and nothing moves while it
+# is read. Installed once per browser tab; it re-attaches if Streamlit swaps the
+# container, and does nothing on a page without one.
+SCROLL_JS = """
+<style>[data-testid="stChatMessage"]:has(.ask-q){scroll-margin-top:4.5rem}</style>
+<script>
+(() => {
+  if (window.__askNoJump) return;
+  window.__askNoJump = true;
+  const desc = Object.getOwnPropertyDescriptor(Element.prototype, "scrollTop");
+  let seen = -1, lastBox = null;
+  const tick = () => {
+    const box = document.querySelector('[data-testid="stAppScrollToBottomContainer"]');
+    if (!box) { seen = -1; return; }
+    if (!box.__noJump) {
+      box.__noJump = true;
+      Object.defineProperty(box, "scrollTop", {
+        configurable: true,
+        get() { return desc.get.call(this); },
+        set(v) { if (v <= desc.get.call(this)) desc.set.call(this, v); },
+      });
+    }
+    const qs = box.querySelectorAll('[data-testid="stChatMessage"]:has(.ask-q)');
+    if (box !== lastBox) { lastBox = box; seen = qs.length; return; }
+    if (qs.length > seen && qs.length) {
+      qs[qs.length - 1].scrollIntoView({ block: "start", behavior: "smooth" });
+    }
+    seen = qs.length;
+  };
+  setInterval(tick, 150);
+})();
+</script>
+"""
+st.html(SCROLL_JS, unsafe_allow_javascript=True)
+
 
 # WHY THERE IS NO PAGE HEADER HERE ANY MORE
 # -----------------------------------------
@@ -730,8 +778,8 @@ if thread["messages"] or _in_flight_early:
             f"<span style='font-size:.68rem;font-weight:800;letter-spacing:.18em;"
             f"color:{MUTED}'>ASK AI</span>"
             f"<span style='font-size:.78rem;color:{MUTED};line-height:1.5'>"
-            f"grounded in <b>1,018</b> analysed records · every claim cited · "
-            f"shares of <b>discussion</b>, never drop-off</span></div>")
+            f"grounded in <b>1,018</b> analysed records · every claim cited"
+            f"</span></div>")
 
 for msg in thread["messages"]:
     with st.chat_message(msg["role"], avatar=AVATAR[msg["role"]]):
