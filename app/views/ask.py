@@ -238,6 +238,19 @@ TABLE_LABEL = {
 # Hiding the tail keeps the machinery off the screen while the text lands.
 _PARTIAL_CITE = re.compile(r"\[\[[^\]]*$")
 
+
+def _hide_open_marks(text: str) -> str:
+    """Mid-stream, drop a bold mark whose partner hasn't arrived yet.
+
+    `**86% (of 241` would otherwise show its raw stars until the closing `**`
+    lands. The words still show, unbolded, and turn bold once the pair closes.
+    """
+    text = re.sub(r"\*+$", "", text)           # a mark still arriving
+    if text.count("**") % 2:
+        i = text.rfind("**")
+        text = text[:i] + text[i + 2:]
+    return text
+
 # The engine gets the same face it wears in the nav; the reader keeps
 # Streamlit's default. An avatar is the cheapest way to tell two voices apart
 # on a long page, and it survives any theme.
@@ -920,7 +933,7 @@ if question:
         acc = ""
         for delta in stream():
             acc += delta
-            visible = _PARTIAL_CITE.sub("", acc)
+            visible = _hide_open_marks(_PARTIAL_CITE.sub("", acc))
             holder.markdown(
                 present_answer(number_citations(
                     A.own_paragraph_for_interpretation(visible))[0]) + " ▌",

@@ -12,7 +12,7 @@ from pathlib import Path
 
 ASK = Path(__file__).resolve().parents[1] / "app" / "views" / "ask.py"
 NAMES = {"ACCENT", "INTERP_TAG", "_BOLD", "_ITAL", "_INTERP_PARA", "_SENTENCE", "_CITED"}
-FUNCS = {"_inline_md", "_reading_block", "present_answer"}
+FUNCS = {"_inline_md", "_reading_block", "present_answer", "_hide_open_marks"}
 
 
 def _load() -> dict:
@@ -51,3 +51,10 @@ def test_plain_paragraphs_are_untouched():
 def test_reading_keeps_bold_as_html_not_stars():
     out = _load()["present_answer"]("Interpretation: Test it on **saved items** first.")
     assert "<b>saved items</b>" in out and "**" not in out
+
+
+def test_an_unclosed_bold_mark_is_hidden_while_streaming():
+    hide = _load()["_hide_open_marks"]
+    assert hide("Doubt leads at **86% (of 241") == "Doubt leads at 86% (of 241"
+    assert hide("Doubt leads at **86%*") == "Doubt leads at 86%"
+    assert hide("Doubt leads at **86%** of") == "Doubt leads at **86%** of"
