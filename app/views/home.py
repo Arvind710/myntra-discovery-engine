@@ -188,8 +188,6 @@ if found:
     st.html("<div style='display:flex;flex-wrap:wrap;gap:.4rem 1.1rem;"
             "margin:.5rem 0 1.1rem'>" + cards + "</div>")
 
-st.warning(S.PROXY_WARNING, icon="⚠️")
-
 
 # ------------------------------------------------------------ how it knows
 # The techniques, one block per move. This exists because "we read public

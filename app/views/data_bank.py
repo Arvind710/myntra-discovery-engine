@@ -135,8 +135,6 @@ cur = db.query("""
 n_curated, n_cur_scored = int(cur["collected"]), int(cur["scored"])
 n_cur_classified = int(cur["classified"])
 
-st.warning(S.PROXY_WARNING, icon="⚠️")
-
 # ------------------------------------------------------------- the chain
 CHAIN = [
     (f"<b>{collected:,}</b> records read", f"from {n_public} public sources", BLUE),

@@ -239,10 +239,3 @@ THE_MODEL = (
     "those ways are what this engine counts."
 )
 
-PROXY_WARNING = (
-    "**Everything here is a share of conversation, not a drop-off rate.** This project "
-    "has no access to Myntra's analytics. It reads what people say in public — so it "
-    "measures what gets *talked about*, weighted by how hard people work around it. "
-    "Barriers nobody posts about are under-counted by construction, and the biggest of "
-    "those is forgetting."
-)

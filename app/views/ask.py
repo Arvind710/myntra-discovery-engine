@@ -72,6 +72,7 @@ import streamlit as st
 
 from lib import analyst as A
 from lib import db, nav, story as S, verify as V
+from lib.evidence import SOURCE_NAME, example_quote, humanise_row
 
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
@@ -356,7 +357,7 @@ def _describe_key(table: str, key: str) -> str:
     return " · ".join(named)
 
 
-def resolve_references(refs: list[dict], answer) -> list[dict]:
+def resolve_references(refs: list[dict], answer, con=None) -> list[dict]:
     """Turn citations into plain, self-contained dicts.
 
     Resolved once, at answer time, rather than on every rerun: a Streamlit
@@ -370,6 +371,9 @@ def resolve_references(refs: list[dict], answer) -> list[dict]:
     rows = {(r["_cite"]["table"], str(r["_cite"]["key"])): r
             for r in answer.rows if r.get("_cite")}
 
+    # Records the answer already quotes are not repeated as a figure's example,
+    # and no two figures share one.
+    quoted = {ref["key"] for ref in refs if ref["table"] == "record"}
     out = []
     for ref in refs:
         item = {"n": ref["n"],
@@ -394,6 +398,10 @@ def resolve_references(refs: list[dict], answer) -> list[dict]:
                          if not str(k).startswith("_") and k != "run_id"
                          and v is not None}
                 item["pretty"] = humanise_row(ref["table"], shown)
+                ex = example_quote(con, ref["table"], row, skip=quoted)
+                if ex:
+                    quoted.add(ex["record_id"])
+                    item["example"] = ex
         out.append(item)
     return out
 
@@ -466,72 +474,26 @@ ANSWER_KEY = (
     f"<span style='color:{ACCENT};font-weight:700'>{INTERP_TAG}</span> "
     f"is inference from that evidence, not a measured fact</div>")
 
-SOURCE_NAME = {"reddit": "Reddit", "youtube": "YouTube", "play": "Google Play review",
-               "appstore": "App Store review", "curated": "Published research"}
-
-
-def _pct(x) -> str:
-    try:
-        return f"{float(x) * 100:.0f}%"
-    except (TypeError, ValueError):
-        return ""
-
-
-def _num(x) -> str:
-    try:
-        f = float(x)
-    except (TypeError, ValueError):
-        return str(x)
-    return f"{int(f):,}" if f == int(f) else f"{f:.2f}"
-
-
-def humanise_row(table: str, row: dict) -> str:
-    """One plain sentence for a cited analysis row, in place of a column dump.
-    Falls back to readable `name value` pairs for any table not listed."""
-    g = row.get
-    try:
-        if table == "analysis_code_prevalence":
-            return (f"{S.name(g('code'))}: <b>{_num(g('n'))} of {_num(g('denominator'))}</b> "
-                    f"records ({_pct(g('share'))}), from {_num(g('n_distinct_authors'))} "
-                    f"different people across {_num(g('n_sources'))} sources")
-        if table == "analysis_source_code":
-            return (f"On {SOURCE_NAME.get(g('source'), g('source'))}: {S.name(g('code'))} in "
-                    f"<b>{_num(g('n'))} of {_num(g('denominator'))}</b> records ({_pct(g('share'))})")
-        if table == "analysis_segment_code_v2":
-            return (f"{g('segment_name')}: {S.name(g('code'))} in <b>{_num(g('n'))} of "
-                    f"{_num(g('denominator'))}</b> records in that group ({_pct(g('share'))})")
-        if table == "analysis_cooccurrence":
-            return (f"{S.name(g('code_a'))} and {S.name(g('code_b'))} appear together in "
-                    f"<b>{_num(g('n_joint'))}</b> records — {float(g('lift')):.1f}× what "
-                    f"chance would give")
-        if table == "analysis_opportunity":
-            rank = f"ranked #{_num(g('rank'))}" if g("rank") not in (None, "") else "not ranked"
-            return (f"{S.name(g('code'))}: {rank}, opportunity score "
-                    f"<b>{float(g('score')):.2f}</b>, on {_num(g('n'))} records")
-        if table == "analysis_addressable":
-            return (f"{g('label')}: <b>{_num(g('n'))}</b> records "
-                    f"({_pct(g('share_of_corpus'))} of the corpus)")
-        if table == "analysis_segment_recommendation":
-            pick = " — the group the engine recommends building for" if g("recommended") else ""
-            return (f"{g('segment_name')}: <b>{_num(g('n'))}</b> records, "
-                    f"{_pct(g('share'))} of the addressable discussion{pick}")
-        if table == "analysis_method_flags":
-            # Shown whole (the longest is ~430 characters): a limitation cut
-            # off mid-word reads as a fault in the page, not in the data.
-            return html.escape(str(g("statement") or "").replace(" -- ", " — "))
-    except (TypeError, ValueError, KeyError):
-        pass
-    shown = [(k, v) for k, v in row.items()
-             if not str(k).startswith("_") and k != "run_id" and v is not None][:8]
-    return " · ".join(f"{str(k).replace('_', ' ')} {_num(v)}" for k, v in shown)
-
-
 _CARD = ("display:flex;gap:.6rem;align-items:flex-start;padding:.5rem 0;"
          f"border-bottom:1px solid {HAIR}")
 _BADGE = (f"flex:none;min-width:1.7rem;text-align:center;font-size:.72rem;font-weight:700;"
           f"color:{ACCENT};border:1px solid {ACCENT};border-radius:6px;padding:.05rem .25rem")
 _HEAD = (f"font-size:.66rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;"
          f"color:{MUTED};margin:.7rem 0 .1rem")
+
+
+def _example_html(ex: dict | None) -> str:
+    """The real post behind a figure: verbatim, attributed, linked."""
+    if not ex:
+        return ""
+    src = SOURCE_NAME.get(ex.get("source", ""), ex.get("source", ""))
+    link = (f" · <a href='{html.escape(ex['url'], quote=True)}' target='_blank' "
+            f"rel='noopener'>open ↗</a>" if ex.get("url") else "")
+    return (f"<div style='margin:.3rem 0 .1rem;padding-left:.6rem;"
+            f"border-left:2px solid {HAIR};font-style:italic;line-height:1.45;"
+            f"font-size:.9rem'>e.g. “{ex['quote']}”"
+            f"<span style='font-style:normal;color:{MUTED};font-size:.76rem'>"
+            f" — {src}{link}</span></div>")
 
 
 def render_references(resolved: list[dict]) -> None:
@@ -563,10 +525,13 @@ def render_references(resolved: list[dict]) -> None:
         if rows:
             parts = [f"<div style='{_HEAD}'>The numbers behind it</div>"]
             for item in rows:
-                line = item.get("pretty") or item.get("row") or item.get("detail", "")
+                # `row` was the old column dump; transcripts saved before this
+                # change still carry it, and it is not shown any more.
+                line = item.get("pretty") or item.get("detail", "")
                 parts.append(
                     f"<div style='{_CARD}'><span style='{_BADGE}'>{item['n']}</span>"
                     f"<div style='min-width:0'><div style='line-height:1.5'>{line}</div>"
+                    f"{_example_html(item.get('example'))}"
                     f"<div style='color:{MUTED};font-size:.76rem;margin-top:.15rem'>"
                     f"{item['label']}</div></div></div>")
             st.html("".join(parts))
@@ -946,7 +911,7 @@ if question:
         if missing_caveat(answer.report.problems() if answer.report else []):
             st.html(CAVEAT_LINE)
 
-        resolved = resolve_references(refs, answer)
+        resolved = resolve_references(refs, answer, con)
         render_references(resolved)
 
         problems = (answer.report.problems()[:5]

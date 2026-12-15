@@ -143,8 +143,6 @@ if not inv.empty and inv["inversion_factor"].notna().any():
 seg_by_id = {int(r["segment_id"]): int(r["n"]) for _, r in seg.iterrows()} if not seg.empty else {}
 target_n = seg_by_id.get(F.TARGET_SEGMENT, 0)
 
-st.warning(S.PROXY_WARNING, icon="⚠️")
-
 # ------------------------------------------------------------- the chain
 # The whole argument in one strip. This exists because the page below is a
 # scroll, and a scroll asks for a commitment before it says what it is for.

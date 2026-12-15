@@ -159,8 +159,6 @@ lead_row = opp[opp["rank"] == 1]
 lead_code = str(lead_row["code"].iloc[0]) if not lead_row.empty else ""
 winner = rec[rec["recommended"] == 1]
 
-st.warning(S.PROXY_WARNING, icon="⚠️")
-
 # ------------------------------------------------------------- the chain
 # The whole recommendation in one strip, before the scroll asks for any
 # commitment. Each card is a CONCLUSION; the page below proves each one.
