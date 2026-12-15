@@ -24,8 +24,9 @@ st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .6rem;"
         f"shoppers who buy a wishlisted item within 30 days, without discounts. This "
         f"study finds the problem to solve: it reads 12,002 public posts, maps them "
         f"onto the wishlist journey, picks the drop-off where people stop, finds who "
-        f"stops there and the barriers (pain points) that stop them, then tests the "
-        f"reasons with a survey and interviews.</div>")
+        f"stops there and the barriers (pain points) that stop them, then hands primary "
+        f"research the hypotheses to test, with a survey and an interview guide."
+        f"</div>")
 st.markdown("**Secondary research at scale, not a dashboard.** No Myntra data is "
             "used. Every number traces back to a public post you can open.")
 
@@ -91,18 +92,14 @@ def findings() -> list[tuple[str, str, str, str, str]]:
             "the biggest, and fixable without a discount",
             "#CC79A7"))
 
-    val = VIEWS.parents[1] / "data" / "validation" / "survey_summary.json"
-    if val.exists():
-        v = json.loads(val.read_text())
-        c = v["survey"]["one_to_clear_up"]
-        n = c["counts"]["Whether the real thing matches the photos"]
+    hyp = db.query("SELECT count(*) AS n FROM hypotheses")
+    if not hyp.empty and int(hyp["n"].iloc[0]):
         out.append((
-            "VALIDATED",
-            f"{n / c['base']:.0%}",
-            "of surveyed shoppers most wanted <b>H1, the digital–real gap</b>, cleared",
-            f"survey {v['survey']['responses']} responses · all {v['interviews']['n']} "
-            f"interviewees checking the fabric",
-            "#D55E00"))
+            "HANDOFF TO PRIMARY RESEARCH",
+            f"{int(hyp['n'].iloc[0])}",
+            "hypotheses, each with the result that would <b>disprove</b> it",
+            "turned into a survey and an interview guide",
+            "#0072B2"))
     return out
 
 
@@ -139,7 +136,7 @@ KEY = {
     "journey_mapping.py": "80% of the talk is about C · Did not add to bag",
     "user_segmentation.py": "6 groups; target: Undecided Buyers",
     "pain_points.py": "33 barriers; Material truth ranks first",
-    "hypotheses_validation.py": "6 hypotheses; survey + 5 interviews support H1 Digital–real gap",
+    "hypotheses_validation.py": "8 hypotheses to test, with a survey and an interview guide",
     "ask.py": "Ask the corpus anything; every claim cited",
 }
 QUESTION = {info["file"]: info["question"] for info in nav.STEPS.values()}

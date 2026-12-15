@@ -71,11 +71,12 @@ PAGES: list[tuple[str, str, str | None, str, list[tuple[str, str]]]] = [
         ("insights", "Insights"),
         ("other-findings", "Too thin to rank"),
     ]),
-    ("hypotheses_validation.py", "5 · Hypotheses & validation", None, "hypotheses_validation", [
-        ("problem", "Problem statement"),
-        ("hypotheses", "Hypotheses H1–H6"),
-        ("research-plan", "Validation method"),
-        ("validation", "Results"),
+    ("hypotheses_validation.py", "5 · Primary research handoff", None, "hypotheses_validation", [
+        ("hands-over", "What it hands over"),
+        ("hypotheses", "Hypotheses to test"),
+        ("survey", "Survey"),
+        ("interviews", "Interview guide"),
+        ("validation", "Good to know"),
     ]),
     ("methods.py", "Methods & limitations", "🧪", "methods", [
         ("how-each-step-works", "How each step works"),
@@ -115,11 +116,12 @@ STEPS: dict[int, dict] = {
         "method": "Every post at the drop-off coded against 33 barriers fixed "
                   "before any data was read, then a weighted score on five criteria, "
                   "tested with 1,000 random re-weightings."},
-    5: {"name": "Hypotheses & validation", "file": "hypotheses_validation.py",
-        "question": "Why don't Undecided Buyers add a saved item to the bag, and "
-                    "does the answer hold outside this data?",
-        "method": "Six hypotheses formed from the secondary research, tested with "
-                  "the target segment through a survey and user interviews."},
+    5: {"name": "Primary research handoff", "file": "hypotheses_validation.py",
+        "question": "What should primary research test, and how?",
+        "method": "Hypotheses written from the barrier evidence, each with the result "
+                  "that would disprove it, then turned into a survey and an interview "
+                  "guide by template (no model call)."},
+
 }
 
 MUTED = "#8a8a8a"

@@ -142,12 +142,14 @@ ROWS = [
       "leave-one-out per component", "co-occurrence lift with a support floor"],
      "Seeded, so it reproduces exactly. Nothing under 30 posts is ranked. Every number "
      "in a generated insight is checked against the row it cites."),
-    ("STEP 5", "Hypotheses & validation", "#D55E00",
-     "Six hypotheses formed from the barrier evidence, tested with the target segment "
-     "through a survey and five interviews.",
-     ["survey: 46 responses", "5 semi-structured interviews",
-      "instruments generated from the engine's hypotheses, by template"],
-     "Small samples: they test direction, not size. Only totals are stored."),
+    ("STEP 5", "Primary research handoff", "#D55E00",
+     "Eight hypotheses written from the barrier tables, each with the result that "
+     "would disprove it, then turned into a survey and an interview guide.",
+     ["model-written hypotheses, counts derived from tables",
+      "one falsifier per hypothesis", "survey and interview guide built by template",
+      "analysis plan fixed before fielding"],
+     "Every count in a hypothesis is derived, never written by the model. Questions "
+     "test the cause, not the outcome, so disagreement is informative."),
 ]
 
 st.html(f"<div style='margin:1.4rem 0 .3rem'>"

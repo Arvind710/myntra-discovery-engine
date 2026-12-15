@@ -600,7 +600,7 @@ if not ins.empty:
              "Counts are in the P3 gate report on <b>Methods &amp; limitations</b>.")
         note("<b>NEW</b> means not anticipated by the 28 expectations written down "
              "before any data was read (in the problem statement, not the hypotheses "
-             "on step 5). Each insight was compared against all 28 by text similarity, "
+             "handed over on step 5). Each insight was compared against all 28 by text similarity, "
              "then the shortlist was checked by hand.")
         note("Two insights (Material truth ranks first) quote the score as 0.819 and "
              "99.6% of weightings, written before a 2026-08-23 rescore. The table now "

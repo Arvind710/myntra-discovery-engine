@@ -34,7 +34,7 @@ SECTIONS = [
     ("views/journey_mapping.py", "2 · Journey mapping"),
     ("views/user_segmentation.py", "3 · User segmentation"),
     ("views/pain_points.py", "4 · Barrier prioritisation"),
-    ("views/hypotheses_validation.py", "5 · Hypotheses & validation"),
+    ("views/hypotheses_validation.py", "5 · Primary research handoff"),
     ("views/methods.py", "Methods & limitations"),
     ("views/ask.py", "Ask AI"),
 ]
