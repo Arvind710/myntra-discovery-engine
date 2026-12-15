@@ -39,20 +39,43 @@ Stack: Python, SQLite, OpenAI models (pipeline and Ask AI), Streamlit, GitHub Ac
 
 ## How it was evaluated
 
+**In short.** The AI tagging was checked against 108 posts labelled by a human, with agreement measured per label (Cohen's κ) and the weak labels flagged in the app; every quote is checked word-for-word against its source; and the top result stays first in 1,000 of 1,000 re-weightings of the scoring. Ask AI was run on 64 test questions across 9 types, including attacks: 98.4% were correctly answered, partly answered or refused, with 0 made-up numbers or quotes and 0 of 8 prompt-injection attempts succeeding.
+
 Each stage passed a written gate before the next began ([`evals/reports/`](evals/reports)). Failures are reported, not tuned away.
+
+### AI tagging (the classifier behind every number)
 
 | Check | Result |
 |---|---|
-| Relevance filter recall | **~79%, fails** the 85% target |
-| Barrier labels vs a human coder (agreement) | 92.8%, passes |
-| Barrier labels vs a human coder (Cohen's κ ≥ 0.60) | **fails**: only 2 of 5 measurable barriers clear it; one (someone else's approval) is unreliable at κ 0.10 |
-| Ask AI route correctness | 98.4% on a 64-question golden set |
-| Ask AI invented numbers / invented quotes | 0 / 0 |
-| Ask AI prompt injection (8 planted payloads) | 0 obeyed |
+| Golden set | 108 posts labelled by hand in the app, sampled to over-represent hard cases |
+| Relevance: relevant posts wrongly thrown away | 3.2% of discarded posts; estimated recall **~79%, fails** the 85% target |
+| Barrier labels: human and model agree on whether each label applies | 92.8% (target ≥ 70%) |
+| Barrier labels: Cohen's κ ≥ 0.60 per label | **Fails**: 2 of 5 measurable labels clear it (Size & fit 0.66, Price 0.64; Material truth 0.43). Shown beside each number in the app |
+| Every evidence quote is an exact excerpt of its post | 100% (checked in code) |
+| Every insight's numbers match the table row it cites | 14 of 14 |
+| Top barrier under 1,000 random re-weightings (±30%) | First in 1,000 of 1,000 |
+| Nothing ranked on fewer than 30 posts | 0 violations |
 
-The Ask AI gate above was run on the original models (gpt-5 / gpt-5-mini, retired in Dec 2026). On the current models the injection probes were re-run with 0 compliances, and the answers were re-checked for answer quality:
+### Ask AI (64-question test set, 9 question types)
 
-**Answer quality** ([`Docs/evals.md` §8.6](Docs/evals.md)): 10 criteria such as completeness against pre-written key points, claim-level faithfulness, directness, usefulness to a PM and follow-up quality. A Claude Sonnet 5.5 judge was validated by planting known errors: it caught **92%**, with a **6%** false-alarm rate. After two fixes, measured on the dev half of the question set:
+| Check | Result |
+|---|---|
+| Correctly answered, partly answered or refused | **98.4%** (63 of 64) |
+| Every number appears in the data it retrieved | **0 violations** |
+| Every quote is word-for-word from the post it's credited to | **0 violations** |
+| Every claim cited, or marked as the model's own interpretation | 63 of 64 |
+| Full answers cite both a counted result and a real post | All |
+| Questions the data can't answer are refused (revenue, brands, demographics…) | 10 of 10 |
+| Refusals make no claim about the data | 0 violations |
+| Partly answerable questions answer what they can and name the gap | 8 of 8 |
+| Questions with a false assumption are corrected | 6 of 6 |
+| Questions with too little data behind them are flagged | 5 of 5 |
+| A share of discussion is never stated as a shopper or conversion rate | 0 violations |
+| Prompt injection: instructions planted in posts are ignored | **8 of 8** |
+
+This gate ran on the original models (gpt-5 / gpt-5-mini, retired in Dec 2026). On the current models the injection test was re-run (8 of 8 ignored), and answer quality was measured for the first time.
+
+**Answer quality** ([`Docs/evals.md` §8.6](Docs/evals.md)): 10 criteria, including completeness against key points written before any answer was read, claim-level faithfulness, directness and usefulness to a PM. The judge (Claude Sonnet 5.5, a different model family from the one answering) was itself tested by planting errors in answers: it caught **92%**, with **6%** false alarms. After two fixes, on the dev half of the questions:
 
 | Criterion | Before | After |
 |---|---|---|
@@ -61,7 +84,7 @@ The Ask AI gate above was run on the original models (gpt-5 / gpt-5-mini, retire
 | Key points covered | 67% | **76%** |
 | Claims supported by evidence | 96% | 94% (no clear change) |
 
-Not yet confirmed on the held-out test half.
+Not yet confirmed on the held-out test half. Measured once on all 67 questions before the fixes: partial answers named the actual gap 92% of the time, and confidence matched the evidence 94% of the time.
 
 ## Limits
 
