@@ -885,7 +885,14 @@ class Answer:
     cost_usd: float = 0.0
     seconds: float = 0.0
     error: str = ""
+    plan_seconds: float = 0.0
     _t0: float = 0.0
+
+    @property
+    def slow(self) -> bool:
+        """True when a model call stalled: the planner ran past its timeout and
+        was retried, or the whole answer took far longer than usual."""
+        return self.plan_seconds > PLANNER_TIMEOUT or self.seconds > 40
 
     @property
     def records(self) -> list[dict]:
@@ -1047,6 +1054,7 @@ def converse(client, con: sqlite3.Connection, question: str, *,
 
     try:
         p, usage = plan(client, question, history)
+        a.plan_seconds = time.time() - a._t0
     except Exception as exc:                                   # noqa: BLE001
         a.error = f"The planner could not be reached: {exc}"
         return a, None

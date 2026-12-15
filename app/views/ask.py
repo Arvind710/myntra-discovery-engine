@@ -268,7 +268,7 @@ ANSWER_MARK = "<span class='ask-a' style='display:none'></span>"
 # about 5s and the answer starts arriving about 9s after that. A number here is
 # the difference between "it is working" and "it is broken" for someone who has
 # never used this page.
-TYPICAL_SECONDS = "about 15 seconds"
+TYPICAL_SECONDS = "about 15–20 seconds"
 
 # Shown in place of the contract's own caveat clause when the model omits it.
 # The app's own words, never the model's, and deliberately the narrowest true
@@ -1026,6 +1026,10 @@ if question:
         foot = (f"{answer.seconds:.0f}s · ${answer.cost_usd:.3f} · "
                 f"{len(answer.rows)} analysis rows and {len(answer.records)} "
                 f"records read")
+        if answer.slow:
+            foot += " · slower than usual: the model was slow to respond"
+            if answer.plan_seconds > A.PLANNER_TIMEOUT:
+                foot += ", so the request was retried"
         st.caption(foot)
 
     thread["messages"].append({
