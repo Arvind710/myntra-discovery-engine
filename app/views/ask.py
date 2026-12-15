@@ -439,6 +439,24 @@ def _reading_block(text: str) -> str:
             f"<div style='line-height:1.55'>{_inline_md(text)}</div></div>")
 
 
+# The answer ends with one suggested follow-up, in italics. It is shown as a
+# button under the answer, so a reader can ask it with one click.
+_FOLLOW_UP = re.compile(r"\n\s*\n\s*\*([^*\n]+\?)\*\s*$")
+
+
+def split_follow_up(text: str) -> tuple[str, str | None]:
+    m = _FOLLOW_UP.search(text or "")
+    if not m:
+        return text, None
+    return text[:m.start()].rstrip(), m.group(1).strip()
+
+
+def follow_up_button(q: str | None, key: str, disabled: bool = False) -> None:
+    if q and st.button(f"↳ {q}", key=key, disabled=disabled):
+        st.session_state["pending"] = q
+        st.rerun()
+
+
 def present_answer(rendered: str) -> str:
     """Show the analyst's own reading as a labelled block, apart from evidence.
 
@@ -723,8 +741,9 @@ st.html(SCROLL_JS, unsafe_allow_javascript=True)
 # MOVED: on an empty thread it belongs to the centred block, where a reader is
 # already looking, and once a conversation exists the page identifies itself
 # with one slim line instead. The nav has said "Ask AI" the whole time.
-IDENTITY = ("An AI research analyst grounded in the <b>1,018 analysed posts</b>. It "
-            "cites every claim and says when the data can't answer.")
+IDENTITY = ("An AI research analyst grounded in this study: its <b>1,018 analysed "
+            "posts</b> and every finding built from them. It cites every claim and "
+            "says when the data can't answer.")
 
 status, detail = db.db_status()
 if status != "ok":
@@ -796,10 +815,12 @@ if thread["messages"] or _in_flight_early:
             f"<span style='font-size:.68rem;font-weight:800;letter-spacing:.18em;"
             f"color:{MUTED}'>ASK AI</span>"
             f"<span style='font-size:.78rem;color:{MUTED};line-height:1.5'>"
-            f"grounded in <b>1,018</b> analysed records · every claim cited"
+            f"grounded in this study: <b>1,018</b> analysed posts and its findings · every claim cited"
             f"</span></div>")
 
-for msg in thread["messages"]:
+_last_answer = max((i for i, m in enumerate(thread["messages"])
+                    if m["role"] == "assistant"), default=-1)
+for _i, msg in enumerate(thread["messages"]):
     with st.chat_message(msg["role"], avatar=AVATAR[msg["role"]]):
         if msg["role"] == "user":
             st.html(QUESTION_MARK)
@@ -813,11 +834,16 @@ for msg in thread["messages"]:
         if msg.get("restated"):
             st.html(f"<div style='color:{MUTED};font-size:.78rem;"
                     f"margin-bottom:.4rem'>Understood as: {msg['restated']}</div>")
-        st.markdown(present_answer(msg["content"]), unsafe_allow_html=True)
+        _body, _next_q = split_follow_up(msg["content"])
+        st.markdown(present_answer(_body), unsafe_allow_html=True)
         if "Interpretation:" in (msg["content"] or ""):
             st.html(ANSWER_KEY)
         if missing_caveat(msg.get("problems")):
             st.html(CAVEAT_LINE)
+        if _i == _last_answer:
+            follow_up_button(_next_q, key=f"next_{_i}",
+                             disabled=bool(st.session_state.get("pending")
+                                           or st.session_state.get("ask_more")))
         render_reasoning(msg.get("reasoning"))
         render_references(msg.get("refs") or [])
         flagged = evidence_problems(msg.get("problems"))
@@ -879,8 +905,7 @@ else:
         with st.container():
             st.chat_input("Ask anything about the corpus…", key="ask_first")
         st.html(f"<div style='color:{MUTED};font-size:.76rem;text-align:center;"
-                f"margin:.9rem 0 .3rem'>or start with one of these — the six the "
-                f"engine was graded on</div>")
+                f"margin:.9rem 0 .3rem'>or start with one of these</div>")
         rows = (SUGGESTED[:3], SUGGESTED[3:])
         for row in rows:
             for col, (chip, q) in zip(st.columns(len(row)), row):
@@ -977,12 +1002,14 @@ if question:
                     A.own_paragraph_for_interpretation(visible))[0]) + " ▌",
                 unsafe_allow_html=True)
         rendered, refs = number_citations(A.own_paragraph_for_interpretation(acc))
-        holder.markdown(present_answer(rendered), unsafe_allow_html=True)
+        _body, _next_q = split_follow_up(rendered)
+        holder.markdown(present_answer(_body), unsafe_allow_html=True)
         if "Interpretation:" in rendered:
             st.html(ANSWER_KEY)
         stage_slot.empty()
         if missing_caveat(answer.report.problems() if answer.report else []):
             st.html(CAVEAT_LINE)
+        follow_up_button(_next_q, key="next_live", disabled=True)
 
         reasoning = RSN.summarise(answer)
         render_reasoning(reasoning)
