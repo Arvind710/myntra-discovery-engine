@@ -64,7 +64,7 @@ section = ui.sectioner(4, colour=ACCENT)
 globals().update(pagedata.analysis())
 globals().update(pagedata.insights())
 
-ui.step_header(4, "Barrier prioritisation: what stops Undecided Buyers, and what to solve first",
+ui.step_header(4, "Barriers: what stops Undecided Buyers, and what to solve first",
                f"<b>{F.name_of(lead_code)}</b> ranks first: {int(lead_row['n'].iloc[0]):,} records, " f"and first in {top_hold:.1%} of {n_draws:,} random re-weightings.")
 
 # ============================================================== PART 4

@@ -723,11 +723,8 @@ st.html(SCROLL_JS, unsafe_allow_javascript=True)
 # MOVED: on an empty thread it belongs to the centred block, where a reader is
 # already looking, and once a conversation exists the page identifies itself
 # with one slim line instead. The nav has said "Ask AI" the whole time.
-IDENTITY = ("An AI research analyst for this study. For each question it plans "
-            "what evidence would settle it, pulls that evidence from the "
-            "<b>1,018 analysed posts</b>, cites every claim, keeps its own reading "
-            "separate from the data, and says plainly when the data can't answer. "
-            "Open <i>How I answered this</i> under any answer to see its steps.")
+IDENTITY = ("An AI research analyst grounded in the <b>1,018 analysed posts</b>. It "
+            "cites every claim and says when the data can't answer.")
 
 status, detail = db.db_status()
 if status != "ok":
@@ -877,7 +874,7 @@ else:
             f"<div style='font-size:1.9rem;font-weight:750;line-height:1.25;"
             f"margin-top:.3rem'>What can I help you with?</div>"
             f"<div style='color:{MUTED};font-size:.9rem;line-height:1.55;"
-            f"margin:.5rem auto 0;max-width:56ch'>{IDENTITY} Most land in "
+            f"margin:.5rem auto 0;max-width:56ch'>{IDENTITY} Answers take "
             f"{TYPICAL_SECONDS}.</div></div>")
         with st.container():
             st.chat_input("Ask anything about the corpus…", key="ask_first")

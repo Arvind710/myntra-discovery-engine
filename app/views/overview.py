@@ -27,10 +27,6 @@ st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .6rem;"
         f"(the segment stuck there) and what to probe first (the barriers, ranked on "
         f"evidence). It then hands primary research the hypotheses to test, with a "
         f"survey and an interview guide.</div>")
-st.html(f"<div style='color:{MUTED};font-size:.92rem;margin:0 0 .6rem;max-width:76ch;"
-        f"line-height:1.5'>It does not frame the problem; the survey and interviews do. "
-        f"What it adds is structure and evidence for the decisions before them, and "
-        f"for prioritising the roadmap after.</div>")
 st.markdown("**Secondary research at scale, not a dashboard.** No Myntra data is "
             "used. Every number traces back to a public post you can open.")
 

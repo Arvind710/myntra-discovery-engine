@@ -33,7 +33,7 @@ SECTIONS = [
     ("views/data_collection.py", "1 · Data collection"),
     ("views/journey_mapping.py", "2 · Journey mapping"),
     ("views/user_segmentation.py", "3 · User segmentation"),
-    ("views/barriers.py", "4 · Barrier prioritisation"),
+    ("views/barriers.py", "4 · Barriers"),
     ("views/hypotheses_validation.py", "5 · Primary research handoff"),
     ("views/ask.py", "Ask AI"),
 ]

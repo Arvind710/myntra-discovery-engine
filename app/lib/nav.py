@@ -64,7 +64,7 @@ PAGES: list[tuple[str, str, str | None, str, list[tuple[str, str]]]] = [
         ("who-its-about", "Who can be converted"),
         ("who-to-build-for", "Target segment"),
     ]),
-    ("barriers.py", "4 · Barrier prioritisation", None, "barriers", [
+    ("barriers.py", "4 · Barriers", None, "barriers", [
         ("barriers", "Barriers at drop-off C"),
         ("what-to-solve", "Prioritisation"),
         ("how-sure", "Sensitivity analysis"),
@@ -104,7 +104,7 @@ STEPS: dict[int, dict] = {
         "question": "Who is stuck at that step, and which group should we build for?",
         "method": "Segmentation by three yes/no questions (intent, timing, "
                   "decision), covering every record; target chosen on four tests."},
-    4: {"name": "Barrier prioritisation", "file": "barriers.py",
+    4: {"name": "Barriers", "file": "barriers.py",
         "question": "What stops them, and which barrier should be solved first?",
         "method": "Every post at the drop-off coded against 33 barriers fixed "
                   "before any data was read, then a weighted score on five criteria, "
