@@ -6,7 +6,7 @@
 
 Myntra's goal was to raise the share of shoppers who buy a wishlisted item within 30 days, **without discounts**. No Myntra data was available, so this project does the user research from public conversation instead. An AI pipeline reads **12,002 public posts** (Reddit, YouTube comments, Play Store and App Store reviews), keeps the **1,018** that bear on the save-to-purchase decision, and turns them into prioritised insights: where shoppers drop off, who to build for, and which barriers to solve first. It then hands primary research the hypotheses to test, with a survey and an interview guide.
 
-[![Watch the one-minute demo](Docs/demo/poster.jpg)](https://github.com/Arvind710/myntra-discovery-engine/blob/main/Docs/demo/demo.mp4)
+[![Watch the one-minute demo](Docs/demo/poster.jpg)](https://arvind710.github.io/myntra-discovery-engine/demo.mp4)
 
 A grounded AI analyst, **Ask AI**, answers questions about the study and cites every claim.
 
