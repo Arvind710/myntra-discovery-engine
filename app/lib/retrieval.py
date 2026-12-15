@@ -415,7 +415,7 @@ QUERIES: dict[str, Spec] = {
         describe=("How many records were COLLECTED and retained per source, before "
                   "the relevance filter — a much larger number than the analysed "
                   "pool. Use ONLY when the question is about collection effort or "
-                  "the Data Bank's own size, never as the answer to 'how many "
+                  "the size of the collected data, never as the answer to 'how many "
                   "records are there'."),
         args=(), table="", kinds=("collection",),
         build=lambda a: ("SELECT source, count(*) AS n, count(DISTINCT author_hash) "

@@ -835,16 +835,17 @@ number it reports is a count of discussion rather than a measure of behaviour.
 - Records were collected from YouTube, Reddit, Google Play and the App Store,
   plus a small set of URL-verified published research. Everything collected was
   kept; exclusions are marked rather than deleted, so the exclusion log is
-  browsable in the Data Bank.
+  browsable on the study's Data collection page (step 1).
 - Each record was scored for relevance, then classified against a frozen
-  codebook of 34 barrier codes across four journey stages. Every code
+  codebook of 34 barrier codes across four journey stages (the app calls them
+  "pain points" for readers; use that word in answers). Every code
   assignment carries an evidence span checked to be an exact substring of the
   original text.
 - In parallel, records were clustered with no sight of the codebook, so themes
   could emerge that the codebook did not anticipate.
 - The classifier was validated against 108 records labelled by hand. Those
   results, including the two thresholds that FAIL, are published in full under
-  Analysis → Validation.
+  Methods & limitations → Label reliability.
 - Answers here are assembled by choosing from a fixed set of queries, retrieving
   verbatim records, deliberately retrieving evidence AGAINST the emerging
   answer, and then checking every number and quote in the finished text against

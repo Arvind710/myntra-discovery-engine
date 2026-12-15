@@ -1,0 +1,80 @@
+{
+  "_about": "Aggregate counts only, transcribed read-only on 2026-12-15 from the study's survey responses (Google Sheet) and interview notes (Google Doc). No names, ages, IDs, timestamps or free-text answers are stored. Counts are of respondents who saw each question: the survey branches, so bases differ.",
+  "sources": {
+    "survey": "Tally survey (tally.so/r/PdZNXV), responses exported to a private Google Sheet",
+    "interviews": "Five semi-structured interviews, notes in a private Google Doc"
+  },
+  "survey": {
+    "responses": 46,
+    "saves_to_wishlist": {
+      "Yes, regularly": 23,
+      "Yes, occasionally": 16,
+      "Uses Myntra, never saves": 5,
+      "Doesn't use Myntra": 2
+    },
+    "stuck_step": {
+      "base": 39,
+      "counts": {
+        "Deciding on the item (open it, still leave it)": 15,
+        "Coming back (forget it, can't find the wishlist)": 8,
+        "Finding it again (buried, can't spot it)": 6,
+        "Checking out (payment, pincode, final cost)": 2,
+        "None: usually buy what I save": 8
+      }
+    },
+    "held_back_a_lot": {
+      "base": 27,
+      "each_item_rated": true,
+      "counts": {
+        "Whether it would work for me (size, fit)": 15,
+        "Whether the real thing matches the photos": 10,
+        "Whether it was the best choice": 9,
+        "Whether it was worth the money": 9,
+        "Whether I was ready to order it that day": 5,
+        "Whether I still wanted it": 1
+      }
+    },
+    "one_to_clear_up": {
+      "base": 27,
+      "counts": {
+        "Whether the real thing matches the photos": 11,
+        "Whether it was the best choice": 4,
+        "Whether it would work for me (size, fit)": 4,
+        "Whether I still wanted it": 4,
+        "Whether I was ready to order it that day": 2,
+        "Whether it was worth the money": 2
+      }
+    },
+    "photo_gap_which_part": {
+      "base": 11,
+      "counts": {
+        "Couldn't tell what the fabric would feel like": 5,
+        "Couldn't judge how well made it was": 3,
+        "Unsure the colour would look the same": 2,
+        "Suspected the photos were styled": 1
+      }
+    },
+    "would_have_ordered_same_day_if_cleared": {
+      "base": 27,
+      "counts": {
+        "Yes": 20,
+        "Not sure": 4,
+        "No, something else would still stop me": 3
+      }
+    }
+  },
+  "interviews": {
+    "n": 5,
+    "guide_focus": "the photo-to-real (fabric) gap, the engine's top pain point",
+    "checked_first_if_they_could_touch_it": {
+      "fabric quality, texture, thickness, softness or weight": 5
+    },
+    "would_have_bought_that_day_if_fabric_feel_known": {
+      "yes or most likely": 5
+    },
+    "a_short_fabric_video_would_settle_it": {
+      "yes": 1,
+      "partly or unsure": 4
+    }
+  }
+}

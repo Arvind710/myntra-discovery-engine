@@ -25,14 +25,21 @@ import pytest
 ROOT = Path(__file__).resolve().parents[1]
 ENTRYPOINT = "app/Home.py"
 
-# The sections pinned by implementationplan.md §0.5, as (page path, title).
+# The study's pages, in sidebar order, as (page path, title). Since
+# 2026-12-15 the app is laid out as the study's steps; the old four pages
+# (How it works, Data Bank, Analysis, Insights) survive only as redirects.
 SECTIONS = [
-    ("views/home.py", "How it works"),
-    ("views/data_bank.py", "Data Bank"),
-    ("views/analysis.py", "Analysis"),
-    ("views/insights.py", "Insights"),
+    ("views/overview.py", "Overview"),
+    ("views/data_collection.py", "1 · Data collection"),
+    ("views/journey_mapping.py", "2 · Journey mapping"),
+    ("views/user_segmentation.py", "3 · User segmentation"),
+    ("views/pain_points.py", "4 · Pain-point prioritisation"),
+    ("views/hypotheses_validation.py", "5 · Hypotheses & validation"),
+    ("views/methods.py", "Methods & limitations"),
     ("views/ask.py", "Ask AI"),
 ]
+OLD_PATHS = {"data_bank": "data_collection.py", "analysis": "journey_mapping.py",
+             "insights": "pain_points.py"}
 
 
 @pytest.fixture
@@ -47,12 +54,19 @@ def at_repo_root():
 def test_entrypoint_declares_every_section(at_repo_root):
     """The section list is a declaration in source, so a reviewer can answer
     'what does this app contain?' by reading one file."""
+    import sys
+    sys.path.insert(0, str(ROOT / "app"))
+    from lib import nav
     src = (ROOT / ENTRYPOINT).read_text()
     assert "st.navigation" in src, "entrypoint must declare navigation explicitly"
-    for page, title in SECTIONS:
-        leaf = page.split("/")[-1]
-        assert leaf in src, f"{leaf} is not declared in {ENTRYPOINT}"
-        assert f'title="{title}"' in src, f"section {title!r} is not titled in the nav"
+    assert "nav.PAGES" in src, "the entrypoint must register the pages nav.PAGES lists"
+    declared = [(f"views/{row[0]}", row[1]) for row in nav.PAGES]
+    assert declared == SECTIONS, f"sidebar order or titles changed: {declared}"
+    for row in nav.PAGES:
+        assert (ROOT / "app" / "views" / row[0]).exists(), f"{row[0]} is missing"
+    for old, target in OLD_PATHS.items():
+        assert f'url_path="{old}"' in src and f'_redirect("{target}")' in src, (
+            f"the old address /{old} must still open {target}")
 
 
 def test_no_relative_page_paths_in_entrypoint(at_repo_root):
@@ -77,6 +91,13 @@ def test_section_renders_without_exception(at_repo_root, page, title):
     at.switch_page(page)
     at.run()
     assert not at.exception, f"{title} raised: {at.exception[0].value}"
+    # AppTest finds a page by URL path; when it cannot, it silently renders the
+    # default page instead, and the test passed for four pages that never ran.
+    # Every page but Overview must therefore show something other than
+    # Overview's title.
+    if page != "views/overview.py" and at.title:
+        assert at.title[0].value != "Why don't Myntra shoppers buy what they wishlist?", (
+            f"{title} rendered the Overview: its file name and url_path disagree")
     # A page that renders nothing is "not crashing", which is not the same as
     # working. Every section must actually put something on screen.
     #
@@ -154,7 +175,7 @@ def test_gate_reports_are_published_in_the_app(at_repo_root):
     exists) instead of the property (the report is readable there)."""
     reports = sorted((ROOT / "evals" / "reports").glob("gate_P*.md"))
     assert reports, "no gate reports exist to publish"
-    src = (ROOT / "app" / "views" / "analysis.py").read_text()
+    src = (ROOT / "app" / "views" / "methods.py").read_text()
     assert 'glob("gate_P*.md")' in src, (
         "the app does not read the gate reports — a reader cannot see what the "
         "gate found without cloning the repo")

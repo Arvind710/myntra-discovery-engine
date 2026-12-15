@@ -343,7 +343,7 @@ def test_the_stage_inversion_threshold_is_rendered_on_the_chart_itself(corpus):
     that defends a decision should sit with the decision. The requirement is
     unchanged -- the line is still drawn, on the page that needs it.
     """
-    src = (ROOT / "app" / "views" / "analysis.py").read_text()
+    src = (ROOT / "app" / "views" / "journey_mapping.py").read_text()
     assert "add_vline" in src and "3.0" in src, \
         "the fragility threshold is not drawn on the inversion chart"
 
@@ -429,7 +429,7 @@ def test_insights_page_renders_the_sliders_and_the_ranking(corpus):
     os.chdir(ROOT)
     try:
         at = AppTest.from_file(str(ROOT / "app" / "Home.py"), default_timeout=180)
-        at.switch_page("views/insights.py")
+        at.switch_page("views/pain_points.py")
         at.run()
         assert not at.exception, at.exception[0].value
         assert len(at.slider) == len(COMPONENTS), (
@@ -457,7 +457,7 @@ def test_moving_a_weight_slider_actually_changes_the_score(corpus):
     os.chdir(ROOT)
     try:
         at = AppTest.from_file(str(ROOT / "app" / "Home.py"), default_timeout=240)
-        at.switch_page("views/insights.py")
+        at.switch_page("views/pain_points.py")
         at.run()
         before = at.dataframe[0].value["score"].tolist()
         # Zero every weight except solvability: a different question entirely,

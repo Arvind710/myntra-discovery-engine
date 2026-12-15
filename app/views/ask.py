@@ -342,7 +342,7 @@ def number_citations(text: str) -> tuple[str, list[dict]]:
 def _describe_key(table: str, key: str) -> str:
     """Turn a citation key into something a reader recognises."""
     if table == "record":
-        return "a record in the Data Bank"
+        return "a post in the study's data"
     parts = [p.strip() for p in str(key).split("|")]
     named = []
     for p in parts:
@@ -738,8 +738,8 @@ api_key, key_source = _find_api_key()
 if not api_key:
     st.warning(
         "**The analyst is not configured on this deployment.** It needs an "
-        "OpenAI key. Everything else — the Data Bank, the Analysis and the "
-        "Insights — reads from the frozen artifacts and works normally.")
+        "OpenAI key. Every step of the study reads from the frozen data and "
+        "works normally.")
     st.caption(
         f"Diagnostics: {_secrets_seen()} "
         "The key must be a top-level line in **Manage app → Settings → "

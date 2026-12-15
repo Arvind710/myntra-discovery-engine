@@ -36,7 +36,7 @@ from pathlib import Path
 import plotly.graph_objects as go
 import streamlit as st
 
-from lib import charts, db, story as S, nav
+from lib import charts, db, story as S, nav, ui
 
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
@@ -45,43 +45,9 @@ BLUE = "#0072B2"
 
 
 # --------------------------------------------------------------- furniture
-def section(num: int, title: str, sub: str = "", colour: str = BLUE,
-            slug: str = "") -> None:
-    if slug:
-        st.html(nav.anchor(slug))
-    st.html(
-        f"<div style='margin:2.4rem 0 .5rem'>"
-        f"<div style='display:flex;align-items:center;gap:.7rem'>"
-        f"<span style='font-size:.68rem;font-weight:800;letter-spacing:.16em;"
-        f"color:{colour}'>PART {num}</span>"
-        f"<span style='flex:1;height:2px;background:{colour};opacity:.3'></span></div>"
-        f"<div style='font-size:1.5rem;font-weight:750;line-height:1.25;"
-        f"margin:.4rem 0 .2rem'>{title}</div>"
-        + (f"<div style='color:{MUTED};font-size:.93rem;line-height:1.55;"
-           f"max-width:70ch'>{sub}</div>" if sub else "")
-        + "</div>")
+section = ui.sectioner(1, colour=BLUE)
+verdict, note, heading = ui.verdict, ui.note, ui.heading
 
-
-def verdict(text: str, colour: str) -> None:
-    st.html(
-        f"<div style='border-left:4px solid {colour};padding:.6rem 0 .6rem .85rem;"
-        f"margin:.9rem 0 .2rem;font-size:1.02rem;line-height:1.5'>{text}</div>")
-
-
-def note(text: str) -> None:
-    st.html(f"<div style='color:{MUTED};font-size:.82rem;line-height:1.5;"
-            f"margin:.35rem 0 0;max-width:80ch'>{text}</div>")
-
-
-def heading(text: str, top: str = "1.4rem") -> None:
-    st.html(f"<div style='font-weight:700;margin:{top} 0 .1rem'>{text}</div>")
-
-
-st.title("The evidence")
-st.html(f"<div style='color:{MUTED};font-size:1.02rem;margin:-.5rem 0 .4rem;"
-        f"max-width:72ch;line-height:1.55'>Every comment, post and review this project "
-        f"read — how much of it turned out to bear on the question, the rule that "
-        f"decided, and everything it threw away with the reason attached.</div>")
 
 status, detail = db.db_status()
 if status != "ok":
@@ -135,6 +101,12 @@ cur = db.query("""
 n_curated, n_cur_scored = int(cur["collected"]), int(cur["scored"])
 n_cur_classified = int(cur["classified"])
 
+ui.step_header(
+    1, f"Data collection: {collected:,} public posts → {relevant:,} relevant → "
+       f"{analysed:,} analysed",
+    f"<b>{analysed:,}</b> of {collected:,} public posts are about saving and buying "
+    f"and are analysed in every later step. No Myntra data is used.")
+
 # ------------------------------------------------------------- the chain
 CHAIN = [
     (f"<b>{collected:,}</b> records read", f"from {n_public} public sources", BLUE),
@@ -162,11 +134,10 @@ st.html("<div style='display:flex;flex-wrap:wrap;gap:.25rem;margin:.8rem 0 .2rem
 
 
 # ============================================================== PART 1
-section(1, "What was read",
-        "Public conversation is the only data this project has — there is no access to "
-        "Myntra's analytics. Four sources, chosen because they are where people discuss "
-        "buying clothes in the open and because none of them requires anyone's "
-        "permission to read.", slug="what-was-read")
+section(1, "Sources: Reddit, YouTube, Play Store and App Store reviews",
+        f"{collected:,} public posts, no Myntra data. Chosen because shoppers discuss "
+        f"buying clothes there, in the open, and none needs permission to read.",
+        slug="what-was-read")
 
 a, b, c = st.columns(3)
 for col, value, label, sub in (
@@ -210,12 +181,12 @@ st.html(
     f"margin-left:.4rem'>scored for relevance</span></div>"
     f"<div><span style='font-size:1.35rem;font-weight:750;color:{MUTED}'>"
     f"{n_cur_classified}</span><span style='font-size:.86rem;color:{MUTED};"
-    f"margin-left:.4rem'>carrying a barrier</span></div></div>"
+    f"margin-left:.4rem'>carrying a pain point</span></div></div>"
     f"<div style='font-size:.82rem;color:{MUTED};line-height:1.5;margin-top:.5rem'>"
     f"A fifth source sits outside the chart above, deliberately. "
     f"<code>curated</code> is hand-picked published research — usability studies "
     f"and industry reports, not user conversation — so it is <b>never scored for "
-    f"relevance and never counted in any barrier, share or ranking</b>. Those two "
+    f"relevance and never counted in any pain point, share or ranking</b>. Those two "
     f"zeroes are queried on every page load, not assumed. It exists so <b>Ask AI</b> "
     f"can corroborate or contradict what this corpus says against an outside "
     f"source, and all {n_curated} are readable at the bottom of this page.</div></div>")
@@ -230,15 +201,13 @@ st.info(
 
 
 # ============================================================== PART 2
-section(2, f"Only {analysed:,} of the {collected:,} bear on the question",
+section(2, f"Relevance filtering: {relevant:,} of {collected:,} are about saving "
+           f"and buying",
         # <i>, not *italics*: section() renders through st.html, which does not
         # process Markdown and prints the asterisks. Guarded by
         # test_no_markdown_emphasis_inside_html_helpers.
-        "The first question about public conversation is not <i>what does it say</i> "
-        "but <i>how much of it is about saving and buying at all.</i> Each drop below "
-        "is a "
-        "stated rule applied in order — and each bar is counted directly, so the "
-        "arithmetic has to close.", "#E69F00", slug="how-much-counts")
+        "Each drop below is a stated rule applied in order, and each bar is counted "
+        "directly, so the arithmetic has to close.", "#E69F00", slug="how-much-counts")
 
 # A waterfall rather than four descending bars: the old chart showed the
 # survivors and left the reader to subtract. The DROPS are the argument.
@@ -249,10 +218,10 @@ steps = [
     ("Curated research items", -(after_clean - scored), "relative",
      "secondary sources, not user conversation — never scored for relevance"),
     ("Not about saving or buying", -(scored - relevant), "relative",
-     "judged one by one against the rule in part 3, with the reason stored"),
+     "judged one by one against the inclusion criteria (1.3), with the reason stored"),
     ("Five low-yield subreddits", -(relevant - analysed), "relative",
      "general and city forums that produced almost nothing on topic"),
-    ("Analysed", analysed, "total", "the only records carrying a journey step and a barrier"),
+    ("Analysed", analysed, "total", "the only records carrying a journey step and a pain point"),
 ]
 fig = go.Figure(go.Waterfall(
     orientation="v",
@@ -279,25 +248,20 @@ for lbl, v, m, why in steps:
                 f"<b>{abs(v):,}</b> — {lbl.lower()}  ·  "
                 f"<span style='color:{MUTED};font-size:.82rem'>{why}</span></div>")
 
-verdict(f"Everything on <b>Analysis</b> and <b>Insights</b> speaks for those "
-        f"<b>{analysed:,} records only</b>. The "
-        f"{scored - relevant:,} the rule rejected were judged one at a time and their "
-        f"reasons stored — you can read them in part 4 — but nothing downstream claims "
-        f"anything about them.", "#E69F00")
+verdict(f"<b>Every later step uses only these {analysed:,} records.</b> The "
+        f"{scored - relevant:,} the rule rejected keep their reasons (see Exclusions, "
+        f"1.4).", "#E69F00")
 
-note(f"A separate cut, easy to confuse with this one: <b>{retained_n:,}</b> records are "
-     f"<b>browsable</b> at the bottom of this page — everything with no exclusion mark "
-     f"against it, whether or not it turned out to be relevant. That is a different "
-     f"question from the funnel above, which is about relevance. "
+note(f"Separately, the <b>{retained_n:,}</b> posts without an exclusion mark, relevant "
+     f"or not, are browsable at the bottom of this page. "
      f"{collected:,} = {retained_n:,} browsable + {excluded_n:,} set aside, "
      f"{'checked on every page load ✅' if collected == retained_n + excluded_n else '❌ DOES NOT BALANCE'}.")
 
 
 # ============================================================== PART 3
-section(3, "The rule that decided",
-        "Written down before collection began, applied to every record one at a time, "
-        "and reproduced here in full — because the barrier ranking on the other pages "
-        "is conditional on it rather than true of wishlists in general.", "#CC79A7", slug="the-rule")
+section(3, "Inclusion criteria (fixed before collection)",
+        "Written down before any data was read, applied to each post one at a time, "
+        "shown in full.", "#CC79A7", slug="the-rule")
 
 kc, dc = st.columns(2)
 kc.html(
@@ -335,7 +299,7 @@ st.info(
     "admits saving with no purchase intent *explicitly*, because **“they never meant to "
     "buy it” is one of the answers to the research question**, and an engine that "
     "filtered those records out would have quietly assumed its own conclusion and then "
-    "reported it back. That is what makes the exclusions on **Insights** possible: "
+    "reported it back. That is what makes the exclusions in **Step 3** possible: "
     "saving for reference is *measured* at 126 records and intent that never existed at "
     "21. Neither number could exist if the filter had kept only shoppers with intent.",
     icon="🧭")
@@ -358,10 +322,9 @@ if SAMPLE.exists():
         s1 = None
     if s1 and n_sample:
         n_dropped = n_sample - n_kept
-        heading("A human re-judged 30 of them, blind to the verdict")
-        note(f"Every square is one record. Green is a call the human agreed with; red is "
-             f"one they did not. The pattern is the finding: <b>every disagreement is on "
-             f"a record the rule threw away.</b>")
+        heading("Human spot-check: 30 posts re-judged, blind to the verdict")
+        note(f"Each square is one post: green = the reviewer agreed, red = disagreed. "
+             f"<b>Every disagreement is on a post the rule threw away.</b>")
         # Squares, not a chart: 30 is few enough to show every case individually,
         # and the eye reads "all the red is on one side" instantly.
         def block(label: str, greens: int, reds: int) -> str:
@@ -392,15 +355,13 @@ if SAMPLE.exists():
         if hr.get("interpretation", "").startswith("PENDING"):
             note("One caveat on the caveat, from the reviewer's own note: a mark of "
                  "<i>wrong</i> may mean the record <b>is</b> relevant, or that it should "
-                 "not be in the Data Bank at all. The two have different implications "
+                 "not be in the data at all. The two have different implications "
                  "and the review UI did not persist enough detail to separate them.")
 
 
 # ============================================================== PART 4
-section(4, "What was set aside, and why",
-        "Nothing is deleted. Every record removed at any stage is still here, still "
-        "readable, with the reason attached — because what a corpus leaves out shapes "
-        "its answer as much as what it keeps.", "#56B4E9", slug="set-aside")
+section(4, "Exclusions: what was removed, and why",
+        "Nothing is deleted; every removed post is still readable with its reason.", "#56B4E9", slug="set-aside")
 
 by_reason = db.query("""
     SELECT reason, stage, count(DISTINCT record_id) AS n
@@ -455,10 +416,9 @@ else:
 
 
 # ============================================================== PART 5
-section(5, "Where this collection is weakest",
-        "Every record remembers the search that surfaced it, so the collection method "
-        "can be graded on its own output rather than defended in prose. It does not "
-        "come out well in one specific place.", BAD, slug="weakest")
+section(5, "Data-quality check: which search terms worked",
+        "Every post remembers the search that found it, so the collection can be "
+        "graded on its own output.", BAD, slug="weakest")
 
 yield_df = db.query("""
     SELECT CASE WHEN r.collect_query LIKE 'play/%' OR r.collect_query LIKE 'appstore/%'
@@ -490,14 +450,14 @@ if not yield_df.empty:
         u, g = untargeted.iloc[0], targeted.iloc[0]
         ratio = float(g["rate"]) / float(u["rate"]) if float(u["rate"]) else 0
         verdict(
-            f"<b>Scraping the newest store reviews with no search term is "
-            f"{ratio:.0f}× less productive</b> than going looking for a topic — and it "
+            f"<b>Pulling the newest store reviews with no search term was "
+            f"{ratio:.0f}× less productive</b> than topic searches, and it "
             f"is still <b>{float(u['share']):.0%}</b> of what was read. The corpus is "
             f"frozen so this was not acted on, but it is the first thing to change if "
             f"collection is ever re-run.", BAD)
 
 with st.expander("Every search term, and how well it worked"):
-    note("A barrier that only ever appears under one search term may be an artefact of "
+    note("A pain point that only ever appears under one search term may be an artefact of "
          "that term rather than a fact about shoppers. The listings marked "
          "<code>play/</code> and <code>appstore/</code> used no search at all — they "
          "take the newest reviews in order, which is why they yield so little.")
@@ -559,11 +519,10 @@ if not flags.empty:
 st.html(nav.anchor("browse"))
 st.html(f"<div style='margin:2.6rem 0 .4rem'><div style='height:1px;background:{HAIR}'>"
         f"</div><div style='font-size:1.15rem;font-weight:700;margin-top:1rem'>"
-        f"Read any of it yourself</div>"
+        f"Browse the data</div>"
         f"<div style='color:{MUTED};font-size:.9rem;max-width:70ch;line-height:1.5'>"
-        f"The point of a data bank is that no claim on this site has to be taken on "
-        f"trust. Every one of the {retained_n:,} records below is the raw text as it was "
-        f"posted, with a link back to where it came from.</div></div>")
+        f"No claim in this study has to be taken on trust: all {retained_n:,} posts "
+        f"below are the raw text as posted, with a link to the source.</div></div>")
 
 f1, f2, f3 = st.columns([1, 1, 2])
 sources = db.query("SELECT DISTINCT source FROM retained ORDER BY source")["source"].tolist()
@@ -601,3 +560,5 @@ for _, r in rows.iterrows():
         st.markdown(f"[Open source ↗]({r.source_url})")
 if len(rows) == 100:
     st.caption("Showing the first 100 matches. Narrow the filters to see more.")
+
+ui.step_footer(1)

@@ -35,16 +35,29 @@ from lib import nav  # noqa: E402  (must follow the sys.path line above)
 st.set_page_config(page_title="Myntra Discovery Engine", page_icon="🔎",
                    layout="wide", initial_sidebar_state="expanded")
 
-# The project sections pinned by implementationplan.md §0.5, now complete: the
-# four public sections are the four parts of the project, 1:1. A section
-# appears here only once it is built, because a nav entry that leads nowhere
-# tells an evaluator the section exists.
+# The study, page by page: the sidebar list lives in lib/nav.py PAGES, and
+# this registers the same files. Titles and URL paths come from there, so the
+# two cannot disagree.
 SECTIONS = [
-    st.Page(VIEWS / "home.py", title="How it works", icon="🔎", default=True),
-    st.Page(VIEWS / "data_bank.py", title="Data Bank", icon="🗄️"),
-    st.Page(VIEWS / "analysis.py", title="Analysis", icon="📊"),
-    st.Page(VIEWS / "insights.py", title="Insights", icon="💡"),
-    st.Page(VIEWS / "ask.py", title="Ask AI", icon="💬"),
+    st.Page(VIEWS / filename, title=title, icon=icon or None,
+            url_path=url_path or None, default=(filename == "overview.py"))
+    for filename, title, icon, url_path, _subs in nav.PAGES
+]
+
+
+# The four pages these replaced (until 2026-12-15) were linked from the deck,
+# the companion site and the README. Their old addresses still open the page
+# that now holds most of their content.
+def _redirect(target: str):
+    def _go() -> None:
+        st.switch_page(VIEWS / target)
+    return _go
+
+
+SECTIONS += [
+    st.Page(_redirect("data_collection.py"), title="Data Bank", url_path="data_bank"),
+    st.Page(_redirect("journey_mapping.py"), title="Analysis", url_path="analysis"),
+    st.Page(_redirect("pain_points.py"), title="Insights", url_path="insights"),
 ]
 
 # WHY THE BUILT-IN NAV IS HIDDEN

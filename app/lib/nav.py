@@ -36,36 +36,53 @@ from __future__ import annotations
 
 import streamlit as st
 
+# The app is laid out as the study it is: an overview, the five steps of the
+# research in order, the methods and their limits, and the analyst. Titles
+# use standard research vocabulary so a recruiter can tell what each page is
+# from the sidebar alone. (Until 2026-12-15 these were four pages with
+# literary titles — Data Bank, Analysis, Insights — whose sections are now
+# distributed across the steps below; the old URLs redirect.)
+#
 # (module filename, title, icon, url_path, [(slug, label), ...])
-PAGES: list[tuple[str, str, str, str, list[tuple[str, str]]]] = [
-    # Named for what the page is about rather than for its position in a menu:
-    # it is the method, the findings and the map, and "Home" said none of that.
-    ("home.py", "How it works", "🔎", "", []),
-    ("data_bank.py", "Data Bank", "🗄️", "data_bank", [
-        ("what-was-read", "What was read"),
-        ("how-much-counts", "How much of it counts"),
-        ("the-rule", "The rule that decided"),
-        ("set-aside", "What was set aside"),
-        ("weakest", "Where it is weakest"),
-        ("browse", "Read the records"),
+PAGES: list[tuple[str, str, str | None, str, list[tuple[str, str]]]] = [
+    ("overview.py", "Overview", "🔎", "", []),
+    ("data_collection.py", "1 · Data collection", None, "data_collection", [
+        ("what-was-read", "Sources"),
+        ("how-much-counts", "Relevance filtering"),
+        ("the-rule", "Inclusion criteria"),
+        ("set-aside", "Exclusions"),
+        ("weakest", "Data-quality check"),
+        ("browse", "Browse the data"),
     ]),
-    ("analysis.py", "Analysis", "📊", "analysis", [
-        ("four-steps", "The four steps"),
-        ("where-the-talk-is", "Where the talk is"),
-        ("loudness-test", "Is it just the loudest?"),
-        ("barriers", "What stops people"),
-        ("who-is-stuck", "Who is stuck"),
-        ("checks", "If you want to attack this"),
+    ("journey_mapping.py", "2 · Journey mapping", None, "journey_mapping", [
+        ("four-steps", "The wishlist journey"),
+        ("where-the-talk-is", "Where the talk sits"),
+        ("loudness-test", "Prioritisation check"),
     ]),
-    ("insights.py", "Insights", "💡", "insights", [
-        ("who-its-about", "Who this is about"),
-        ("what-to-solve", "What to solve first"),
-        ("how-sure", "Does it depend on the weights?"),
-        ("who-to-build-for", "Who to build for"),
-        ("prove-us-wrong", "What would prove us wrong"),
-        ("found-on-its-own", "What it found on its own"),
-        ("interviews", "Take it to interviews"),
-        ("checks", "If you want to attack this"),
+    ("user_segmentation.py", "3 · User segmentation", None, "user_segmentation", [
+        ("six-groups", "Six groups"),
+        ("who-its-about", "Who can be converted"),
+        ("who-to-build-for", "Target segment"),
+    ]),
+    ("pain_points.py", "4 · Pain-point prioritisation", None, "pain_points", [
+        ("pain-points", "Pain points at step C"),
+        ("what-to-solve", "Prioritisation"),
+        ("how-sure", "Sensitivity analysis"),
+        ("found-on-its-own", "Unprompted findings"),
+        ("other-findings", "Other findings"),
+    ]),
+    ("hypotheses_validation.py", "5 · Hypotheses & validation", None, "hypotheses_validation", [
+        ("hypotheses", "Hypotheses"),
+        ("research-plan", "Research plan"),
+        ("validation", "Validation"),
+    ]),
+    ("methods.py", "Methods & limitations", "🧪", "methods", [
+        ("how-each-step-works", "How each step works"),
+        ("label-reliability", "Label reliability"),
+        ("cannot-tell", "What the data can't tell you"),
+        ("source-bias", "Source bias check"),
+        ("registered-limits", "Registered limitations"),
+        ("pipeline", "Pipeline, models and cost"),
     ]),
     # "Ask AI" rather than "Ask": a first-time reader should be able to tell
     # from the nav that they can talk to something here. No sub-sections — a
@@ -73,6 +90,35 @@ PAGES: list[tuple[str, str, str, str, list[tuple[str, str]]]] = [
     # underneath this nav.
     ("ask.py", "Ask AI", "💬", "ask", []),
 ]
+
+# The five steps, for the header every step page opens with and the
+# previous/next links it ends with.
+STEPS: dict[int, dict] = {
+    1: {"name": "Data collection", "file": "data_collection.py",
+        "question": "What are shoppers saying in public about saving items and "
+                    "not buying them?",
+        "method": "Secondary research at scale: public posts from four sources, "
+                  "filtered for relevance against criteria fixed before collection."},
+    2: {"name": "Journey mapping", "file": "journey_mapping.py",
+        "question": "Where between saving an item and buying it do shoppers get "
+                    "stuck?",
+        "method": "Journey mapping: every relevant post tagged against 33 pain "
+                  "points fixed before any data was read, then a check that the "
+                  "busiest step is not just the loudest."},
+    3: {"name": "User segmentation", "file": "user_segmentation.py",
+        "question": "Who is stuck at that step, and which group should we build for?",
+        "method": "Segmentation by three yes/no questions (intent, timing, "
+                  "decision), covering every record; target chosen on four tests."},
+    4: {"name": "Pain-point prioritisation", "file": "pain_points.py",
+        "question": "What stops them, and which pain point should be solved first?",
+        "method": "Pain-point mapping, then a weighted score on five criteria, "
+                  "tested with 1,000 random re-weightings and a cross-check by "
+                  "unsupervised clustering."},
+    5: {"name": "Hypotheses & validation", "file": "hypotheses_validation.py",
+        "question": "Does the answer hold up outside this data?",
+        "method": "Testable hypotheses, each with the result that would disprove "
+                  "it, checked against a survey and user interviews."},
+}
 
 MUTED = "#8a8a8a"
 
@@ -115,7 +161,7 @@ def render(current_url_path: str, views_dir) -> None:
         st.html(_css())
         st.html(
             f"<div style='font-size:.66rem;font-weight:800;letter-spacing:.16em;"
-            f"color:{MUTED};margin:.2rem 0 .5rem'>THE ENGINE</div>")
+            f"color:{MUTED};margin:.2rem 0 .5rem'>THE STUDY</div>")
 
         for filename, title, icon, url_path, subs in PAGES:
             is_current = (url_path == current_url_path)
