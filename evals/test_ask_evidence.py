@@ -56,7 +56,7 @@ def test_the_reported_counterfactual_row_reads_plainly(con):
     row = dict(con.execute(
         "SELECT * FROM analysis_counterfactuals WHERE code = 'C6'").fetchone())
     line = E.humanise_row("analysis_counterfactuals", row)
-    assert line.startswith("Price: <b>")
+    assert line.startswith("Price & timing: <b>")
     assert "say what would have made them buy" in line
 
 

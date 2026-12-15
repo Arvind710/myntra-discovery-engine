@@ -73,6 +73,7 @@ import streamlit as st
 from lib import analyst as A
 from lib import db, nav, story as S, verify as V
 from lib.evidence import SOURCE_NAME, example_quote, humanise_row
+from lib import reasoning as RSN
 
 MUTED = "#8a8a8a"
 HAIR = "rgba(128,128,128,.28)"
@@ -496,6 +497,24 @@ def _example_html(ex: dict | None) -> str:
             f" — {src}{link}</span></div>")
 
 
+def render_reasoning(info: dict | None) -> None:
+    """The analyst's steps for this answer, collapsed under it. Every line is
+    from the loop's own records (`lib/reasoning.py`); nothing is generated."""
+    rows = RSN.steps(info or {})
+    if not rows:
+        return
+    parts = []
+    for n, (head, body) in enumerate(rows, 1):
+        text = html.escape(body).replace("\n", "<br>")
+        parts.append(
+            f"<div style='{_CARD}'><span style='{_BADGE}'>{n}</span>"
+            f"<div style='min-width:0'><div style='font-weight:650;line-height:1.4'>"
+            f"{head}</div><div style='color:{MUTED};font-size:.86rem;line-height:1.5;"
+            f"margin-top:.15rem'>{text}</div></div></div>")
+    with st.expander("How I answered this"):
+        st.html("".join(parts))
+
+
 def render_references(resolved: list[dict]) -> None:
     if not resolved:
         return
@@ -704,9 +723,11 @@ st.html(SCROLL_JS, unsafe_allow_javascript=True)
 # MOVED: on an empty thread it belongs to the centred block, where a reader is
 # already looking, and once a conversation exists the page identifies itself
 # with one slim line instead. The nav has said "Ask AI" the whole time.
-IDENTITY = ("Answers come from the <b>1,018 analysed records</b>, cite every claim "
-            "back to a row or a record, and say so plainly when the corpus cannot "
-            "answer.")
+IDENTITY = ("An AI research analyst for this study. For each question it plans "
+            "what evidence would settle it, pulls that evidence from the "
+            "<b>1,018 analysed posts</b>, cites every claim, keeps its own reading "
+            "separate from the data, and says plainly when the data can't answer. "
+            "Open <i>How I answered this</i> under any answer to see its steps.")
 
 status, detail = db.db_status()
 if status != "ok":
@@ -800,6 +821,7 @@ for msg in thread["messages"]:
             st.html(ANSWER_KEY)
         if missing_caveat(msg.get("problems")):
             st.html(CAVEAT_LINE)
+        render_reasoning(msg.get("reasoning"))
         render_references(msg.get("refs") or [])
         flagged = evidence_problems(msg.get("problems"))
         if flagged:
@@ -829,15 +851,21 @@ for msg in thread["messages"]:
 # draw.
 pending_q = st.session_state.get("pending")
 inline_q = st.session_state.get("ask_first")
-in_flight = bool(pending_q or inline_q)
+follow_q = st.session_state.get("ask_more")
+in_flight = bool(pending_q or inline_q or follow_q)
 
 typed = None
-if thread["messages"]:
-    typed = st.chat_input("Ask a follow-up…", key="ask_more")
-elif in_flight:
-    # The hero steps aside and this turn owns the page. No input is drawn while
-    # an answer is being written, which is also what every chat app does.
-    typed = inline_q
+if thread["messages"] or in_flight:
+    # THE BAR IS ALWAYS THERE ONCE A CONVERSATION EXISTS — DISABLED WHILE AN
+    # ANSWER IS BEING WRITTEN. It used to be left out of the turn that answers
+    # a first question and drawn only by the closing rerun; a bottom-pinned
+    # chat_input makes Streamlit add bottom padding to the page, so the page
+    # shifted the moment the answer finished. Drawing it from the start keeps
+    # the layout still. Disabled, because typing mid-answer starts a rerun
+    # that kills the answer being written. The submitted text is read from
+    # session state (published before the script runs), not from the widget.
+    typed = inline_q or follow_q
+    st.chat_input("Ask a follow-up…", key="ask_more", disabled=in_flight)
 else:
     st.html("<div style='height:6vh'></div>")
     _, mid, _ = st.columns([1, 8, 1])
@@ -959,6 +987,8 @@ if question:
         if missing_caveat(answer.report.problems() if answer.report else []):
             st.html(CAVEAT_LINE)
 
+        reasoning = RSN.summarise(answer)
+        render_reasoning(reasoning)
         resolved = resolve_references(refs, answer, con)
         render_references(resolved)
 
@@ -977,6 +1007,7 @@ if question:
     thread["messages"].append({
         "role": "assistant", "content": rendered, "restated": answer.restated,
         "refs": resolved, "problems": problems, "foot": foot,
+        "reasoning": reasoning,
     })
     # The sidebar is drawn BEFORE this block runs, so on the turn that creates a
     # thread the chat list has not seen it yet — the thread stayed invisible

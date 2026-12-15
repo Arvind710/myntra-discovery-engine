@@ -57,6 +57,7 @@ from typing import Any, Callable
 import streamlit as st
 
 from lib import db as appdb
+from lib import framework as F
 
 # The minimum-n floor is IMPORTED, never redeclared. implementationplan.md 2.15
 # requires charts and chatbot to use the same one; two constants that agree
@@ -1189,4 +1190,9 @@ def retrieve(con: sqlite3.Connection, plan: dict) -> Retrieved:
     got.method = channel4(con, codes, stages, sources)         # always
     if "external" in needs:
         got.external = channel5(con, terms)
+    # The deck's names (Undecided Buyers, ...) in engine-written labels, so
+    # the brief and the evidence cards speak the same vocabulary as the pages.
+    # Analysis rows only: record text is testimony and is never altered.
+    for row in got.analysis_rows():
+        F.rename_row(row)
     return got

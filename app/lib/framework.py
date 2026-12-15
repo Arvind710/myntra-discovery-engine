@@ -27,8 +27,67 @@ def to_framework(code: str) -> str:
     return m["to"] if m else code          # Stage A/B/D are unchanged
 
 
+# DISPLAY NAMES FROM THE DECK (2026-12-15). The deck (NLMyntra.pdf) is a
+# derivative of this engine and names six barrier themes and the target
+# segment; where it names something, the app uses the deck's name so a reader
+# who has seen both sees one vocabulary. Keyed by ENGINE code, not framework
+# code: engine C10 (approval) translates to framework C4.5 and would otherwise
+# inherit whatever C4 is called. Every other code keeps the engine's own,
+# more granular name. Display only -- the codebook YAML is frozen.
+#
+# Side effect worth knowing: `Price, value & anchoring` and `Fulfilment,
+# returns & trust` are written as unquoted YAML flow-mapping values in
+# crosswalk_v2.yaml, so the comma split them and the app was showing just
+# "Price" and "Fulfilment". The deck names replace both.
+DECK_NAMES = {
+    "C1": "Size & fit",
+    "C2": "Material truth",
+    "C3": "Styling & self-image",
+    "C4": "Buyer proof",
+    "C6": "Price & timing",
+    "C7": "Return risk",
+    "C10": "Someone else's approval",
+}
+
+# Names stored inside the frozen database (segment_name columns, generated
+# insight and hypothesis text) that the deck has since renamed.
+TEXT_RENAMES = (
+    ("Stuck Deciders", "Undecided Buyers"),
+    ("Stuck Decider", "Undecided Buyer"),
+    ("stuck deciders", "undecided buyers"),
+)
+
+# Columns that hold engine-written labels or prose. Record text (text_raw,
+# evidence_span, ...) is never renamed: it is verbatim testimony and the quote
+# checker compares against it.
+RENAMED_COLUMNS = frozenset({
+    "segment_name", "label", "name", "statement", "so_what", "description",
+    "falsifier", "contradicting", "novelty_note", "caveat", "detail",
+})
+
+
+def rename_text(text):
+    """The deck's names in engine-written text. Numbers are never touched."""
+    if not isinstance(text, str):
+        return text
+    for old, new in TEXT_RENAMES:
+        text = text.replace(old, new)
+    return text
+
+
+def rename_row(row: dict) -> dict:
+    """In place, and returned: the deck's names in a row's label columns."""
+    for k in RENAMED_COLUMNS & row.keys():
+        row[k] = rename_text(row[k])
+    return row
+
+
 @lru_cache(maxsize=256)
 def name_of(code: str) -> str:
+    code = str(code)
+    root = code.split(".")[0]
+    if root in DECK_NAMES:
+        return DECK_NAMES[root]
     fw = to_framework(code)
     root = fw.split(".")[0]
     spec = crosswalk()["stage_c"].get(root)
@@ -67,7 +126,7 @@ SEGMENTS = {
     1: ("Collectors", "No purchase intent — correct behaviour, not addressable"),
     2: ("Lapsed Intenders", "Intent existed and lapsed — desire cooled, bought elsewhere"),
     3: ("Ready Buyers", "Intent, soon, decided — nothing unresolved"),
-    4: ("Stuck Deciders", "Intent, soon, NOT decided — an unresolved doubt is blocking"),
+    4: ("Undecided Buyers", "Intent, soon, NOT decided — an unresolved doubt is blocking"),
     5: ("Committed Waiters", "Intent, later, decided — waiting on a condition"),
     6: ("Hesitant Waiters", "Intent, later, not decided"),
 }

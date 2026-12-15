@@ -546,7 +546,7 @@ else:
     ]
     # ONE order for all four charts, fixed here. Sorting each chart by its own
     # field put the groups in four different orders under a single column of
-    # labels, so a reader tracing "Stuck Deciders" across the row read its size
+    # labels, so a reader tracing "Undecided Buyers" across the row read its size
     # off chart one and Lapsed Intenders' 11.4x distinctiveness off chart three.
     # Ascending because Plotly draws the first horizontal bar at the bottom.
     dd = r.sort_values("pct", ascending=True)
@@ -569,7 +569,7 @@ else:
         col.plotly_chart(fig, width="stretch", config={"displayModeBar": False})
     note("Highlighted bar is the recommended group. Group names appear once, on the "
          "left chart — every chart uses that same row order, so you can read straight "
-         "across. Stuck Deciders are top or joint-top on three of the four, and last "
+         "across. Undecided Buyers are top or joint-top on three of the four, and last "
          "on the fourth.")
     note("<b>How to read “how distinctive”.</b> It is one rate divided by another: how "
          "often the group raises its sharpest barrier, against how often the whole "
@@ -623,10 +623,10 @@ else:
     st.warning(
         "**The chosen group does not win every column, and the honest reading matters.** "
         "Lapsed Intenders are far *sharper* — their most distinctive barrier runs at "
-        "11.4× the corpus rate against 2.2× for Stuck Deciders — so on distinctiveness "
+        "11.4× the corpus rate against 2.2× for Undecided Buyers — so on distinctiveness "
         "alone they would lead. They lose because they are 78 people with **one** "
         "rankable barrier cell: the engine can say who they are and not what to build "
-        "for them. Stuck Deciders win on the *combination* — the largest winnable "
+        "for them. Undecided Buyers win on the *combination* — the largest winnable "
         "group, wholly addressable without a discount, and the only one evidenced "
         "deeply enough to act on. A sharper group that cannot be acted on is a research "
         "lead, not a target, and it is carried into the interview guide as one.",

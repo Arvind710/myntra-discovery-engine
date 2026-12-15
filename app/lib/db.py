@@ -83,7 +83,13 @@ def _query(fp: tuple[str, int, int] | None, sql: str, params: tuple) -> pd.DataF
     con = connection()
     if con is None:
         return pd.DataFrame()
-    return pd.read_sql_query(sql, con, params=params)
+    df = pd.read_sql_query(sql, con, params=params)
+    # The deck's names (e.g. Undecided Buyers) in engine-written label columns.
+    # Record text is not in that set and is never altered.
+    from lib import framework as F
+    for col in F.RENAMED_COLUMNS & set(df.columns):
+        df[col] = df[col].map(F.rename_text)
+    return df
 
 
 def query(sql: str, params: tuple = ()) -> pd.DataFrame:

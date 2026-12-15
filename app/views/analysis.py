@@ -608,7 +608,7 @@ else:
     node(406, 301, 130, "Later", later)
     node(596, 172, 244, "Ready Buyers", seg_by_id.get(3, 0),
          sub="decided — nothing in the way")
-    node(596, 224, 244, "Stuck Deciders", seg_by_id.get(4, 0),
+    node(596, 224, 244, "Undecided Buyers", seg_by_id.get(4, 0),
          sub="a doubt is still blocking them", accent=C)
     node(596, 288, 244, "Committed Waiters", seg_by_id.get(5, 0),
          sub="decided, waiting on a condition")
@@ -638,7 +638,7 @@ else:
          f"same evidence rather than a new opinion, and why they cover 100% of the "
          f"corpus where an earlier motivation-based segmentation reached 6.6%.")
 
-    verdict(f"<b>Stuck Deciders</b> are the largest group at {target_n:,} "
+    verdict(f"<b>Undecided Buyers</b> are the largest group at {target_n:,} "
             f"({target_n / n_root:.0%}) — they want the item, they want it soon, and "
             f"something specific is in the way. Which group is actually worth building "
             f"for is argued on <b>Insights</b>, where size is only one of four tests.",
