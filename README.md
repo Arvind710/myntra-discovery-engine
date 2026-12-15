@@ -14,9 +14,9 @@ A grounded AI analyst, **Ask AI**, answers questions about the study and cites e
 
 | Step | Finding |
 |---|---|
-| **Journey mapping** | 81% of the discussion sits at one drop-off: shoppers who **did not add to bag** (the item decision). It stays the leader even if the other drop-offs were under-reported several times over. |
+| **Journey mapping** | 80% of the discussion sits at one drop-off: shoppers who **did not add to bag** (the item decision). It stays the leader even if the other drop-offs were under-reported several times over. |
 | **User segmentation** | The target is **Undecided Buyers**: 392 records, 44% of the people who still intend to buy. |
-| **Barriers** | 34 barriers scored on five factors; the 14 with enough evidence (30+ records) are ranked. **Material truth** (will it look and feel like the photo?) ranks first: 241 records, and fixable without a discount. Size & fit and styling follow. Price is raised often but only partly fixable without money. |
+| **Barriers** | 33 barriers, fixed before any data was read, scored on five factors; those with 30+ records are ranked. **Material truth** (will it look and feel like the photo?) ranks first: 241 records, and fixable without a discount. Size & fit and styling follow. Price is raised often but only partly fixable without money. |
 | **Handoff** | 8 hypotheses, each with what would disprove it, plus a survey and an interview guide for primary research. |
 
 Every share is a share of **discussion**, not of shoppers. The app says so wherever it matters.
