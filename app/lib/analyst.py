@@ -53,6 +53,19 @@ PLANNER_MODEL = "gpt-6.1-terra"
 # retrying caps a stall at about 35 s.
 PLANNER_TIMEOUT = 25.0
 SYNTHESIS_TIMEOUT = 45.0
+
+# HARD CEILINGS ON OUTPUT (2026-12-15). Without them a call that runs away
+# generates to the model's 128K-token maximum, and a client timeout does NOT
+# stop it: OpenAI keeps generating and bills the abandoned call, which never
+# reaches this app's cost total. On 2026-12-15 about 27 such planner calls
+# (~130K output tokens each, visible as per-minute spikes on the usage page)
+# cost ~$17 while the app's own ledger saw none of it. A normal plan is ~500
+# output tokens and a normal answer ~250, so these caps never bind on a
+# healthy call; they turn a runaway from ~$0.65 into ~$0.01.
+PLANNER_MAX_OUTPUT = 2000
+SYNTHESIS_MAX_OUTPUT = 4000
+# One retry, not two: every retry of a stalled call is another call billed.
+PLANNER_RETRIES = 1
 SYNTHESIS_MODEL = "gpt-6.2-sol"
 
 # MODEL CHANGE, 2026-12-15. OpenAI shut down gpt-5 and gpt-5-mini in the API on
@@ -390,8 +403,8 @@ def plan(client, question: str, history: list[dict] | None = None) -> tuple[dict
         "EARLIER TURNS, most recent last. Resolve any reference in the new "
         "question against these — a follow-up like \"what about price?\" means "
         "the same question asked of a different barrier.")
-    r = client.with_options(timeout=PLANNER_TIMEOUT, max_retries=2).responses.create(
-        model=PLANNER_MODEL,
+    r = client.with_options(timeout=PLANNER_TIMEOUT, max_retries=PLANNER_RETRIES).responses.create(
+        model=PLANNER_MODEL, max_output_tokens=PLANNER_MAX_OUTPUT,
         instructions=PLANNER_SYSTEM,
         input=(f"{turns}AVAILABLE QUERIES\n{R.describe_registry()}\n\n"
                f"NEW QUESTION\n{question}"),
@@ -804,7 +817,7 @@ def synthesise(client, brief_text: str, repair: str | None = None) -> tuple[str,
     prompt = brief_text if not repair else f"{brief_text}\n\n{repair}"
     r = client.with_options(timeout=SYNTHESIS_TIMEOUT).responses.create(
         model=SYNTHESIS_MODEL, instructions=SYNTHESIS_SYSTEM, input=prompt,
-        reasoning={"effort": SYNTHESIS_EFFORT})
+        max_output_tokens=SYNTHESIS_MAX_OUTPUT, reasoning={"effort": SYNTHESIS_EFFORT})
     return r.output_text, r.usage
 
 
@@ -1120,7 +1133,8 @@ def converse(client, con: sqlite3.Connection, question: str, *,
         try:
             stream = client.with_options(timeout=SYNTHESIS_TIMEOUT).responses.create(
                 model=SYNTHESIS_MODEL, instructions=SYNTHESIS_SYSTEM,
-                input=prompt, reasoning={"effort": SYNTHESIS_EFFORT}, stream=True)
+                input=prompt, max_output_tokens=SYNTHESIS_MAX_OUTPUT,
+                reasoning={"effort": SYNTHESIS_EFFORT}, stream=True)
             for event in stream:
                 etype = getattr(event, "type", "")
                 if etype == "response.output_text.delta":

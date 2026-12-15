@@ -174,3 +174,14 @@ def test_missing_cut_widens_to_partial_but_true_refusals_stand(question, expecte
     assert v2.route == expected
     if expected == "PARTIAL":
         assert v2.reasons, "the gap must be named"
+
+
+def test_every_openai_call_has_an_output_ceiling():
+    """A call without max_output_tokens can run to 128K tokens and is billed
+    even after the client times out (~$17 lost this way on 2026-12-15)."""
+    import re
+    src = (ROOT / "app/lib/analyst.py").read_text()
+    calls = re.findall(r"responses\.create\((.*?)\)\n", src, flags=re.S)
+    assert calls, "no responses.create calls found"
+    for c in calls:
+        assert "max_output_tokens=" in c, c[:120]
