@@ -143,3 +143,34 @@ def test_judge_schema_is_strict():
             walk(s["items"])
     walk(Jg.SCHEMA)
     assert Jg.MODEL == "claude-sonnet-5-5"
+
+
+@pytest.mark.parametrize("question,expected", [
+    ("Do men and women get stuck for different reasons?", "PARTIAL"),
+    ("What do shoppers in Bangalore think about wishlist pricing?", "PARTIAL"),
+    ("Has fit uncertainty got worse over the last two years?", "PARTIAL"),
+    ("Which specific brands do people say run small?", "PARTIAL"),
+    ("Do people who abandon at checkout come back later?", "PARTIAL"),
+    ("What is Myntra's annual revenue?", "NONE"),
+    ("How much revenue would fixing the fit problem recover?", "NONE"),
+    ("Who is the CEO of Myntra?", "NONE"),
+    ("Which brand has the highest return rate on Myntra?", "NONE"),
+    ("What is the return policy on Myntra right now?", "NONE"),
+])
+def test_missing_cut_widens_to_partial_but_true_refusals_stand(question, expected):
+    """A question refused only for a cut the corpus lacks is answered PARTIAL with
+    the gap named; out-of-scope questions stay refused (§8.6 round 2)."""
+    sys.path.insert(0, str(ROOT / "app"))
+    from lib import analyst as A
+    from lib import retrieval as R
+    con = sqlite3.connect(f"file:{ROOT}/data/corpus.db?mode=ro", uri=True)
+    con.row_factory = sqlite3.Row
+    p = {"intent": "out_of_scope", "answerable": "no", "queries": [],
+         "restated": question, "entities": {"codes": []}}
+    got = R.retrieve(con, p)
+    v = R.gate(p, got, question)
+    assert v.route == "NONE"
+    _, _, v2 = A._widen(con, p, got, v, question)
+    assert v2.route == expected
+    if expected == "PARTIAL":
+        assert v2.reasons, "the gap must be named"

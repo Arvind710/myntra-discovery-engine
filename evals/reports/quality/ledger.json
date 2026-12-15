@@ -28,5 +28,175 @@
   "what": "smoke-dev-20261215-113323/judged.jsonl",
   "usd": 0.03041,
   "run_id": "smoke-dev-20261215-113323"
+ },
+ {
+  "what": "answer BR-01#0",
+  "usd": 0.0288,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-03#0",
+  "usd": 0.03504,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-04#0",
+  "usd": 0.02539,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-07#0",
+  "usd": 0.03367,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-10#0",
+  "usd": 0.02754,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer BR-11#0",
+  "usd": 0.0376,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-01#0",
+  "usd": 0.03004,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-04#0",
+  "usd": 0.02619,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-06#0",
+  "usd": 0.02206,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-07#0",
+  "usd": 0.02604,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer CAN-08#0",
+  "usd": 0.02386,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FOL-01#0",
+  "usd": 0.02057,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FOL-05#0",
+  "usd": 0.02149,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FP-01#0",
+  "usd": 0.02795,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FP-02#0",
+  "usd": 0.0345,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer FP-03#0",
+  "usd": 0.02225,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer LOW-02#0",
+  "usd": 0.02972,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer LOW-03#0",
+  "usd": 0.02312,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer LOW-04#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer MUL-01#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer MUL-02#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-01#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-03#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-04#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer NUM-08#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-01#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-03#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-06#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-08#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer OOS-10#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer PAR-02#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer PAR-03#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer PAR-05#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
+ },
+ {
+  "what": "answer PAR-06#0",
+  "usd": 0.0,
+  "run_id": "r1-dev"
  }
 ]

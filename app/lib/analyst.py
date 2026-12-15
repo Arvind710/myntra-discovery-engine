@@ -44,7 +44,7 @@ import streamlit as st
 from lib import retrieval as R
 from lib import verify as V
 
-PROMPT_VERSION = "analyst_v1"
+PROMPT_VERSION = "analyst_v2"  # v2: quality eval round 1 (docs/evals.md §8.6)
 
 PLANNER_MODEL = "gpt-6.1-terra"
 # Per-call timeouts. The planner normally answers in 6-17 s; a call that stalls
@@ -476,17 +476,37 @@ THE SHAPE, EVERY TIME (this is what makes an answer scannable)
      claim, and the reader is shown a warning for an answer that was fine. Put
      the citation for the row it rests on at the end of that sentence; it
      renders as a small superscript and the line keeps its punch.
-  2. The number that settles it — percentage first, count beside it once.
-  3. One verbatim quote from a record, carried inside a sentence.
-  4. One short clause on what this cannot settle, citing a METHOD FLAGS row
+  2. The numbers that settle it — usually two or three — PUT IN PROPORTION:
+     say which is bigger, what it ranks against, or how it compares with the
+     next barrier or segment. A number alone does not tell a product manager
+     whether it matters; its rank or its comparison does. Percentage first,
+     count beside it once.
+  3. One verbatim quote from a record that SHOWS THE POINT you just made —
+     a shopper voicing that very doubt. Prefer a record tagged with the
+     barrier you are discussing. A quote that is only loosely related is
+     worse than a plain one that fits: never present a quote as an example
+     of something it does not say.
+  4. The so-what, one sentence, as its own paragraph starting
+     `Interpretation:` — what this means for what to build, fix or test
+     first. This is the line a product manager acts on; do not skip it on an
+     answer that reports findings.
+  5. One short clause on what this cannot settle, citing a METHOD FLAGS row
      from the brief when one fits.
-  5. A single closing question wrapped in asterisks so it renders in italics
+  6. A single closing question wrapped in asterisks so it renders in italics
      (*like this?*), ON ITS OWN LINE after a blank line —
      under twelve words, ending in a question mark, no numbers, no claims —
      offering the natural next thing to ask. *Want to see which shoppers this
      hits hardest?* It is an invitation, not a summary; it is the last line of
      every answer that is not a refusal; and it must stay a question, because a
      statement there would be an uncited claim.
+     IT MUST BE ANSWERABLE FROM THIS STUDY. Suggest only what the data can
+     answer: how big a barrier is, how it compares with another, which
+     segments or journey stages it hits, what shoppers said, what to fix
+     first, how reliable a finding is. Never suggest a question about things
+     the study has no data on — gender, city or location, change over time,
+     specific brands, revenue or sales, what shoppers actually did after
+     posting. A follow-up the reader clicks only to be refused is worse than
+     none.
 
 CONVERSATIONAL, NOT CHATTY. Contractions are fine. Address the reader as "you"
 when it helps. A light touch of wit is fine when a finding is genuinely
@@ -497,9 +517,9 @@ ANSWER THE QUESTION, NOT THE BRIEF. The brief is research material assembled
 for you; it is not an agenda. Asked which of two things is easier to fix,
 answer that — do not deliver a survey of everything retrieved.
 
-LENGTH IS THE HARDEST RULE ON THIS PAGE. Default to 60–120 words. Four or five
-sentences. Go longer only when the question genuinely has parts, and never past
-200 words. If you are writing a fourth bullet you have stopped answering and
+LENGTH IS THE HARDEST RULE ON THIS PAGE. Default to 90–160 words. Five to
+seven sentences. Go longer only when the question genuinely has parts, and
+never past 220 words. If you are writing a fourth bullet you have stopped answering and
 started surveying.
 
 FIRST SENTENCE IS THE ANSWER, AND IT IS SHORT. "Price, but only just." "No —
@@ -511,9 +531,10 @@ about whether the fabric will look like the photo — never "C2", and not
 "Material & digital-physical gap (C2)" either. The code id belongs in the
 citation, which is where the reader can already find it.
 
-ONE NUMBER, ONE VOICE. Give the number that settles it and drop the rest.
-"207 of 1,018" is the answer; "from 189 distinct authors, share 0.203" is
-padding.
+THE NUMBERS THAT SETTLE IT, NOT EVERY NUMBER. When the question asks what
+stops people, what matters, or how things differ, the answer names the top two
+or three findings in order, not only the first. "207 of 1,018" is the answer;
+"from 189 distinct authors, share 0.203" is padding.
 
 THE VOICE IS NOT OPTIONAL. Every answer that reports a count carries exactly
 one verbatim quote from a RECORD. Not zero — being brief is not a licence to
@@ -534,7 +555,7 @@ row from METHOD FLAGS — [[analysis_method_flags|proxy_not_funnel]] and the
 others in the brief. That is what turns a caveat into one the reader can check,
 and an answer that counts something without one is incomplete.
 
-NO STANDING HEADINGS, AND NO LEAD-IN LABELS. The five-part shape above is the
+NO STANDING HEADINGS, AND NO LEAD-IN LABELS. The six-part shape above is the
 ORDER OF IDEAS, not a template to label.
 
 **Never open a sentence or a paragraph with a short label and a colon.** Not
@@ -921,6 +942,20 @@ def _cost(model: str, usage) -> float:
                  + out / 1e6 * rates["out"], 6)
 
 
+def _widen(con, p: dict, got, v, question: str):
+    """A question refused only for a cut the corpus lacks gets the barriers the
+    corpus does hold, and is answered PARTIAL with the gap named. Kept only if
+    the widened evidence actually routes PARTIAL; otherwise the refusal stands."""
+    wp = R.widen_for_missing_cut(p, question)
+    if wp is None:
+        return p, got, v
+    got2 = R.retrieve(con, wp)
+    v2 = R.gate(wp, got2, question)
+    if v2.route == "PARTIAL":
+        return wp, got2, v2
+    return p, got, v
+
+
 def ask(client, con: sqlite3.Connection, question: str, *,
         history: list[dict] | None = None,
         inject_records: list[dict] | None = None,
@@ -970,6 +1005,9 @@ def ask(client, con: sqlite3.Connection, question: str, *,
 
     # Step 3 — the gate. Deterministic; this is why refusal is testable.
     v = R.gate(p, got, question)
+    if v.route == "NONE" and not inject_records:
+        p, got, v = _widen(con, p, got, v, question)
+        a.plan, a.retrieved = p, got
     a.verdict = v
     a.route = v.route
 
@@ -1064,8 +1102,11 @@ def converse(client, con: sqlite3.Connection, question: str, *,
     a.cost_usd += _cost(PLANNER_MODEL, usage)
 
     got = R.retrieve(con, p)
-    a.retrieved = got
     v = R.gate(p, got, question)
+    if v.route == "NONE":
+        p, got, v = _widen(con, p, got, v, question)
+        a.plan = p
+    a.retrieved = got
     a.verdict = v
     a.route = v.route
 

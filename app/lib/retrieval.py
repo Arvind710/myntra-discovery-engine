@@ -1067,6 +1067,35 @@ CURRENT_STATE = re.compile(
     re.I)
 
 
+# Cuts the corpus lacks but whose question is still about the barriers it does
+# cover. A refusal there withholds the half-answer the PARTIAL route exists for
+# ("no gender data — but here is how the barriers split by segment"). The
+# quality eval (docs/evals.md §8.6) found 5 of 8 partial questions refused
+# outright, because the planner disowned them and asked for no evidence at all.
+_WIDENABLE = {reason for _, reason in MISSING_CUTS
+              if "financial" not in reason}
+_DEMOGRAPHIC = "no demographic data was collected, so no split by gender or age exists"
+
+
+def widen_for_missing_cut(plan: dict, question: str) -> dict | None:
+    """A fallback plan for a question refused only because it asks for a cut the
+    corpus lacks: fetch the barriers it does hold, so the answer can name the gap
+    and still give what is there. None when widening does not apply."""
+    if hard_out_of_scope(question):
+        return None
+    cuts = [c for c in missing_cuts(f"{question} {plan.get('restated', '')}")
+            if c in _WIDENABLE]
+    if not cuts:
+        return None
+    codes = plan_codes(plan)
+    queries = ([{"query": "code_prevalence", "args": {"codes": codes}}] if codes
+               else [{"query": "top_codes", "args": {"limit": 6}}])
+    if _DEMOGRAPHIC in cuts:
+        queries.append({"query": "segment_recommendation", "args": {}})
+    return {**plan, "intent": "exploratory", "answerable": "partly",
+            "evidence_needed": ["prevalence"], "queries": queries}
+
+
 def hard_out_of_scope(question: str) -> bool:
     q = str(question or "")
     return bool(HARD_OUT_OF_SCOPE.search(q) or CURRENT_STATE.search(q))
