@@ -77,7 +77,7 @@ def steps(info: dict) -> list[tuple[str, str]]:
     if info.get("premise"):
         out.append(("Checked the question's premise", info["premise"]))
     if info.get("checks"):
-        out.append(("Planned what a researcher would check first",
+        out.append(("Planned what to check first",
                     "\n".join(f"• {c}" for c in info["checks"])))
     if info.get("evidence") or info.get("n_figures") or info.get("n_records"):
         pulled = f"{info.get('n_figures', 0)} figures and {info.get('n_records', 0)} posts"

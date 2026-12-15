@@ -91,7 +91,7 @@ def test_reasoning_panel_comes_from_the_loop():
     info = RSN.summarise(_answer())
     heads = [h for h, _ in RSN.steps(info)]
     assert heads == ["Checked the question's premise",
-                     "Planned what a researcher would check first",
+                     "Planned what to check first",
                      "Pulled the evidence",
                      "Judged whether the data can answer it",
                      "Checked the answer before showing it"]

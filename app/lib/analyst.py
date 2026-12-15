@@ -47,6 +47,12 @@ from lib import verify as V
 PROMPT_VERSION = "analyst_v1"
 
 PLANNER_MODEL = "gpt-6.1-terra"
+# Per-call timeouts. The planner normally answers in 6-17 s; a call that stalls
+# used to wait out the client's 60 s default before its retry, which is where
+# the occasional 75 s and 190 s answers came from. Giving up at 25 s and
+# retrying caps a stall at about 35 s.
+PLANNER_TIMEOUT = 25.0
+SYNTHESIS_TIMEOUT = 45.0
 SYNTHESIS_MODEL = "gpt-6.2-sol"
 
 # MODEL CHANGE, 2026-12-15. OpenAI shut down gpt-5 and gpt-5-mini in the API on
@@ -384,7 +390,7 @@ def plan(client, question: str, history: list[dict] | None = None) -> tuple[dict
         "EARLIER TURNS, most recent last. Resolve any reference in the new "
         "question against these — a follow-up like \"what about price?\" means "
         "the same question asked of a different barrier.")
-    r = client.responses.create(
+    r = client.with_options(timeout=PLANNER_TIMEOUT, max_retries=2).responses.create(
         model=PLANNER_MODEL,
         instructions=PLANNER_SYSTEM,
         input=(f"{turns}AVAILABLE QUERIES\n{R.describe_registry()}\n\n"
@@ -775,7 +781,7 @@ def brief(plan_d: dict, got: R.Retrieved, verdict: R.Verdict,
 
 def synthesise(client, brief_text: str, repair: str | None = None) -> tuple[str, object]:
     prompt = brief_text if not repair else f"{brief_text}\n\n{repair}"
-    r = client.responses.create(
+    r = client.with_options(timeout=SYNTHESIS_TIMEOUT).responses.create(
         model=SYNTHESIS_MODEL, instructions=SYNTHESIS_SYSTEM, input=prompt,
         reasoning={"effort": SYNTHESIS_EFFORT})
     return r.output_text, r.usage
@@ -1063,7 +1069,7 @@ def converse(client, con: sqlite3.Connection, question: str, *,
     def chunks():
         collected: list[str] = []
         try:
-            stream = client.responses.create(
+            stream = client.with_options(timeout=SYNTHESIS_TIMEOUT).responses.create(
                 model=SYNTHESIS_MODEL, instructions=SYNTHESIS_SYSTEM,
                 input=prompt, reasoning={"effort": SYNTHESIS_EFFORT}, stream=True)
             for event in stream:
