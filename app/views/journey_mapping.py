@@ -175,7 +175,7 @@ else:
                "of step as fragile and let the interviews settle it."
                if fragile else
                f"far past the ~3× that silence can plausibly explain "
-               f"(the others: " + ", ".join(f"{f:.1f}×" for f in d["inversion_factor"])
+               f"(all three quiet steps: " + ", ".join(f"{f:.1f}×" for f in d["inversion_factor"])
                + f"). <b>{leader_name} holds and is the chosen step.</b> Product "
                f"outcome to move: the share of shoppers who open a saved item and add "
                f"it to the bag."),

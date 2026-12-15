@@ -101,7 +101,7 @@ def step_header(step: int, title: str, result: str) -> None:
 def step_footer(step: int) -> None:
     """Previous / next step, so the study can be read in order."""
     st.html(f"<div style='height:1px;background:{HAIR};margin:2.6rem 0 .8rem'></div>")
-    left, right = st.columns(2)
+    left, _, right = st.columns([2, 1, 2])
     if step - 1 in nav.STEPS:
         p = nav.STEPS[step - 1]
         left.page_link(str(VIEWS / p["file"]), label=f"← Step {step - 1} · {p['name']}")

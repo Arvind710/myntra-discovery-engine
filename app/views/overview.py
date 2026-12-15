@@ -116,7 +116,7 @@ if found:
             f"live from the table that produced it and argued in full on its step's "
             f"page.</div></div>")
     cards = "".join(
-        f"<div style='flex:1;min-width:210px;border-top:4px solid {colour};"
+        f"<div style='flex:1;min-width:150px;border-top:4px solid {colour};"
         f"padding:.6rem .8rem .2rem 0'>"
         f"<div style='font-size:.63rem;font-weight:800;letter-spacing:.11em;"
         f"color:{colour}'>{kicker}</div>"

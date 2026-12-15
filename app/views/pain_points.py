@@ -65,7 +65,7 @@ globals().update(pagedata.analysis())
 globals().update(pagedata.insights())
 
 ui.step_header(4, "Pain-point prioritisation: what to solve first",
-               f"<b>{F.name_of(lead_code)}</b> ranks first: {int(lead_row['n'].iloc[0]):,} records, " f"and first in {top_hold:.0%} of {n_draws:,} random re-weightings.")
+               f"<b>{F.name_of(lead_code)}</b> ranks first: {int(lead_row['n'].iloc[0]):,} records, " f"and first in {top_hold:.1%} of {n_draws:,} random re-weightings.")
 
 # ============================================================== PART 4
 section(1, f"Pain points at {S.stage_title(lead).lower()}: what stops a saved item "
