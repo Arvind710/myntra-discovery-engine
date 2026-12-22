@@ -10,7 +10,7 @@ from playwright.sync_api import TimeoutError as PWTimeout
 from playwright.sync_api import sync_playwright
 
 URL = "https://myntra-discovery-engine-p62azqwfs4r93yn2rx7qgx.streamlit.app/"
-HEADING = "How this engine works"
+HEADING = "Key findings"
 WAKE_BUTTON = "Yes, get this app back up"
 
 
